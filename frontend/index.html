@@ -1,300 +1,652 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Masuk Mahasiswa - Curug Mekar University</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --gold:#8a6d3b;
-    --gold-light:#e9dfae;
-    --green:#1c4a3c;
-    --green-dark:#143629;
-    --text:#1f1f1f;
-    --muted:#6f6f6f;
-    --card:rgba(255,253,246,.88);
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{
-    font-family:'Inter',system-ui,sans-serif;
-    color:var(--text);
-    background:#d9cf9d;
-    overflow-x:hidden;
-  }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Masuk Mahasiswa - Curug Mekar University</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <style>
+      :root {
+        --gold: #8a6d3b;
+        --gold-light: #e9dfae;
+        --green: #1c4a3c;
+        --green-dark: #143629;
+        --text: #1f1f1f;
+        --muted: #6f6f6f;
+        --card: rgba(255, 253, 246, 0.88);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        font-family: "Inter", system-ui, sans-serif;
+        color: var(--text);
+        background: #d9cf9d;
+        overflow-x: hidden;
+      }
 
-  /* ---------- LATAR ---------- */
-  .page{
-    position:relative;
-    min-height:100vh;
-    display:grid;
-    grid-template-columns:1fr minmax(380px,34vw);
-    align-items:center;
-    padding:0 6vw 0 0;
-    gap:4vw;
-    background:url("ide kampus.jpeg") center/cover no-repeat;
-    isolation:isolate;
-  }
-  /* semburat emas di sisi kanan-bawah */
-  .page::before{
-    content:"";position:absolute;inset:0;z-index:-2;
-    background:linear-gradient(115deg,transparent 45%,rgba(236,226,170,.55) 80%,rgba(214,196,120,.75) 100%);
-  }
-  /* gelombang kaca */
-  .waves{
-    position:absolute;inset:0;width:100%;height:100%;
-    z-index:-1;pointer-events:none;
-  }
+      /* ---------- LATAR ---------- */
+      .page {
+        position: relative;
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 1fr minmax(380px, 34vw);
+        align-items: center;
+        padding: 0 6vw 0 0;
+        gap: 4vw;
+        background: url("ide kampus.jpeg") center/cover no-repeat;
+        isolation: isolate;
+      }
+      /* semburat emas di sisi kanan-bawah */
+      .page::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background: linear-gradient(
+          115deg,
+          transparent 45%,
+          rgba(236, 226, 170, 0.55) 80%,
+          rgba(214, 196, 120, 0.75) 100%
+        );
+      }
+      /* gelombang kaca */
+      .waves {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        pointer-events: none;
+      }
 
-  /* ---------- BRAND (KIRI) ---------- */
-  .brand{
-    justify-self:center;
-    text-align:center;
-    padding-left:4vw;
-    transform:translateY(-3%);
-  }
-  .brand img{
-    width:clamp(160px,18vw,220px);
-    height:auto;
-    display:block;
-    margin:0 auto 24px;
-    filter:drop-shadow(0 6px 16px rgba(0,0,0,.25));
-  }
-  .brand h1{
-    font-family:'Cinzel',serif;
-    font-weight:600;
-    font-size:clamp(32px,4.5vw,56px);
-    line-height:1.08;
-    letter-spacing:.07em;
-    color:#2a1f0f;
-    text-shadow:0 2px 12px rgba(255,255,255,.7), 0 0 20px rgba(255,255,255,.4);
-  }
-  .brand p{
-    margin-top:12px;
-    font-size:clamp(14px,1.6vw,20px);
-    letter-spacing:.04em;
-    color:#2a1f0f;
-    text-shadow:0 1px 8px rgba(255,255,255,.6);
-    font-weight:500;
-  }
+      /* ---------- BRAND (KIRI) ---------- */
+      .brand {
+        justify-self: center;
+        text-align: center;
+        padding-left: 4vw;
+        transform: translateY(-3%);
+      }
+      .brand img {
+        width: clamp(160px, 18vw, 220px);
+        height: auto;
+        display: block;
+        margin: 0 auto 24px;
+        filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.25));
+      }
+      .brand h1 {
+        font-family: "Cinzel", serif;
+        font-weight: 600;
+        font-size: clamp(32px, 4.5vw, 56px);
+        line-height: 1.08;
+        letter-spacing: 0.07em;
+        color: #2a1f0f;
+        text-shadow:
+          0 2px 12px rgba(255, 255, 255, 0.7),
+          0 0 20px rgba(255, 255, 255, 0.4);
+      }
+      .brand p {
+        margin-top: 12px;
+        font-size: clamp(14px, 1.6vw, 20px);
+        letter-spacing: 0.04em;
+        color: #2a1f0f;
+        text-shadow: 0 1px 8px rgba(255, 255, 255, 0.6);
+        font-weight: 500;
+      }
 
-  /* ---------- KARTU LOGIN (KANAN) ---------- */
-  .card{
-    width:100%;
-    background:rgba(255,253,246,.5);
-    backdrop-filter:blur(20px) saturate(150%);
-    -webkit-backdrop-filter:blur(20px) saturate(150%);
-    border:1px solid rgba(255,255,255,.4);
-    border-radius:18px;
-    box-shadow:0 20px 50px rgba(90,70,20,.18);
-    padding:clamp(28px,3.3vw,44px) clamp(24px,3.3vw,44px) 22px;
-  }
-  .card h2{
-    text-align:center;
-    font-weight:600;
-    font-size:clamp(22px,2.2vw,28px);
-    letter-spacing:.045em;
-    color:var(--gold);
-  }
-  .card .sub{
-    text-align:center;
-    margin-top:8px;
-    font-size:clamp(14px,1.3vw,16.5px);
-    color:#222;
-  }
+      /* ---------- KARTU LOGIN (KANAN) ---------- */
+      .card {
+        width: 100%;
+        background: rgba(255, 253, 246, 0.5);
+        backdrop-filter: blur(20px) saturate(150%);
+        -webkit-backdrop-filter: blur(20px) saturate(150%);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 18px;
+        box-shadow: 0 20px 50px rgba(90, 70, 20, 0.18);
+        padding: clamp(28px, 3.3vw, 44px) clamp(24px, 3.3vw, 44px) 22px;
+      }
+      .card h2 {
+        text-align: center;
+        font-weight: 600;
+        font-size: clamp(22px, 2.2vw, 28px);
+        letter-spacing: 0.045em;
+        color: var(--gold);
+      }
+      .card .sub {
+        text-align: center;
+        margin-top: 8px;
+        font-size: clamp(14px, 1.3vw, 16.5px);
+        color: #222;
+      }
 
-  form{margin-top:34px}
-  .field{
-    position:relative;
-    margin-bottom:18px;
-  }
-  .field svg{
-    position:absolute;left:18px;top:50%;
-    transform:translateY(-50%);
-    width:22px;height:22px;
-    stroke:#6c6c6c;fill:none;stroke-width:1.5;
-    stroke-linecap:round;stroke-linejoin:round;
-  }
-  .field input{
-    width:100%;height:52px;
-    padding:0 20px 0 52px;
-    font:400 16px 'Inter',sans-serif;
-    color:#333;
-    background:rgba(255,255,255,.85);
-    border:1px solid #dcd8cc;
-    border-radius:999px;
-    outline:none;
-    transition:border-color .2s, box-shadow .2s;
-  }
-  .field input::placeholder{color:#7a7a7a}
-  .field input:focus{
-    border-color:var(--gold);
-    box-shadow:0 0 0 3px rgba(138,109,59,.18);
-  }
+      form {
+        margin-top: 34px;
+      }
+      .field {
+        position: relative;
+        margin-bottom: 18px;
+      }
+      .field svg {
+        position: absolute;
+        left: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 22px;
+        height: 22px;
+        stroke: #6c6c6c;
+        fill: none;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .field input {
+        width: 100%;
+        height: 52px;
+        padding: 0 20px 0 52px;
+        font:
+          400 16px "Inter",
+          sans-serif;
+        color: #333;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid #dcd8cc;
+        border-radius: 999px;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .field input::placeholder {
+        color: #7a7a7a;
+      }
+      .field input:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(138, 109, 59, 0.18);
+      }
 
-  .row{
-    display:flex;justify-content:space-between;align-items:center;
-    margin:6px 0 20px;
-    font-size:15.5px;
-  }
-  .remember{
-    display:flex;align-items:center;gap:10px;cursor:pointer;
-  }
-  .remember input{
-    appearance:none;-webkit-appearance:none;
-    width:22px;height:22px;
-    background:#fff;
-    border:1.5px solid #c9c9c9;
-    border-radius:5px;
-    cursor:pointer;position:relative;
-  }
-  .remember input:checked{background:var(--green);border-color:var(--green)}
-  .remember input:checked::after{
-    content:"";position:absolute;left:6px;top:2px;
-    width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;
-    transform:rotate(45deg);
-  }
-  .forgot{
-    color:#222;text-decoration:underline;text-underline-offset:3px;
-  }
-  .forgot:hover{color:var(--gold)}
+      .captcha-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 4px 0 18px;
+        gap: 8px;
+      }
+      .captcha-notice {
+        font-size: 13px;
+        color: #7a2e1d;
+        background: rgba(255, 243, 238, 0.88);
+        border: 1px solid rgba(180, 75, 50, 0.28);
+        border-radius: 10px;
+        padding: 8px 12px;
+        text-align: center;
+        width: 100%;
+        display: none;
+      }
+      .form-feedback {
+        margin-bottom: 14px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-size: 14px;
+        text-align: center;
+        display: none;
+      }
+      .form-feedback.error {
+        display: block;
+        color: #7a1f1d;
+        background: rgba(255, 235, 233, 0.92);
+        border: 1px solid rgba(190, 55, 45, 0.3);
+      }
+      .form-feedback.success {
+        display: block;
+        color: #143629;
+        background: rgba(232, 248, 240, 0.92);
+        border: 1px solid rgba(28, 74, 60, 0.3);
+      }
 
-  .btn-login{
-    width:100%;height:54px;
-    border:0;border-radius:999px;cursor:pointer;
-    font:500 19px 'Inter',sans-serif;
-    letter-spacing:.07em;
-    color:#e8dfae;
-    background:linear-gradient(180deg,#255a49 0%,var(--green-dark) 100%);
-    box-shadow:0 8px 16px rgba(20,54,41,.35), inset 0 1px 0 rgba(255,255,255,.18), 0 0 0 1px rgba(236,214,130,.35);
-    transition:transform .15s, box-shadow .15s, filter .15s;
-  }
-  .btn-login:hover{filter:brightness(1.12);transform:translateY(-1px)}
-  .btn-login:active{transform:translateY(0)}
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 6px 0 20px;
+        font-size: 15.5px;
+      }
+      .remember {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+      }
+      .remember input {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 22px;
+        height: 22px;
+        background: #fff;
+        border: 1.5px solid #c9c9c9;
+        border-radius: 5px;
+        cursor: pointer;
+        position: relative;
+      }
+      .remember input:checked {
+        background: var(--green);
+        border-color: var(--green);
+      }
+      .remember input:checked::after {
+        content: "";
+        position: absolute;
+        left: 6px;
+        top: 2px;
+        width: 6px;
+        height: 11px;
+        border: solid #fff;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+      .forgot {
+        color: #222;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .forgot:hover {
+        color: var(--gold);
+      }
 
-  .sso-label{
-    text-align:center;
-    margin:30px 0 12px;
-    font-size:14.5px;font-weight:600;letter-spacing:.06em;
-    color:#2a2a2a;
-  }
-  .btn-google{
-    width:100%;height:50px;
-    display:flex;align-items:center;justify-content:center;
-    position:relative;
-    background:rgba(255,255,255,.92);
-    border:1px solid #dcd8cc;
-    border-radius:999px;
-    font:400 16px 'Inter',sans-serif;color:#222;
-    cursor:pointer;
-    transition:box-shadow .2s;
-  }
-  .btn-google:hover{box-shadow:0 4px 12px rgba(0,0,0,.12)}
-  .btn-google svg{position:absolute;left:16px;width:26px;height:26px}
+      .btn-login {
+        width: 100%;
+        height: 54px;
+        border: 0;
+        border-radius: 999px;
+        cursor: pointer;
+        font:
+          500 19px "Inter",
+          sans-serif;
+        letter-spacing: 0.07em;
+        color: #e8dfae;
+        background: linear-gradient(180deg, #255a49 0%, var(--green-dark) 100%);
+        box-shadow:
+          0 8px 16px rgba(20, 54, 41, 0.35),
+          inset 0 1px 0 rgba(255, 255, 255, 0.18),
+          0 0 0 1px rgba(236, 214, 130, 0.35);
+        transition:
+          transform 0.15s,
+          box-shadow 0.15s,
+          filter 0.15s;
+      }
+      .btn-login:hover {
+        filter: brightness(1.12);
+        transform: translateY(-1px);
+      }
+      .btn-login:active {
+        transform: translateY(0);
+      }
+      .btn-login:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+      }
 
-  .copy{
-    margin-top:28px;padding-top:18px;
-    border-top:1px solid rgba(0,0,0,.08);
-    text-align:center;font-size:13.5px;color:#222;
-  }
+      .sso-label {
+        text-align: center;
+        margin: 30px 0 12px;
+        font-size: 14.5px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: #2a2a2a;
+      }
+      .btn-google {
+        width: 100%;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid #dcd8cc;
+        border-radius: 999px;
+        font:
+          400 16px "Inter",
+          sans-serif;
+        color: #222;
+        cursor: pointer;
+        transition: box-shadow 0.2s;
+      }
+      .btn-google:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      }
+      .btn-google svg {
+        position: absolute;
+        left: 16px;
+        width: 26px;
+        height: 26px;
+      }
 
-  /* ---------- RESPONSIF ---------- */
-  @media (max-width:900px){
-    .page{
-      grid-template-columns:1fr;
-      padding:36px 20px 40px;
-      gap:28px;
-      align-content:center;
-    }
-    .brand{padding-left:0;transform:none}
-    .brand h1,.brand p{color:#3f3017;text-shadow:0 1px 10px rgba(255,255,255,.6)}
-    .card{max-width:440px;justify-self:center}
-  }
-</style>
-</head>
-<body>
-<main class="page">
+      .copy {
+        margin-top: 28px;
+        padding-top: 18px;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+        text-align: center;
+        font-size: 13.5px;
+        color: #222;
+      }
 
-  <!-- Gelombang kaca transparan -->
-  <svg class="waves" viewBox="0 0 1264 843" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <linearGradient id="w1" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
-        <stop offset="1" stop-color="#f3ecc4" stop-opacity=".35"/>
-      </linearGradient>
-      <linearGradient id="w2" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#fff" stop-opacity=".45"/>
-        <stop offset="1" stop-color="#fff" stop-opacity=".12"/>
-      </linearGradient>
-    </defs>
-    <!-- lapisan utama -->
-    <path d="M800 0 C735 110 735 300 780 405 C805 470 715 560 650 650 C585 735 440 790 370 843 L1264 843 L1264 0 Z"
-          fill="url(#w1)" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>
-    <!-- lapisan tengah -->
-    <path d="M1000 0 C930 60 880 150 900 260 C915 360 870 450 800 540 C730 630 600 760 470 843 L1264 843 L1264 0 Z"
-          fill="url(#w2)"/>
-    <!-- lapisan atas -->
-    <path d="M980 0 C900 50 890 120 905 200 L1264 200 L1264 0 Z" fill="#fff" fill-opacity=".25"/>
-  </svg>
-
-  <!-- Brand -->
-  <section class="brand">
-    <img src="curug.png" alt="Logo Curug Mekar University">
-    <h1>CURUG MEKAR<br>UNIVERSITY</h1>
-    <p>Gerbang Akademik Mahasiswa</p>
-  </section>
-
-  <!-- Form -->
-  <section class="card">
-    <h2>MASUK MAHASISWA</h2>
-    <p class="sub">Selamat Datang di Portal Akademik</p>
-
-    <form action="/login" method="post" autocomplete="on">
-      <div class="field">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
-        <input type="text" name="npm" id="npm" placeholder="NPM (Nomor Pokok Mahasiswa)" inputmode="numeric" required>
-      </div>
-
-      <div class="field" id="nama-field" style="display:none;">
-        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <input type="text" name="nama" id="nama" placeholder="Nama Lengkap">
-      </div>
-
-      <div class="field">
-        <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.2"/><path d="M11 12l8.5-8.5M16 7l3 3M14 9l2 2"/></svg>
-        <input type="password" name="password" id="password" placeholder="Kata Sandi" required>
-      </div>
-
-      <div class="field" id="captcha-field" style="display:none;">
-        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <input type="text" name="captcha" id="captcha" placeholder="Kode Captcha">
-      </div>
-
-      <div class="row">
-        <label class="remember"><input type="checkbox" name="remember"> Ingat Saya</label>
-        <a href="#" class="forgot">Lupa Kata Sandi?</a>
-      </div>
-
-      <button type="submit" class="btn-login">LOGIN</button>
-    </form>
-
-    <div class="sso-label">GOOGLE SSO</div>
-    <button type="button" class="btn-google">
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.2 13.6 17.6 9.5 24 9.5z"/>
-        <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/>
-        <path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.8-6.1z"/>
-        <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.8-4.1-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/>
+      /* ---------- RESPONSIF ---------- */
+      @media (max-width: 900px) {
+        .page {
+          grid-template-columns: 1fr;
+          padding: 36px 20px 40px;
+          gap: 28px;
+          align-content: center;
+        }
+        .brand {
+          padding-left: 0;
+          transform: none;
+        }
+        .brand h1,
+        .brand p {
+          color: #3f3017;
+          text-shadow: 0 1px 10px rgba(255, 255, 255, 0.6);
+        }
+        .card {
+          max-width: 440px;
+          justify-self: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <!-- Gelombang kaca transparan -->
+      <svg
+        class="waves"
+        viewBox="0 0 1264 843"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="w1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".55" />
+            <stop offset="1" stop-color="#f3ecc4" stop-opacity=".35" />
+          </linearGradient>
+          <linearGradient id="w2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".45" />
+            <stop offset="1" stop-color="#fff" stop-opacity=".12" />
+          </linearGradient>
+        </defs>
+        <!-- lapisan utama -->
+        <path
+          d="M800 0 C735 110 735 300 780 405 C805 470 715 560 650 650 C585 735 440 790 370 843 L1264 843 L1264 0 Z"
+          fill="url(#w1)"
+          stroke="#fff"
+          stroke-opacity=".55"
+          stroke-width="1.5"
+        />
+        <!-- lapisan tengah -->
+        <path
+          d="M1000 0 C930 60 880 150 900 260 C915 360 870 450 800 540 C730 630 600 760 470 843 L1264 843 L1264 0 Z"
+          fill="url(#w2)"
+        />
+        <!-- lapisan atas -->
+        <path
+          d="M980 0 C900 50 890 120 905 200 L1264 200 L1264 0 Z"
+          fill="#fff"
+          fill-opacity=".25"
+        />
       </svg>
-      Login dengan Akun Google
-    </button>
 
-    <p class="copy">© 2024 Curug Mekar University. Semua Hak Dilindungi</p>
-  </section>
+      <!-- Brand -->
+      <section class="brand">
+        <img src="curug.png" alt="Logo Curug Mekar University" />
+        <h1>CURUG MEKAR<br />UNIVERSITY</h1>
+        <p>Gerbang Akademik Mahasiswa</p>
+      </section>
 
-</main>
-</body>
+      <!-- Form -->
+      <section class="card">
+        <h2>MASUK MAHASISWA</h2>
+        <p class="sub">Selamat Datang di Portal Akademik</p>
+
+        <form
+          id="loginForm"
+          action="../backend/login.php"
+          method="post"
+          autocomplete="on"
+        >
+          <div id="formFeedback" class="form-feedback" role="alert"></div>
+
+          <div class="field">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+            </svg>
+            <input
+              type="text"
+              name="npm"
+              id="npm"
+              placeholder="NPM (Nomor Pokok Mahasiswa)"
+              inputmode="numeric"
+              required
+            />
+          </div>
+
+          <div class="field" id="nama-field" style="display: none">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <input
+              type="text"
+              name="nama"
+              id="nama"
+              placeholder="Nama Lengkap"
+            />
+          </div>
+
+          <div class="field">
+            <svg viewBox="0 0 24 24">
+              <circle cx="8" cy="15" r="4.2" />
+              <path d="M11 12l8.5-8.5M16 7l3 3M14 9l2 2" />
+            </svg>
+            <input
+              type="password"
+              name="password"
+              id="password"
+              placeholder="Kata Sandi"
+              required
+            />
+          </div>
+
+          <div class="captcha-wrap">
+            <div id="recaptcha-widget"></div>
+            <div id="captchaNotice" class="captcha-notice"></div>
+          </div>
+
+          <div class="row">
+            <label class="remember"
+              ><input type="checkbox" name="remember" id="remember" /> Ingat
+              Saya</label
+            >
+            <a href="#" class="forgot">Lupa Kata Sandi?</a>
+          </div>
+
+          <button type="submit" class="btn-login" id="btnLogin">LOGIN</button>
+        </form>
+
+        <div class="sso-label">GOOGLE SSO</div>
+        <button type="button" class="btn-google">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path
+              fill="#EA4335"
+              d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.2 13.6 17.6 9.5 24 9.5z"
+            />
+            <path
+              fill="#4285F4"
+              d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.8-6.1z"
+            />
+            <path
+              fill="#34A853"
+              d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.8-4.1-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"
+            />
+          </svg>
+          Login dengan Akun Google
+        </button>
+
+        <p class="copy">© 2024 Curug Mekar University. Semua Hak Dilindungi</p>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        const loginForm = document.getElementById("loginForm");
+        const recaptchaEl = document.getElementById("recaptcha-widget");
+        const captchaNotice = document.getElementById("captchaNotice");
+        const feedbackEl = document.getElementById("formFeedback");
+        const btnLogin = document.getElementById("btnLogin");
+        let recaptchaWidgetId = null;
+
+        function showFeedback(message, type) {
+          feedbackEl.textContent = message;
+          feedbackEl.className = "form-feedback " + type;
+        }
+
+        function clearFeedback() {
+          feedbackEl.textContent = "";
+          feedbackEl.className = "form-feedback";
+        }
+
+        function showCaptchaNotice(message) {
+          captchaNotice.textContent = message;
+          captchaNotice.style.display = "block";
+        }
+
+        function renderCaptchaWhenReady(siteKey, attempt = 0) {
+          if (
+            window.grecaptcha &&
+            typeof window.grecaptcha.render === "function"
+          ) {
+            try {
+              recaptchaWidgetId = window.grecaptcha.render(recaptchaEl, {
+                sitekey: siteKey,
+              });
+            } catch (err) {
+              showCaptchaNotice(
+                "Gagal merender reCAPTCHA. Pastikan Site Key cocok dengan jenis widget dan domain halaman ini diizinkan pada daftar supported domains.",
+              );
+            }
+            return;
+          }
+
+          if (attempt < 40) {
+            setTimeout(() => renderCaptchaWhenReady(siteKey, attempt + 1), 200);
+          } else {
+            showCaptchaNotice(
+              "Skrip Google reCAPTCHA gagal dimuat. Periksa koneksi internet.",
+            );
+          }
+        }
+
+        fetch("../backend/recaptcha-config.php")
+          .then((res) => {
+            if (!res.ok) {
+              throw new Error(`HTTP ${res.status}`);
+            }
+            return res.json();
+          })
+          .then((data) => {
+            if (!data || !data.site_key) {
+              showCaptchaNotice(
+                "RECAPTCHA_SITE_KEY belum diatur di konfigurasi server.",
+              );
+              return;
+            }
+            renderCaptchaWhenReady(data.site_key);
+          })
+          .catch((err) => {
+            console.error("Gagal mengambil konfigurasi reCAPTCHA:", err);
+            showCaptchaNotice(
+              "Konfigurasi reCAPTCHA gagal dimuat. Jalankan server PHP dari folder root proyek (contoh: php -S 127.0.0.1:8000), lalu buka /frontend/; jangan buka file HTML langsung atau gunakan Live Server.",
+            );
+          });
+
+        loginForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          clearFeedback();
+
+          const npm = document.getElementById("npm").value.trim();
+          const password = document.getElementById("password").value;
+          const remember = document.getElementById("remember").checked;
+
+          const token =
+            window.grecaptcha && recaptchaWidgetId !== null
+              ? window.grecaptcha.getResponse(recaptchaWidgetId)
+              : "";
+
+          if (!token) {
+            showFeedback(
+              "Silakan centang verifikasi reCAPTCHA terlebih dahulu.",
+              "error",
+            );
+            return;
+          }
+
+          btnLogin.disabled = true;
+          btnLogin.textContent = "MEMPROSES...";
+
+          try {
+            const res = await fetch("../backend/login.php", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                npm,
+                password,
+                remember,
+                "g-recaptcha-response": token,
+              }),
+            });
+
+            const result = await res.json();
+
+            if (!res.ok || !result.success) {
+              showFeedback(
+                result.message ||
+                  "Login gagal. Silakan periksa kembali data Anda.",
+                "error",
+              );
+              if (window.grecaptcha && recaptchaWidgetId !== null) {
+                window.grecaptcha.reset(recaptchaWidgetId);
+              }
+              return;
+            }
+
+            showFeedback(result.message || "Login berhasil.", "success");
+          } catch (err) {
+            showFeedback(
+              "Terjadi kesalahan saat menghubungi server login.",
+              "error",
+            );
+            if (window.grecaptcha && recaptchaWidgetId !== null) {
+              window.grecaptcha.reset(recaptchaWidgetId);
+            }
+          } finally {
+            btnLogin.disabled = false;
+            btnLogin.textContent = "LOGIN";
+          }
+        });
+      })();
+    </script>
+  </body>
 </html>
