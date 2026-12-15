@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keuangan - Curug Mekar University</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#8a6d3b;
+    --gold-light:#e9dfae;
+    --green:#1c4a3c;
+    --green-dark:#143629;
+    --text:#1f1f1f;
+    --muted:#6f6f6f;
+    --card:rgba(255,253,246,.88);
+    --sidebar-bg:var(--green-dark);
+    --sidebar-hover:rgba(233,223,174,0.15);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    color:var(--text);
+    background:#d9cf9d;
+    overflow-x:hidden;
+  }
+
+  /* ---------- LAYOUT ---------- */
+  .dashboard{
+    display:grid;
+    grid-template-columns:260px 1fr;
+    min-height:100vh;
+  }
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    background:var(--sidebar-bg);
+    padding:24px 0;
+    display:flex;
+    flex-direction:column;
+    position:sticky;
+    top:0;
+    height:100vh;
+  }
+  .sidebar-brand{
+    padding:0 24px 32px;
+    border-bottom:1px solid rgba(233,223,174,0.2);
+    margin-bottom:24px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .sidebar-brand img{
+    width:250px;
+    height:auto;
+    margin-bottom:12px;
+  }
+  .sidebar-brand h2{
+    font-family:'Cinzel',serif;
+    font-weight:600;
+    font-size:18px;
+    letter-spacing:0.05em;
+    color:var(--gold-light);
+    line-height:1.3;
+  }
+  .sidebar-brand p{
+    font-size:12px;
+    color:rgba(233,223,174,0.7);
+    margin-top:4px;
+  }
+  .nav-menu{
+    flex:1;
+    padding:0 12px;
+  }
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 16px;
+    border-radius:10px;
+    color:var(--gold-light);
+    text-decoration:none;
+    font-size:14.5px;
+    font-weight:500;
+    transition:background 0.2s;
+    margin-bottom:4px;
+  }
+  .nav-item:hover{
+    background:var(--sidebar-hover);
+  }
+  .nav-item.active{
+    background:rgba(233,223,174,0.25);
+    border-left:3px solid var(--gold);
+  }
+  .nav-item svg{
+    width:20px;
+    height:20px;
+    stroke:currentColor;
+    fill:none;
+    stroke-width:2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+  .sidebar-footer{
+    padding:20px 24px;
+    border-top:1px solid rgba(233,223,174,0.2);
+  }
+  .logout-btn{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 16px;
+    border-radius:10px;
+    color:rgba(233,223,174,0.8);
+    text-decoration:none;
+    font-size:14px;
+    transition:background 0.2s;
+  }
+  .logout-btn:hover{
+    background:rgba(255,255,255,0.1);
+  }
+  .logout-btn svg{
+    width:18px;
+    height:18px;
+    stroke:currentColor;
+    fill:none;
+    stroke-width:2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+
+  /* ---------- MAIN CONTENT ---------- */
+  .main{
+    padding:32px 40px;
+    overflow-y:auto;
+  }
+
+  /* ---------- HEADER ---------- */
+  .header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:32px;
+  }
+  .header h1{
+    font-family:'Cinzel',serif;
+    font-weight:600;
+    font-size:28px;
+    color:var(--green-dark);
+    letter-spacing:0.04em;
+  }
+  .user-profile{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    background:var(--card);
+    padding:10px 20px;
+    border-radius:50px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.08);
+  }
+  .user-avatar{
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    background:linear-gradient(135deg,var(--gold),var(--gold-light));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:600;
+    color:var(--green-dark);
+    font-size:18px;
+  }
+  .user-info{
+    text-align:right;
+  }
+  .user-name{
+    font-weight:600;
+    font-size:14px;
+    color:var(--text);
+  }
+  .user-npm{
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  /* ---------- STATS CARDS ---------- */
+  .stats-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+    margin-bottom:32px;
+  }
+  .stat-card{
+    background:var(--card);
+    border-radius:16px;
+    padding:24px;
+    box-shadow:0 4px 16px rgba(0,0,0,0.06);
+    border:1px solid rgba(255,255,255,0.5);
+  }
+  .stat-card.danger{
+    background:linear-gradient(135deg,#c0392b,#e74c3c);
+    color:#fff;
+  }
+  .stat-card.gold{
+    background:linear-gradient(135deg,var(--gold),#a67c4a);
+    color:#fff;
+  }
+  .stat-card.green{
+    background:linear-gradient(135deg,var(--green),var(--green-dark));
+    color:#fff;
+  }
+  .stat-icon{
+    width:48px;
+    height:48px;
+    border-radius:12px;
+    background:rgba(255,255,255,0.2);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:16px;
+  }
+  .stat-icon svg{
+    width:24px;
+    height:24px;
+    stroke:currentColor;
+    fill:none;
+    stroke-width:2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+  .stat-label{
+    font-size:13px;
+    opacity:0.9;
+    margin-bottom:8px;
+  }
+  .stat-value{
+    font-size:28px;
+    font-weight:600;
+  }
+  .stat-card:not(.danger):not(.gold):not(.green) .stat-icon{
+    background:rgba(138,109,59,0.1);
+  }
+  .stat-card:not(.danger):not(.gold):not(.green) .stat-icon svg{
+    stroke:var(--gold);
+  }
+  .stat-card:not(.danger):not(.gold):not(.green) .stat-label{
+    color:var(--muted);
+  }
+  .stat-card:not(.danger):not(.gold):not(.green) .stat-value{
+    color:var(--green-dark);
+  }
+
+  /* ---------- CONTENT GRID ---------- */
+  .content-grid{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:24px;
+  }
+
+  /* ---------- CARDS ---------- */
+  .card{
+    background:var(--card);
+    border-radius:16px;
+    padding:24px;
+    box-shadow:0 4px 16px rgba(0,0,0,0.06);
+    border:1px solid rgba(255,255,255,0.5);
+    margin-bottom:24px;
+  }
+  .card-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+  }
+  .card-title{
+    font-family:'Cinzel',serif;
+    font-weight:600;
+    font-size:18px;
+    color:var(--green-dark);
+    letter-spacing:0.03em;
+  }
+  .card-link{
+    color:var(--gold);
+    text-decoration:none;
+    font-size:13px;
+    font-weight:500;
+  }
+  .card-link:hover{
+    text-decoration:underline;
+  }
+
+  /* ---------- TAGIHAN LIST ---------- */
+  .bill-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:16px;
+    background:rgba(255,255,255,0.6);
+    border-radius:12px;
+    margin-bottom:12px;
+    border-left:4px solid var(--gold);
+  }
+  .bill-item.overdue{
+    border-left-color:#e74c3c;
+    background:rgba(231,76,60,0.08);
+  }
+  .bill-item.paid{
+    border-left-color:var(--green);
+    background:rgba(28,74,60,0.08);
+  }
+  .bill-info h4{
+    font-size:14px;
+    font-weight:600;
+    color:var(--text);
+    margin-bottom:4px;
+  }
+  .bill-info p{
+    font-size:12px;
+    color:var(--muted);
+  }
+  .bill-amount{
+    font-weight:600;
+    font-size:15px;
+    color:var(--green);
+  }
+  .bill-status{
+    font-size:11px;
+    padding:4px 10px;
+    border-radius:12px;
+    margin-left:8px;
+  }
+  .bill-status.paid{
+    background:rgba(28,74,60,0.1);
+    color:var(--green);
+  }
+  .bill-status.unpaid{
+    background:rgba(138,109,59,0.15);
+    color:var(--gold);
+  }
+  .bill-status.overdue{
+    background:rgba(231,76,60,0.15);
+    color:#e74c3c;
+  }
+
+  /* ---------- CICILAN ---------- */
+  .installment-card{
+    background:rgba(255,255,255,0.7);
+    border-radius:12px;
+    padding:20px;
+    margin-bottom:16px;
+    border:1px solid rgba(138,109,59,0.2);
+  }
+  .installment-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+  }
+  .installment-title{
+    font-weight:600;
+    font-size:15px;
+    color:var(--green-dark);
+  }
+  .installment-progress{
+    margin-bottom:12px;
+  }
+  .progress-bar{
+    height:8px;
+    background:rgba(138,109,59,0.15);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg,var(--gold),var(--green));
+    border-radius:4px;
+    transition:width 0.3s;
+  }
+  .installment-details{
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+  }
+  .installment-details span{
+    color:var(--muted);
+  }
+  .installment-details strong{
+    color:var(--text);
+  }
+
+  /* ---------- RIWAYAT PEMBAYARAN ---------- */
+  .history-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 0;
+    border-bottom:1px solid rgba(0,0,0,0.06);
+  }
+  .history-item:last-child{
+    border-bottom:none;
+  }
+  .history-icon{
+    width:40px;
+    height:40px;
+    border-radius:10px;
+    background:rgba(28,74,60,0.1);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .history-icon svg{
+    width:18px;
+    height:18px;
+    stroke:var(--green);
+    fill:none;
+    stroke-width:2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+  .history-info{
+    flex:1;
+  }
+  .history-title{
+    font-weight:600;
+    font-size:14px;
+    color:var(--text);
+    margin-bottom:2px;
+  }
+  .history-date{
+    font-size:12px;
+    color:var(--muted);
+  }
+  .history-amount{
+    font-weight:600;
+    font-size:14px;
+    color:var(--green);
+  }
+
+  /* ---------- METODE PEMBAYARAN ---------- */
+  .payment-method{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px;
+    background:rgba(255,255,255,0.6);
+    border-radius:10px;
+    margin-bottom:10px;
+    cursor:pointer;
+    transition:background 0.2s;
+    border:2px solid transparent;
+  }
+  .payment-method:hover{
+    background:rgba(255,255,255,0.8);
+  }
+  .payment-method.selected{
+    border-color:var(--gold);
+    background:rgba(138,109,59,0.08);
+  }
+  .payment-icon{
+    width:44px;
+    height:28px;
+    border-radius:6px;
+    background:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+    font-size:10px;
+    color:var(--text);
+    border:1px solid rgba(0,0,0,0.1);
+  }
+  .payment-info{
+    flex:1;
+  }
+  .payment-name{
+    font-weight:600;
+    font-size:14px;
+    color:var(--text);
+  }
+  .payment-desc{
+    font-size:12px;
+    color:var(--muted);
+  }
+  .payment-radio{
+    width:20px;
+    height:20px;
+    border:2px solid #c9c9c9;
+    border-radius:50%;
+    position:relative;
+  }
+  .payment-method.selected .payment-radio{
+    border-color:var(--gold);
+    background:var(--gold);
+  }
+  .payment-method.selected .payment-radio::after{
+    content:"";
+    position:absolute;
+    left:5px;
+    top:5px;
+    width:6px;
+    height:6px;
+    background:#fff;
+    border-radius:50%;
+  }
+
+  /* ---------- BUTTONS ---------- */
+  .btn{
+    width:100%;
+    height:48px;
+    border:0;
+    border-radius:10px;
+    cursor:pointer;
+    font:500 15px 'Inter',sans-serif;
+    letter-spacing:0.05em;
+    transition:transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-primary{
+    color:#e8dfae;
+    background:linear-gradient(180deg,#255a49 0%,var(--green-dark) 100%);
+    box-shadow:0 6px 14px rgba(20,54,41,.3);
+  }
+  .btn-primary:hover{
+    filter:brightness(1.1);
+    transform:translateY(-1px);
+  }
+  .btn-secondary{
+    color:var(--text);
+    background:#f5f5f5;
+    border:1px solid #ddd;
+  }
+  .btn-secondary:hover{
+    background:#e8e8e8;
+  }
+  .btn:disabled{
+    opacity:0.6;
+    cursor:not-allowed;
+    transform:none;
+  }
+
+  /* ---------- MODAL ---------- */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.5);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:1000;
+    backdrop-filter:blur(4px);
+  }
+  .modal-overlay.active{
+    display:flex;
+  }
+  .modal{
+    background:var(--card);
+    border-radius:18px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.3);
+    max-width:480px;
+    width:90%;
+    max-height:90vh;
+    overflow-y:auto;
+    padding:32px;
+    animation:modalSlideIn 0.3s ease;
+  }
+  @keyframes modalSlideIn{
+    from{
+      opacity:0;
+      transform:translateY(-20px);
+    }
+    to{
+      opacity:1;
+      transform:translateY(0);
+    }
+  }
+  .modal-header{
+    text-align:center;
+    margin-bottom:24px;
+  }
+  .modal-title{
+    font-size:22px;
+    font-weight:600;
+    color:var(--gold);
+    margin-bottom:8px;
+  }
+  .modal-subtitle{
+    font-size:14px;
+    color:var(--muted);
+  }
+  .modal-body{
+    margin-bottom:24px;
+  }
+  .modal-row{
+    display:flex;
+    justify-content:space-between;
+    padding:12px 0;
+    border-bottom:1px solid rgba(0,0,0,0.08);
+  }
+  .modal-row:last-child{
+    border-bottom:none;
+  }
+  .modal-label{
+    font-size:14px;
+    color:var(--muted);
+  }
+  .modal-value{
+    font-size:14px;
+    font-weight:600;
+    color:var(--text);
+  }
+  .modal-total{
+    margin-top:16px;
+    padding-top:16px;
+    border-top:2px solid var(--gold);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .modal-total-label{
+    font-size:16px;
+    font-weight:600;
+    color:var(--text);
+  }
+  .modal-total-value{
+    font-size:20px;
+    font-weight:700;
+    color:var(--green);
+  }
+  .modal-footer{
+    display:flex;
+    gap:12px;
+  }
+  .modal-footer .btn{
+    flex:1;
+  }
+
+  /* ---------- LOADING SPINNER ---------- */
+  .spinner{
+    width:24px;
+    height:24px;
+    border:3px solid rgba(255,255,255,0.3);
+    border-top-color:#fff;
+    border-radius:50%;
+    animation:spin 0.8s linear infinite;
+    display:inline-block;
+    margin-right:8px;
+  }
+  @keyframes spin{
+    to{transform:rotate(360deg);}
+  }
+
+  /* ---------- SUCCESS ICON ---------- */
+  .success-icon{
+    width:80px;
+    height:80px;
+    margin:0 auto 20px;
+    background:var(--green);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .success-icon svg{
+    width:40px;
+    height:40px;
+    stroke:#fff;
+    stroke-width:3;
+    fill:none;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+
+  /* ---------- BILL ITEM CLICKABLE ---------- */
+  .bill-item{
+    cursor:pointer;
+    transition:background 0.2s, transform 0.15s;
+  }
+  .bill-item:hover{
+    background:rgba(138,109,59,0.08);
+    transform:translateX(4px);
+  }
+  .bill-item.selected{
+    background:rgba(138,109,59,0.12);
+    border-left:3px solid var(--gold);
+  }
+
+  /* ---------- PAYMENT METHOD SELECTABLE ---------- */
+  .payment-method{
+    cursor:pointer;
+  }
+  .payment-method:hover{
+    background:rgba(138,109,59,0.05);
+  }
+  .payment-method.selected{
+    background:rgba(138,109,59,0.1);
+    border-color:var(--gold);
+  }
+  .payment-method.selected .payment-radio{
+    border-color:var(--gold);
+    background:var(--gold);
+  }
+  .payment-method.selected .payment-radio::after{
+    content:'';
+    position:absolute;
+    left:5px;
+    top:5px;
+    width:6px;
+    height:6px;
+    background:#fff;
+    border-radius:50%;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:1024px){
+    .dashboard{
+      grid-template-columns:1fr;
+    }
+    .sidebar{
+      display:none;
+    }
+    .stats-grid{
+      grid-template-columns:repeat(2,1fr);
+    }
+    .content-grid{
+      grid-template-columns:1fr;
+    }
+  }
+  @media (max-width:640px){
+    .main{
+      padding:20px;
+    }
+    .stats-grid{
+      grid-template-columns:1fr;
+    }
+    .header{
+      flex-direction:column;
+      gap:16px;
+      align-items:flex-start;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="dashboard">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <img src="assets/curug.png" alt="Logo">
+      <h2>CURUG MEKAR<br>UNIVERSITY</h2>
+      <p>Portal Akademik</p>
+    </div>
+    
+    <nav class="nav-menu">
+      <a href="/frontend/dashboard.html" class="nav-item">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+      <a href="/frontend/jadwal-kuliah.html" class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Jadwal Kuliah
+      </a>
+      <a href="/frontend/nilai-akademik.html" class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Nilai Akademik
+      </a>
+      <a href="/frontend/payment-page.html" class="nav-item active">
+        <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Keuangan
+      </a>
+      <a href="/frontend/profil.html" class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Profil
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="/frontend/index.html" class="logout-btn">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Keluar
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Header -->
+    <header class="header">
+      <h1>Keuangan</h1>
+      <div class="user-profile">
+        <div class="user-avatar">AM</div>
+        <div class="user-info">
+          <div class="user-name">Ahmad Mahasiswa</div>
+          <div class="user-npm">2024101001</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card danger">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="stat-label">Total Tagihan</div>
+        <div class="stat-value">Rp 9.250.000</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="stat-label">Total Dibayar</div>
+        <div class="stat-value">Rp 13.500.000</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </div>
+        <div class="stat-label">Cicilan Aktif</div>
+        <div class="stat-value">2</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="stat-label">Jatuh Tempo</div>
+        <div class="stat-value">15 Jan 2025</div>
+      </div>
+    </div>
+
+    <!-- Content Grid -->
+    <div class="content-grid">
+      <!-- Left Column -->
+      <div class="left-col">
+        <!-- Tagihan Aktif -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Tagihan Aktif</h3>
+            <a href="#" class="card-link">Lihat Semua</a>
+          </div>
+
+          <div class="bill-item overdue">
+            <div class="bill-info">
+              <h4>SPP Semester 4 - Cicilan 1</h4>
+              <p>Jatuh Tempo: 15 Desember 2024 (Terlambat 7 hari)</p>
+            </div>
+            <div>
+              <span class="bill-amount">Rp 2.250.000</span>
+              <span class="bill-status overdue">Overdue</span>
+            </div>
+          </div>
+
+          <div class="bill-item">
+            <div class="bill-info">
+              <h4>SPP Semester 4 - Cicilan 2</h4>
+              <p>Jatuh Tempo: 15 Januari 2025</p>
+            </div>
+            <div>
+              <span class="bill-amount">Rp 2.250.000</span>
+              <span class="bill-status unpaid">Belum Bayar</span>
+            </div>
+          </div>
+
+          <div class="bill-item">
+            <div class="bill-info">
+              <h4>Biaya Laboratorium Semester 4</h4>
+              <p>Jatuh Tempo: 15 Februari 2025</p>
+            </div>
+            <div>
+              <span class="bill-amount">Rp 750.000</span>
+              <span class="bill-status unpaid">Belum Bayar</span>
+            </div>
+          </div>
+
+          <div class="bill-item">
+            <div class="bill-info">
+              <h4>Biaya Buku Referensi</h4>
+              <p>Jatuh Tempo: 1 Maret 2025</p>
+            </div>
+            <div>
+              <span class="bill-amount">Rp 500.000</span>
+              <span class="bill-status unpaid">Belum Bayar</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cicilan -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Cicilan SPP</h3>
+            <a href="#" class="card-link">Detail</a>
+          </div>
+
+          <div class="installment-card">
+            <div class="installment-header">
+              <div class="installment-title">SPP Semester 4</div>
+              <div style="font-weight:600;color:var(--gold);">Rp 4.500.000</div>
+            </div>
+            <div class="installment-progress">
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:25%;"></div>
+              </div>
+            </div>
+            <div class="installment-details">
+              <span>Dibayar: 1/4 cicilan</span>
+              <strong>Rp 1.125.000</strong>
+            </div>
+          </div>
+
+          <div class="installment-card">
+            <div class="installment-header">
+              <div class="installment-title">SPP Semester 3</div>
+              <div style="font-weight:600;color:var(--green);">Rp 4.500.000</div>
+            </div>
+            <div class="installment-progress">
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:100%;"></div>
+              </div>
+            </div>
+            <div class="installment-details">
+              <span>Dibayar: 4/4 cicilan</span>
+              <strong>Lunas</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="right-col">
+        <!-- Bayar Sekarang -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Bayar Tagihan</h3>
+          </div>
+
+          <div style="margin-bottom:20px;">
+            <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:8px;">Pilih Tagihan</label>
+            <select style="width:100%;height:44px;padding:0 16px;font:14px 'Inter',sans-serif;color:#333;background:rgba(255,255,255,0.85);border:1px solid #dcd8cc;border-radius:10px;outline:none;">
+              <option>SPP Semester 4 - Cicilan 1 (Rp 2.250.000)</option>
+              <option>SPP Semester 4 - Cicilan 2 (Rp 2.250.000)</option>
+              <option>Biaya Laboratorium (Rp 750.000)</option>
+              <option>Biaya Buku Referensi (Rp 500.000)</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom:20px;">
+            <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:12px;">Metode Pembayaran</label>
+            
+            <div class="payment-method selected">
+              <div class="payment-icon">BCA</div>
+              <div class="payment-info">
+                <div class="payment-name">Transfer Bank BCA</div>
+                <div class="payment-desc">Virtual Account</div>
+              </div>
+              <div class="payment-radio"></div>
+            </div>
+
+            <div class="payment-method">
+              <div class="payment-icon">BNI</div>
+              <div class="payment-info">
+                <div class="payment-name">Transfer Bank BNI</div>
+                <div class="payment-desc">Virtual Account</div>
+              </div>
+              <div class="payment-radio"></div>
+            </div>
+
+            <div class="payment-method">
+              <div class="payment-icon">MANDIRI</div>
+              <div class="payment-info">
+                <div class="payment-name">Transfer Bank Mandiri</div>
+                <div class="payment-desc">Virtual Account</div>
+              </div>
+              <div class="payment-radio"></div>
+            </div>
+
+            <div class="payment-method">
+              <div class="payment-icon" style="background:#fff;">
+                <svg viewBox="0 0 24 24" width="20" height="20" style="stroke:#4285F4;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              </div>
+              <div class="payment-info">
+                <div class="payment-name">E-Wallet (GoPay/OVO)</div>
+                <div class="payment-desc">QRIS Payment</div>
+              </div>
+              <div class="payment-radio"></div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary">Bayar Sekarang</button>
+        </div>
+
+        <!-- Riwayat Pembayaran -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Riwayat Pembayaran</h3>
+            <a href="#" class="card-link">Semua</a>
+          </div>
+
+          <div class="history-item">
+            <div class="history-icon">
+              <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div class="history-info">
+              <div class="history-title">SPP Semester 4 - DP</div>
+              <div class="history-date">10 November 2024</div>
+            </div>
+            <div class="history-amount">Rp 1.125.000</div>
+          </div>
+
+          <div class="history-item">
+            <div class="history-icon">
+              <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div class="history-info">
+              <div class="history-title">SPP Semester 3 - Cicilan 4</div>
+              <div class="history-date">10 Oktober 2024</div>
+            </div>
+            <div class="history-amount">Rp 1.125.000</div>
+          </div>
+
+          <div class="history-item">
+            <div class="history-icon">
+              <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div class="history-info">
+              <div class="history-title">Biaya Laboratorium</div>
+              <div class="history-date">5 September 2024</div>
+            </div>
+            <div class="history-amount">Rp 750.000</div>
+          </div>
+
+          <div class="history-item">
+            <div class="history-icon">
+              <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div class="history-info">
+              <div class="history-title">SPP Semester 3 - Cicilan 3</div>
+              <div class="history-date">10 September 2024</div>
+            </div>
+            <div class="history-amount">Rp 1.125.000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Konfirmasi Pembayaran</h3>
+        <p class="modal-subtitle">Mohon periksa detail pembayaran Anda</p>
+      </div>
+      <div class="modal-body">
+        <div class="modal-row">
+          <span class="modal-label">Tagihan</span>
+          <span class="modal-value" id="confirmBillName">-</span>
+        </div>
+        <div class="modal-row">
+          <span class="modal-label">Metode Pembayaran</span>
+          <span class="modal-value" id="confirmPaymentMethod">-</span>
+        </div>
+        <div class="modal-row">
+          <span class="modal-label">Biaya Admin</span>
+          <span class="modal-value">Rp 0</span>
+        </div>
+        <div class="modal-total">
+          <span class="modal-total-label">Total Pembayaran</span>
+          <span class="modal-total-value" id="confirmTotal">-</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelPayment">Batal</button>
+        <button class="btn btn-primary" id="confirmPayment">Konfirmasi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="success-icon">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h3 class="modal-title">Pembayaran Berhasil!</h3>
+        <p class="modal-subtitle">Terima kasih telah melakukan pembayaran</p>
+      </div>
+      <div class="modal-body">
+        <div class="modal-row">
+          <span class="modal-label">ID Transaksi</span>
+          <span class="modal-value" id="successTxId">-</span>
+        </div>
+        <div class="modal-row">
+          <span class="modal-label">Tagihan</span>
+          <span class="modal-value" id="successBillName">-</span>
+        </div>
+        <div class="modal-row">
+          <span class="modal-label">Metode Pembayaran</span>
+          <span class="modal-value" id="successPaymentMethod">-</span>
+        </div>
+        <div class="modal-row">
+          <span class="modal-label">Waktu Pembayaran</span>
+          <span class="modal-value" id="successDateTime">-</span>
+        </div>
+        <div class="modal-total">
+          <span class="modal-total-label">Jumlah Dibayar</span>
+          <span class="modal-total-value" id="successTotal">-</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="downloadReceipt">Download Bukti</button>
+        <button class="btn btn-primary" id="closeSuccess">Kembali</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // Elements
+      const billSelect = document.querySelector('select');
+      const paymentMethods = document.querySelectorAll('.payment-method');
+      const payButton = document.querySelector('.btn-primary');
+      const billItems = document.querySelectorAll('.bill-item');
+      
+      const confirmModal = document.getElementById('confirmModal');
+      const successModal = document.getElementById('successModal');
+      const cancelPaymentBtn = document.getElementById('cancelPayment');
+      const confirmPaymentBtn = document.getElementById('confirmPayment');
+      const closeSuccessBtn = document.getElementById('closeSuccess');
+      const downloadReceiptBtn = document.getElementById('downloadReceipt');
+
+      // State
+      let selectedBill = null;
+      let selectedPaymentMethod = null;
+
+      // Bill data (for demo - will be replaced with backend data)
+      const bills = [
+        { id: 1, name: 'SPP Semester 4 - Cicilan 1', amount: 2250000 },
+        { id: 2, name: 'SPP Semester 4 - Cicilan 2', amount: 2250000 },
+        { id: 3, name: 'Biaya Laboratorium', amount: 750000 },
+        { id: 4, name: 'Biaya Buku Referensi', amount: 500000 }
+      ];
+
+      // Payment method names
+      const paymentMethodNames = {
+        'BCA': 'Transfer Bank BCA (Virtual Account)',
+        'BNI': 'Transfer Bank BNI (Virtual Account)',
+        'MANDIRI': 'Transfer Bank Mandiri (Virtual Account)',
+        'EWALLET': 'E-Wallet (GoPay/OVO) - QRIS'
+      };
+
+      // Make bill items clickable
+      billItems.forEach((item, index) => {
+        item.addEventListener('click', () => {
+          // Remove selected class from all items
+          billItems.forEach(b => b.classList.remove('selected'));
+          // Add selected class to clicked item
+          item.classList.add('selected');
+          // Update select dropdown
+          if (billSelect && bills[index]) {
+            billSelect.selectedIndex = index;
+            selectedBill = bills[index];
+          }
+        });
+      });
+
+      // Payment method selection
+      paymentMethods.forEach((method, index) => {
+        method.addEventListener('click', () => {
+          // Remove selected class from all methods
+          paymentMethods.forEach(m => m.classList.remove('selected'));
+          // Add selected class to clicked method
+          method.classList.add('selected');
+          // Get payment method name
+          const icon = method.querySelector('.payment-icon');
+          if (icon) {
+            const methodKey = icon.textContent.trim().toUpperCase();
+            selectedPaymentMethod = paymentMethodNames[methodKey] || icon.textContent.trim();
+          }
+        });
+      });
+
+      // Sync select dropdown with bill selection
+      if (billSelect) {
+        billSelect.addEventListener('change', (e) => {
+          const index = e.target.selectedIndex;
+          billItems.forEach(b => b.classList.remove('selected'));
+          if (billItems[index]) {
+            billItems[index].classList.add('selected');
+            selectedBill = bills[index];
+          }
+        });
+      }
+
+      // Show confirmation modal
+      payButton.addEventListener('click', () => {
+        if (!selectedBill) {
+          // Get from select if not selected via click
+          if (billSelect) {
+            const index = billSelect.selectedIndex;
+            selectedBill = bills[index];
+          }
+        }
+        
+        if (!selectedBill) {
+          alert('Silakan pilih tagihan terlebih dahulu');
+          return;
+        }
+
+        if (!selectedPaymentMethod) {
+          alert('Silakan pilih metode pembayaran');
+          return;
+        }
+
+        // Populate confirmation modal
+        document.getElementById('confirmBillName').textContent = selectedBill.name;
+        document.getElementById('confirmPaymentMethod').textContent = selectedPaymentMethod;
+        document.getElementById('confirmTotal').textContent = formatCurrency(selectedBill.amount);
+
+        // Show modal
+        confirmModal.classList.add('active');
+      });
+
+      // Cancel payment
+      cancelPaymentBtn.addEventListener('click', () => {
+        confirmModal.classList.remove('active');
+      });
+
+      // Confirm payment
+      confirmPaymentBtn.addEventListener('click', async () => {
+        // Show loading state
+        confirmPaymentBtn.disabled = true;
+        confirmPaymentBtn.innerHTML = '<span class="spinner"></span> Memproses...';
+
+        // Simulate API call (replace with actual backend call)
+        await new Promise(resolve => setTimeout(resolve, 2000));
+
+        // Generate transaction ID
+        const txId = 'TXN' + Date.now();
+
+        // Populate success modal
+        document.getElementById('successTxId').textContent = txId;
+        document.getElementById('successBillName').textContent = selectedBill.name;
+        document.getElementById('successPaymentMethod').textContent = selectedPaymentMethod;
+        document.getElementById('successDateTime').textContent = new Date().toLocaleString('id-ID');
+        document.getElementById('successTotal').textContent = formatCurrency(selectedBill.amount);
+
+        // Hide confirmation modal
+        confirmModal.classList.remove('active');
+        confirmPaymentBtn.disabled = false;
+        confirmPaymentBtn.textContent = 'Konfirmasi';
+
+        // Show success modal
+        successModal.classList.add('active');
+
+        // TODO: Call backend API to process payment
+        // TODO: Refresh data after successful payment
+      });
+
+      // Close success modal
+      closeSuccessBtn.addEventListener('click', () => {
+        successModal.classList.remove('active');
+        // Reset selection
+        selectedBill = null;
+        selectedPaymentMethod = null;
+        billItems.forEach(b => b.classList.remove('selected'));
+        paymentMethods.forEach(m => m.classList.remove('selected'));
+        if (billSelect) billSelect.selectedIndex = 0;
+      });
+
+      // Download receipt (demo)
+      downloadReceiptBtn.addEventListener('click', () => {
+        const txId = document.getElementById('successTxId').textContent;
+        const billName = document.getElementById('successBillName').textContent;
+        const amount = document.getElementById('successTotal').textContent;
+        const dateTime = document.getElementById('successDateTime').textContent;
+        
+        alert(`Bukti pembayaran akan didownload:\n\nID: ${txId}\nTagihan: ${billName}\nJumlah: ${amount}\nWaktu: ${dateTime}\n\n(Fitur ini akan diimplementasikan dengan backend)`);
+      });
+
+      // Close modals on overlay click
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) {
+          confirmModal.classList.remove('active');
+        }
+      });
+
+      successModal.addEventListener('click', (e) => {
+        if (e.target === successModal) {
+          successModal.classList.remove('active');
+        }
+      });
+
+      // Helper function to format currency
+      function formatCurrency(amount) {
+        return 'Rp ' + amount.toLocaleString('id-ID');
+      }
+    })();
+  </script>
+</body>
+</html>

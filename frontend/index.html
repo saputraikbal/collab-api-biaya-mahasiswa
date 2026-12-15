@@ -46,7 +46,7 @@
         align-items: center;
         padding: 0 6vw 0 0;
         gap: 4vw;
-        background: url("ide kampus.jpeg") center/cover no-repeat;
+        background: url("assets/kampus.jpeg") center/cover no-repeat;
         isolation: isolate;
       }
       /* semburat emas di sisi kanan-bawah */
@@ -154,7 +154,7 @@
       .field input {
         width: 100%;
         height: 52px;
-        padding: 0 20px 0 52px;
+        padding: 0 52px 0 52px;
         font:
           400 16px "Inter",
           sans-serif;
@@ -173,6 +173,24 @@
       .field input:focus {
         border-color: var(--gold);
         box-shadow: 0 0 0 3px rgba(138, 109, 59, 0.18);
+      }
+      .toggle-password {
+        position: absolute;
+        right: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 22px;
+        height: 22px;
+        cursor: pointer;
+        stroke: #6c6c6c;
+        fill: none;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: stroke 0.2s;
+      }
+      .toggle-password:hover {
+        stroke: var(--gold);
       }
 
       .captcha-wrap {
@@ -406,7 +424,7 @@
 
       <!-- Brand -->
       <section class="brand">
-        <img src="curug.png" alt="Logo Curug Mekar University" />
+        <img src="assets/curug.png" alt="Logo Curug Mekar University" />
         <h1>CURUG MEKAR<br />UNIVERSITY</h1>
         <p>Gerbang Akademik Mahasiswa</p>
       </section>
@@ -464,6 +482,10 @@
               placeholder="Kata Sandi"
               required
             />
+            <svg class="toggle-password" id="togglePassword" viewBox="0 0 24 24">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
           </div>
 
           <div class="captcha-wrap">
@@ -516,7 +538,31 @@
         const captchaNotice = document.getElementById("captchaNotice");
         const feedbackEl = document.getElementById("formFeedback");
         const btnLogin = document.getElementById("btnLogin");
+        const togglePassword = document.getElementById("togglePassword");
+        const passwordInput = document.getElementById("password");
         let recaptchaWidgetId = null;
+
+        // Toggle password visibility
+        if (togglePassword && passwordInput) {
+          togglePassword.addEventListener("click", function () {
+            const type =
+              passwordInput.getAttribute("type") === "password" ? "text" : "password";
+            passwordInput.setAttribute("type", type);
+            
+            // Toggle eye icon
+            if (type === "text") {
+              togglePassword.innerHTML = `
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              `;
+            } else {
+              togglePassword.innerHTML = `
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              `;
+            }
+          });
+        }
 
         function showFeedback(message, type) {
           feedbackEl.textContent = message;
@@ -633,6 +679,11 @@
             }
 
             showFeedback(result.message || "Login berhasil.", "success");
+            
+            // Redirect to dashboard after successful login
+            setTimeout(() => {
+              window.location.href = "/frontend/dashboard.html";
+            }, 1000);
           } catch (err) {
             showFeedback(
               "Terjadi kesalahan saat menghubungi server login.",
