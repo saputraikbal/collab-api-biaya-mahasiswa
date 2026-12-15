@@ -90,18 +90,17 @@ try {
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     ]);
 
-    $stmt = $pdo->prepare('SELECT id, npm, nama, program_studi, angkatan FROM mahasiswa WHERE npm = :npm LIMIT 1');
+    $stmt = $pdo->prepare('SELECT id, npm, nama, program_studi, password_hash FROM mahasiswa WHERE npm = :npm LIMIT 1');
     $stmt->execute(['npm' => $npm]);
     $mahasiswa = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$mahasiswa) {
+    if (!$mahasiswa || empty($mahasiswa['password_hash']) || !password_verify($password, $mahasiswa['password_hash'])) {
         http_response_code(401);
-        echo json_encode(['success' => false, 'message' => 'NPM tidak terdaftar.']);
+        echo json_encode(['success' => false, 'message' => 'NPM atau kata sandi salah.']);
         exit;
     }
 
-    // Jika nantinya kolom password ditambahkan ke tabel mahasiswa (hash dengan password_hash):
-    // if (!isset($mahasiswa['password']) || !password_verify($password, $mahasiswa['password'])) { ... }
+    session_regenerate_id(true);
 
     $_SESSION['mahasiswa'] = [
         'id'            => $mahasiswa['id'],
