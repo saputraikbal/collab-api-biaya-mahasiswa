@@ -835,9 +835,9 @@
       <!-- Left Column -->
       <div class="left-col">
         <!-- Tagihan Aktif -->
-        <div class="card">
+        <div class="card" id="billsCard">
           <div class="card-header">
-            <h3 class="card-title">Tagihan Aktif</h3>
+            <h3 class="card-title">Tagihan</h3>
             <a href="#" class="card-link">Lihat Semua</a>
           </div>
 
@@ -887,7 +887,7 @@
         </div>
 
         <!-- Cicilan -->
-        <div class="card">
+        <div class="card" id="installmentsCard">
           <div class="card-header">
             <h3 class="card-title">Cicilan SPP</h3>
             <a href="#" class="card-link">Detail</a>
@@ -937,18 +937,17 @@
 
           <div style="margin-bottom:20px;">
             <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:8px;">Pilih Tagihan</label>
-            <select style="width:100%;height:44px;padding:0 16px;font:14px 'Inter',sans-serif;color:#333;background:rgba(255,255,255,0.85);border:1px solid #dcd8cc;border-radius:10px;outline:none;">
-              <option>SPP Semester 4 - Cicilan 1 (Rp 2.250.000)</option>
-              <option>SPP Semester 4 - Cicilan 2 (Rp 2.250.000)</option>
-              <option>Biaya Laboratorium (Rp 750.000)</option>
-              <option>Biaya Buku Referensi (Rp 500.000)</option>
+            <select id="billSelect" style="width:100%;height:44px;padding:0 16px;font:14px 'Inter',sans-serif;color:#333;background:rgba(255,255,255,0.85);border:1px solid #dcd8cc;border-radius:10px;outline:none;">
+              <option value="">Memuat tagihan...</option>
             </select>
           </div>
+
+          <p id="paymentModeNotice" class="payment-desc" role="status" style="margin:-8px 0 16px;"></p>
 
           <div style="margin-bottom:20px;">
             <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:12px;">Metode Pembayaran</label>
             
-            <div class="payment-method selected">
+            <div class="payment-method selected" data-method="BCA">
               <div class="payment-icon">BCA</div>
               <div class="payment-info">
                 <div class="payment-name">Transfer Bank BCA</div>
@@ -957,7 +956,7 @@
               <div class="payment-radio"></div>
             </div>
 
-            <div class="payment-method">
+            <div class="payment-method" data-method="BNI">
               <div class="payment-icon">BNI</div>
               <div class="payment-info">
                 <div class="payment-name">Transfer Bank BNI</div>
@@ -966,32 +965,32 @@
               <div class="payment-radio"></div>
             </div>
 
-            <div class="payment-method">
+            <div class="payment-method" data-method="MANDIRI">
               <div class="payment-icon">MANDIRI</div>
               <div class="payment-info">
-                <div class="payment-name">Transfer Bank Mandiri</div>
-                <div class="payment-desc">Virtual Account</div>
+                <div class="payment-name">Mandiri Bill Payment</div>
+                <div class="payment-desc">Pembayaran melalui Midtrans</div>
               </div>
               <div class="payment-radio"></div>
             </div>
 
-            <div class="payment-method">
+            <div class="payment-method" data-method="EWALLET">
               <div class="payment-icon" style="background:#fff;">
                 <svg viewBox="0 0 24 24" width="20" height="20" style="stroke:#4285F4;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
               </div>
               <div class="payment-info">
-                <div class="payment-name">E-Wallet (GoPay/OVO)</div>
+                <div class="payment-name">E-Wallet (GoPay/QRIS)</div>
                 <div class="payment-desc">QRIS Payment</div>
               </div>
               <div class="payment-radio"></div>
             </div>
           </div>
 
-          <button class="btn btn-primary">Bayar Sekarang</button>
+          <button class="btn btn-primary" id="payButton">Bayar Sekarang</button>
         </div>
 
         <!-- Riwayat Pembayaran -->
-        <div class="card">
+        <div class="card" id="paymentHistoryCard">
           <div class="card-header">
             <h3 class="card-title">Riwayat Pembayaran</h3>
             <a href="#" class="card-link">Semua</a>
@@ -1050,7 +1049,7 @@
     <div class="modal">
       <div class="modal-header">
         <h3 class="modal-title">Konfirmasi Pembayaran</h3>
-        <p class="modal-subtitle">Mohon periksa detail pembayaran Anda</p>
+        <p class="modal-subtitle" id="confirmModalSubtitle">Mohon periksa detail pembayaran Anda</p>
       </div>
       <div class="modal-body">
         <div class="modal-row">
@@ -1085,7 +1084,7 @@
           <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
         <h3 class="modal-title">Pembayaran Berhasil!</h3>
-        <p class="modal-subtitle">Terima kasih telah melakukan pembayaran</p>
+        <p class="modal-subtitle" id="successModalSubtitle">Terima kasih telah melakukan pembayaran</p>
       </div>
       <div class="modal-body">
         <div class="modal-row">
@@ -1117,186 +1116,463 @@
   </div>
 
   <script>
-    (function() {
-      // Elements
-      const billSelect = document.querySelector('select');
-      const paymentMethods = document.querySelectorAll('.payment-method');
-      const payButton = document.querySelector('.btn-primary');
-      const billItems = document.querySelectorAll('.bill-item');
-      
+    (function () {
+      const apiBase = '../backend/api';
+      const billSelect = document.getElementById('billSelect');
+      const billsCard = document.getElementById('billsCard');
+      const installmentsCard = document.getElementById('installmentsCard');
+      const historyCard = document.getElementById('paymentHistoryCard');
+      const paymentMethods = Array.from(document.querySelectorAll('.payment-method'));
+      const payButton = document.getElementById('payButton');
       const confirmModal = document.getElementById('confirmModal');
       const successModal = document.getElementById('successModal');
-      const cancelPaymentBtn = document.getElementById('cancelPayment');
       const confirmPaymentBtn = document.getElementById('confirmPayment');
-      const closeSuccessBtn = document.getElementById('closeSuccess');
-      const downloadReceiptBtn = document.getElementById('downloadReceipt');
-
-      // State
+      const paymentModeNotice = document.getElementById('paymentModeNotice');
+      let csrfToken = '';
+      let paymentMode = '';
+      let bills = [];
       let selectedBill = null;
-      let selectedPaymentMethod = null;
+      let selectedPaymentMethod = '';
+      let lastTransactionId = '';
 
-      // Bill data (for demo - will be replaced with backend data)
-      const bills = [
-        { id: 1, name: 'SPP Semester 4 - Cicilan 1', amount: 2250000 },
-        { id: 2, name: 'SPP Semester 4 - Cicilan 2', amount: 2250000 },
-        { id: 3, name: 'Biaya Laboratorium', amount: 750000 },
-        { id: 4, name: 'Biaya Buku Referensi', amount: 500000 }
-      ];
-
-      // Payment method names
       const paymentMethodNames = {
-        'BCA': 'Transfer Bank BCA (Virtual Account)',
-        'BNI': 'Transfer Bank BNI (Virtual Account)',
-        'MANDIRI': 'Transfer Bank Mandiri (Virtual Account)',
-        'EWALLET': 'E-Wallet (GoPay/OVO) - QRIS'
+        BCA: 'Transfer Bank BCA (Virtual Account)',
+        BNI: 'Transfer Bank BNI (Virtual Account)',
+        MANDIRI: 'Mandiri Bill Payment',
+        EWALLET: 'E-Wallet (GoPay/QRIS)',
       };
 
-      // Make bill items clickable
-      billItems.forEach((item, index) => {
-        item.addEventListener('click', () => {
-          // Remove selected class from all items
-          billItems.forEach(b => b.classList.remove('selected'));
-          // Add selected class to clicked item
-          item.classList.add('selected');
-          // Update select dropdown
-          if (billSelect && bills[index]) {
-            billSelect.selectedIndex = index;
-            selectedBill = bills[index];
-          }
+      async function apiRequest(path, options = {}) {
+        const response = await fetch(`${apiBase}/${path}`, {
+          credentials: 'same-origin',
+          ...options,
         });
-      });
+        const result = await response.json();
 
-      // Payment method selection
-      paymentMethods.forEach((method, index) => {
-        method.addEventListener('click', () => {
-          // Remove selected class from all methods
-          paymentMethods.forEach(m => m.classList.remove('selected'));
-          // Add selected class to clicked method
-          method.classList.add('selected');
-          // Get payment method name
-          const icon = method.querySelector('.payment-icon');
-          if (icon) {
-            const methodKey = icon.textContent.trim().toUpperCase();
-            selectedPaymentMethod = paymentMethodNames[methodKey] || icon.textContent.trim();
-          }
-        });
-      });
+        if (response.status === 401) {
+          window.location.assign(result.login_url || '/frontend/index.html');
+          throw new Error('Silakan login kembali.');
+        }
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || 'Permintaan gagal diproses.');
+        }
 
-      // Sync select dropdown with bill selection
-      if (billSelect) {
-        billSelect.addEventListener('change', (e) => {
-          const index = e.target.selectedIndex;
-          billItems.forEach(b => b.classList.remove('selected'));
-          if (billItems[index]) {
-            billItems[index].classList.add('selected');
-            selectedBill = bills[index];
-          }
-        });
+        return result;
       }
 
-      // Show confirmation modal
-      payButton.addEventListener('click', () => {
-        if (!selectedBill) {
-          // Get from select if not selected via click
-          if (billSelect) {
-            const index = billSelect.selectedIndex;
-            selectedBill = bills[index];
+      function formatCurrency(amount) {
+        return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+      }
+
+      function formatDate(value) {
+        if (!value) return '-';
+        const date = new Date(value.length === 10 ? `${value}T00:00:00` : value.replace(' ', 'T'));
+        return Number.isNaN(date.getTime())
+          ? value
+          : new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(date);
+      }
+
+      function setCardMessage(card, itemSelector, message) {
+        card.querySelectorAll(`${itemSelector}, .empty-state`).forEach(item => item.remove());
+        const notice = document.createElement('p');
+        notice.className = 'empty-state payment-desc';
+        notice.textContent = message;
+        card.append(notice);
+      }
+
+      function renderLoadingState() {
+        bills = [];
+        clearSelection();
+        billSelect.replaceChildren();
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'Memuat tagihan...';
+        billSelect.append(option);
+        setCardMessage(billsCard, '.bill-item', 'Memuat tagihan...');
+        setCardMessage(installmentsCard, '.installment-card', 'Memuat informasi cicilan...');
+        setCardMessage(historyCard, '.history-item', 'Memuat riwayat pembayaran...');
+        document.querySelectorAll('.stats-grid .stat-value').forEach(value => {
+          value.textContent = 'Memuat...';
+        });
+        payButton.disabled = true;
+      }
+
+      function renderLoadError(message) {
+        bills = [];
+        clearSelection();
+        billSelect.replaceChildren();
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'Tagihan tidak tersedia';
+        billSelect.append(option);
+        setCardMessage(billsCard, '.bill-item', 'Tagihan gagal dimuat.');
+        setCardMessage(installmentsCard, '.installment-card', 'Informasi cicilan gagal dimuat.');
+        setCardMessage(historyCard, '.history-item', 'Riwayat pembayaran gagal dimuat.');
+        document.querySelectorAll('.stats-grid .stat-value').forEach(value => {
+          value.textContent = '-';
+        });
+        paymentModeNotice.textContent = message;
+        payButton.disabled = true;
+      }
+
+      function clearSelection() {
+        selectedBill = null;
+        billSelect.value = '';
+        billsCard.querySelectorAll('.bill-item').forEach(item => item.classList.remove('selected'));
+      }
+
+      function getSelectedBill() {
+        return bills.find(bill => bill.dapat_dibayar && String(bill.id) === billSelect.value) || null;
+      }
+
+      function renderBills(items) {
+        bills = items;
+        billsCard.querySelectorAll('.bill-item, .empty-state').forEach(item => item.remove());
+        billSelect.replaceChildren();
+
+        const payableBills = items.filter(bill => bill.dapat_dibayar);
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = payableBills.length ? 'Pilih tagihan' : 'Tidak ada tagihan aktif';
+        billSelect.append(placeholder);
+
+        if (!items.length) {
+          const empty = document.createElement('p');
+          empty.className = 'empty-state payment-desc';
+          empty.textContent = 'Belum ada data tagihan.';
+          billsCard.append(empty);
+        } else if (!payableBills.length) {
+          const empty = document.createElement('p');
+          empty.className = 'empty-state payment-desc';
+          empty.textContent = 'Semua tagihan sudah lunas.';
+          billsCard.append(empty);
+        }
+
+        for (const bill of items) {
+          if (bill.dapat_dibayar) {
+            const option = document.createElement('option');
+            option.value = String(bill.id);
+            option.textContent = `${bill.nama_tagihan} (${formatCurrency(bill.jumlah)})`;
+            billSelect.append(option);
           }
+
+          const item = document.createElement('div');
+          item.className = `bill-item${bill.status === 'overdue' ? ' overdue' : ''}${bill.status === 'paid' ? ' paid' : ''}`;
+          item.dataset.billId = String(bill.id);
+
+          const info = document.createElement('div');
+          info.className = 'bill-info';
+          const name = document.createElement('h4');
+          name.textContent = bill.nama_tagihan;
+          const due = document.createElement('p');
+          due.textContent = bill.jatuh_tempo
+            ? `Jatuh Tempo: ${formatDate(bill.jatuh_tempo)}${bill.keterangan ? ` (${bill.keterangan})` : ''}`
+            : 'Tanggal jatuh tempo belum ditentukan';
+          info.append(name, due);
+          if (bill.dibayar > 0) {
+            const paid = document.createElement('p');
+            paid.textContent = `Sudah dibayar: ${formatCurrency(bill.dibayar)}`;
+            info.append(paid);
+          }
+
+          const amountGroup = document.createElement('div');
+          const amount = document.createElement('span');
+          amount.className = 'bill-amount';
+          amount.textContent = formatCurrency(bill.dapat_dibayar ? bill.jumlah : bill.total);
+          const status = document.createElement('span');
+          const statusClass = bill.status === 'paid'
+            ? 'paid'
+            : (bill.status === 'overdue' ? 'overdue' : 'unpaid');
+          status.className = `bill-status ${statusClass}`;
+          status.textContent = bill.status === 'paid'
+            ? 'Lunas'
+            : (bill.status === 'pending'
+              ? 'Menunggu'
+              : (bill.status === 'overdue'
+                ? 'Terlambat'
+                : (bill.status === 'installment' ? 'Cicilan' : 'Belum Bayar')));
+          amountGroup.append(amount, status);
+          item.append(info, amountGroup);
+          billsCard.append(item);
         }
-        
+
+        payButton.disabled = payableBills.length === 0 || !csrfToken;
+        clearSelection();
+      }
+
+      function renderInstallments(items) {
+        installmentsCard.querySelectorAll('.installment-card, .empty-state').forEach(item => item.remove());
+        if (!items.length) {
+          const empty = document.createElement('p');
+          empty.className = 'empty-state payment-desc';
+          empty.textContent = 'Tidak ada tagihan dengan cicilan aktif.';
+          installmentsCard.append(empty);
+          return;
+        }
+
+        for (const installment of items) {
+          const card = document.createElement('div');
+          card.className = 'installment-card';
+
+          const header = document.createElement('div');
+          header.className = 'installment-header';
+          const title = document.createElement('div');
+          title.className = 'installment-title';
+          title.textContent = installment.nama;
+          const total = document.createElement('div');
+          total.style.cssText = 'font-weight:600;color:var(--gold);';
+          total.textContent = formatCurrency(installment.total);
+          header.append(title, total);
+
+          const progress = document.createElement('div');
+          progress.className = 'installment-progress';
+          const bar = document.createElement('div');
+          bar.className = 'progress-bar';
+          const fill = document.createElement('div');
+          fill.className = 'progress-fill';
+          fill.style.width = `${Math.max(0, Math.min(100, Number(installment.progress_persen || 0)))}%`;
+          bar.append(fill);
+          progress.append(bar);
+
+          const details = document.createElement('div');
+          details.className = 'installment-details';
+          const paidLabel = document.createElement('span');
+          paidLabel.textContent = installment.keterangan || 'Progres pembayaran';
+          const paidAmount = document.createElement('strong');
+          paidAmount.textContent = `${formatCurrency(installment.dibayar)} / ${formatCurrency(installment.total)}`;
+          details.append(paidLabel, paidAmount);
+
+          card.append(header, progress, details);
+          installmentsCard.append(card);
+        }
+      }
+
+      function renderHistory(items) {
+        historyCard.querySelectorAll('.history-item, .empty-state').forEach(item => item.remove());
+        if (!items.length) {
+          const empty = document.createElement('p');
+          empty.className = 'empty-state payment-desc';
+          empty.textContent = 'Belum ada riwayat pembayaran.';
+          historyCard.append(empty);
+          return;
+        }
+
+        for (const transaction of items) {
+          const item = document.createElement('div');
+          item.className = 'history-item';
+          const icon = document.createElement('div');
+          icon.className = 'history-icon';
+          icon.textContent = transaction.status === 'sukses' ? '✓' : '•';
+          const info = document.createElement('div');
+          info.className = 'history-info';
+          const title = document.createElement('div');
+          title.className = 'history-title';
+          title.textContent = transaction.tagihan;
+          const date = document.createElement('div');
+          date.className = 'history-date';
+          const installmentLabel = transaction.cicilan_ke
+            ? ` · Cicilan ${transaction.cicilan_ke}/${transaction.total_cicilan}`
+            : '';
+          const modeLabel = transaction.mode === 'development_simulation'
+            ? ' (simulasi)'
+            : (transaction.mode === 'gateway' ? ' (Midtrans Sandbox)' : '');
+          date.textContent = `${formatDate(transaction.tanggal)} · ${transaction.status}${installmentLabel}${modeLabel}`;
+          info.append(title, date);
+          const amount = document.createElement('div');
+          amount.className = 'history-amount';
+          amount.textContent = formatCurrency(transaction.jumlah);
+          item.append(icon, info, amount);
+          if (transaction.status === 'sukses') {
+            const receipt = document.createElement('a');
+            receipt.className = 'card-link';
+            receipt.textContent = 'Receipt';
+            receipt.href = `${apiBase}/receipt.php?transaksi_id=${encodeURIComponent(transaction.transaksi_id)}`;
+            item.append(receipt);
+          }
+          historyCard.append(item);
+        }
+      }
+
+      function renderSummary(summary) {
+        const values = document.querySelectorAll('.stats-grid .stat-value');
+        values[0].textContent = formatCurrency(summary.total_tagihan);
+        values[1].textContent = formatCurrency(summary.total_dibayar);
+        values[2].textContent = String(summary.cicilan_aktif);
+        values[3].textContent = formatDate(summary.jatuh_tempo);
+      }
+
+      async function refreshData() {
+        const [billResult, installmentResult, historyResult, summaryResult] = await Promise.all([
+          apiRequest('bills.php'),
+          apiRequest('installments.php'),
+          apiRequest('payment-history.php'),
+          apiRequest('summary.php'),
+        ]);
+        renderBills(billResult.data);
+        renderInstallments(installmentResult.data);
+        renderHistory(historyResult.data);
+        renderSummary(summaryResult.data);
+      }
+
+      billSelect.addEventListener('change', () => {
+        selectedBill = getSelectedBill();
+        billsCard.querySelectorAll('.bill-item').forEach(item => {
+          item.classList.toggle('selected', item.dataset.billId === billSelect.value);
+        });
+      });
+
+      billsCard.addEventListener('click', event => {
+        const item = event.target.closest('.bill-item');
+        if (!item) return;
+        const bill = bills.find(entry => String(entry.id) === item.dataset.billId);
+        if (!bill || !bill.dapat_dibayar) return;
+        billSelect.value = item.dataset.billId;
+        billSelect.dispatchEvent(new Event('change'));
+      });
+
+      paymentMethods.forEach(method => {
+        method.addEventListener('click', () => {
+          paymentMethods.forEach(item => item.classList.remove('selected'));
+          method.classList.add('selected');
+          selectedPaymentMethod = method.dataset.method || '';
+        });
+      });
+      selectedPaymentMethod = document.querySelector('.payment-method.selected')?.dataset.method || '';
+
+      payButton.addEventListener('click', () => {
+        selectedBill = getSelectedBill();
         if (!selectedBill) {
-          alert('Silakan pilih tagihan terlebih dahulu');
+          alert('Silakan pilih tagihan terlebih dahulu.');
           return;
         }
-
         if (!selectedPaymentMethod) {
-          alert('Silakan pilih metode pembayaran');
+          alert('Silakan pilih metode pembayaran.');
           return;
         }
 
-        // Populate confirmation modal
-        document.getElementById('confirmBillName').textContent = selectedBill.name;
-        document.getElementById('confirmPaymentMethod').textContent = selectedPaymentMethod;
-        document.getElementById('confirmTotal').textContent = formatCurrency(selectedBill.amount);
-
-        // Show modal
+        document.getElementById('confirmBillName').textContent = selectedBill.nama_tagihan;
+        document.getElementById('confirmPaymentMethod').textContent = paymentMethodNames[selectedPaymentMethod];
+        document.getElementById('confirmTotal').textContent = formatCurrency(selectedBill.jumlah);
         confirmModal.classList.add('active');
       });
 
-      // Cancel payment
-      cancelPaymentBtn.addEventListener('click', () => {
+      document.getElementById('cancelPayment').addEventListener('click', () => {
         confirmModal.classList.remove('active');
       });
 
-      // Confirm payment
       confirmPaymentBtn.addEventListener('click', async () => {
-        // Show loading state
+        if (!selectedBill || !selectedPaymentMethod) return;
         confirmPaymentBtn.disabled = true;
         confirmPaymentBtn.innerHTML = '<span class="spinner"></span> Memproses...';
 
-        // Simulate API call (replace with actual backend call)
-        await new Promise(resolve => setTimeout(resolve, 2000));
+        try {
+          const result = await apiRequest('payment.php', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-Token': csrfToken,
+            },
+            body: JSON.stringify({
+              tagihan_id: selectedBill.id,
+              metode_pembayaran: selectedPaymentMethod,
+            }),
+          });
+          const transaction = result.data;
+          if (result.mode === 'midtrans_sandbox') {
+            confirmModal.classList.remove('active');
+            paymentModeNotice.textContent = 'Midtrans Sandbox: selesaikan checkout untuk menguji pembayaran. Tidak ada uang nyata yang diproses.';
+            window.location.assign(transaction.redirect_url);
+            return;
+          }
 
-        // Generate transaction ID
-        const txId = 'TXN' + Date.now();
-
-        // Populate success modal
-        document.getElementById('successTxId').textContent = txId;
-        document.getElementById('successBillName').textContent = selectedBill.name;
-        document.getElementById('successPaymentMethod').textContent = selectedPaymentMethod;
-        document.getElementById('successDateTime').textContent = new Date().toLocaleString('id-ID');
-        document.getElementById('successTotal').textContent = formatCurrency(selectedBill.amount);
-
-        // Hide confirmation modal
-        confirmModal.classList.remove('active');
-        confirmPaymentBtn.disabled = false;
-        confirmPaymentBtn.textContent = 'Konfirmasi';
-
-        // Show success modal
-        successModal.classList.add('active');
-
-        // TODO: Call backend API to process payment
-        // TODO: Refresh data after successful payment
-      });
-
-      // Close success modal
-      closeSuccessBtn.addEventListener('click', () => {
-        successModal.classList.remove('active');
-        // Reset selection
-        selectedBill = null;
-        selectedPaymentMethod = null;
-        billItems.forEach(b => b.classList.remove('selected'));
-        paymentMethods.forEach(m => m.classList.remove('selected'));
-        if (billSelect) billSelect.selectedIndex = 0;
-      });
-
-      // Download receipt (demo)
-      downloadReceiptBtn.addEventListener('click', () => {
-        const txId = document.getElementById('successTxId').textContent;
-        const billName = document.getElementById('successBillName').textContent;
-        const amount = document.getElementById('successTotal').textContent;
-        const dateTime = document.getElementById('successDateTime').textContent;
-        
-        alert(`Bukti pembayaran akan didownload:\n\nID: ${txId}\nTagihan: ${billName}\nJumlah: ${amount}\nWaktu: ${dateTime}\n\n(Fitur ini akan diimplementasikan dengan backend)`);
-      });
-
-      // Close modals on overlay click
-      confirmModal.addEventListener('click', (e) => {
-        if (e.target === confirmModal) {
+          lastTransactionId = transaction.transaksi_id;
+          document.getElementById('successTxId').textContent = transaction.transaksi_id;
+          document.getElementById('successBillName').textContent = transaction.tagihan;
+          document.getElementById('successPaymentMethod').textContent = transaction.metode;
+          document.getElementById('successDateTime').textContent = transaction.tanggal;
+          document.getElementById('successTotal').textContent = formatCurrency(transaction.jumlah);
+          document.querySelector('#successModal .modal-title').textContent = result.mode === 'development_simulation'
+            ? 'Simulasi Pembayaran Selesai'
+            : 'Pembayaran Berhasil!';
+          document.getElementById('successModalSubtitle').textContent = result.mode === 'development_simulation'
+            ? 'SIMULASI DEVELOPMENT — TIDAK ADA PEMBAYARAN UANG NYATA.'
+            : result.message;
+          document.getElementById('confirmModalSubtitle').textContent = paymentMode === 'development'
+            ? 'Mode simulasi development — tidak ada pembayaran uang nyata.'
+            : 'Mode Midtrans Sandbox — transaksi uji, bukan pembayaran uang nyata.';
           confirmModal.classList.remove('active');
+          successModal.classList.add('active');
+
+          try {
+            await refreshData();
+          } catch (refreshError) {
+            renderLoadError(`Transaksi tersimpan, tetapi data halaman gagal diperbarui: ${refreshError.message}`);
+          }
+        } catch (error) {
+          alert(error.message);
+        } finally {
+          confirmPaymentBtn.disabled = false;
+          confirmPaymentBtn.textContent = 'Konfirmasi';
         }
       });
 
-      successModal.addEventListener('click', (e) => {
-        if (e.target === successModal) {
-          successModal.classList.remove('active');
-        }
-      });
-
-      // Helper function to format currency
-      function formatCurrency(amount) {
-        return 'Rp ' + amount.toLocaleString('id-ID');
+      function closeSuccessModal() {
+        successModal.classList.remove('active');
+        clearSelection();
+        paymentMethods.forEach(method => method.classList.remove('selected'));
+        selectedPaymentMethod = '';
       }
+
+      document.getElementById('closeSuccess').addEventListener('click', closeSuccessModal);
+      document.getElementById('downloadReceipt').addEventListener('click', () => {
+        if (!lastTransactionId) return;
+        window.location.assign(`${apiBase}/receipt.php?transaksi_id=${encodeURIComponent(lastTransactionId)}`);
+      });
+
+      confirmModal.addEventListener('click', event => {
+        if (event.target === confirmModal) confirmModal.classList.remove('active');
+      });
+      successModal.addEventListener('click', event => {
+        if (event.target === successModal) closeSuccessModal();
+      });
+
+      async function initialize() {
+        renderLoadingState();
+        try {
+          const csrf = await apiRequest('csrf.php');
+          csrfToken = csrf.csrf_token;
+          paymentMode = csrf.payment_mode;
+          if (csrf.mahasiswa) {
+            const studentName = csrf.mahasiswa.nama || 'Mahasiswa';
+            document.querySelector('.user-name').textContent = studentName;
+            document.querySelector('.user-npm').textContent = csrf.mahasiswa.npm;
+            document.querySelector('.user-avatar').textContent = studentName
+              .trim()
+              .split(/\s+/)
+              .slice(0, 2)
+              .map(part => part.charAt(0))
+              .join('')
+              .toUpperCase();
+          }
+          if (csrf.payment_mode === 'development' && csrf.payment_enabled) {
+            paymentModeNotice.textContent = 'MODE SIMULASI DEVELOPMENT — pembayaran tidak memproses uang nyata.';
+          } else if (csrf.payment_mode === 'midtrans_sandbox' && csrf.payment_enabled) {
+            paymentModeNotice.textContent = 'MIDTRANS SANDBOX — gunakan data uji; tidak ada pembayaran uang nyata.';
+          } else if (csrf.payment_mode === 'midtrans_sandbox') {
+            paymentModeNotice.textContent = 'Isi MIDTRANS_SERVER_KEY Sandbox di .env lokal sebelum menguji pembayaran.';
+          } else {
+            paymentModeNotice.textContent = 'Mode pembayaran belum diaktifkan. Hubungi administrator.';
+            payButton.disabled = true;
+          }
+          await refreshData();
+          payButton.disabled = !csrf.payment_enabled ||
+            !bills.some(bill => bill.dapat_dibayar);
+        } catch (error) {
+          renderLoadError(error.message);
+        }
+      }
+
+      initialize();
     })();
   </script>
 </body>
