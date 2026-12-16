@@ -11,26 +11,36 @@
 - **Variasi Tombol**: Menambahkan `.btn-secondary` untuk aksi sekunder dan `.btn:disabled` untuk state disabled
 
 ### 2. Penambahan HTML
-- **Modal Konfirmasi**: Menambahkan modal dengan review detail pembayaran (nama tagihan, metode pembayaran, biaya admin, total)
-- **Modal Sukses**: Menambahkan modal dengan receipt transaksi (ID transaksi, nama tagihan, metode pembayaran, tanggal/waktu, jumlah)
-- **Tombol Modal**: Menambahkan tombol batal/konfirmasi untuk modal konfirmasi dan tombol download/kembali untuk modal sukses
+- **Modal Konfirmasi**: Menambahkan modal dengan review detail pembayaran (nama tagihan, metode pembayaran, rekening, biaya admin, total)
+- **Modal Hubungkan Rekening**: Menambahkan modal untuk menghubungkan rekening bank yang belum terdaftar
+- **Modal Sukses**: Menambahkan modal dengan receipt transaksi (ID transaksi, nama tagihan, metode pembayaran, rekening, tanggal/waktu, jumlah)
+- **Tombol Modal**: Menambahkan tombol batal/konfirmasi untuk modal konfirmasi, tombol hubungkan/batal untuk modal hubungkan rekening, dan tombol cetak/kembali untuk modal sukses
+- **Status Rekening**: Menambahkan indikator status rekening pada metode pembayaran (terdaftar/belum terhubung)
 
 ### 3. Fungsionalitas JavaScript
 - **Seleksi Tagihan**: Klik pada item tagihan otomatis memilih tagihan dan menandainya
 - **Sinkronisasi Dropdown**: Dropdown select dan item tagihan tersinkronisasi - mengubah satu akan mengupdate yang lain
 - **Seleksi Metode Pembayaran**: Klik pada kartu metode pembayaran untuk memilih dengan feedback visual
+- **Cek Status Rekening**: Sistem mengecek apakah rekening untuk metode pembayaran yang dipilih sudah terdaftar
+- **Flow Hubungkan Rekening**:
+  - Jika metode pembayaran belum terdaftar, modal hubungkan rekening muncul saat klik "Bayar Sekarang"
+  - User mengisi nama pemilik dan nomor rekening
+  - Setelah disimpan, status metode pembayaran berubah menjadi terdaftar dan nomor rekening ditampilkan
+  - Modal konfirmasi pembayaran otomatis muncul setelah rekening terhubung
 - **Flow Konfirmasi**: 
   - Validasi seleksi tagihan dan metode pembayaran sebelum menampilkan modal
-  - Mengisi modal dengan detail pembayaran yang dipilih
+  - Jika rekening sudah terdaftar, langsung tampilkan modal konfirmasi
+  - Mengisi modal dengan detail pembayaran yang dipilih termasuk rekening
   - Menampilkan loading state dengan spinner saat proses
 - **Flow Sukses**:
   - Generate ID transaksi
-  - Menampilkan receipt pembayaran dengan semua detail
-  - Menyediakan tombol download receipt (demo alert)
+  - Menampilkan receipt pembayaran dengan semua detail termasuk rekening yang digunakan
+  - Menyediakan tombol cetak bukti (preview sebelum cetak)
   - Reset seleksi setelah menutup
 - **Interaksi Modal**:
   - Tutup modal dengan klik overlay
   - Batalkan pembayaran dari modal konfirmasi
+  - Batalkan hubungkan rekening dari modal hubungkan
   - Tutup modal sukses dan reset form
 
 ### 4. Alur Pengguna (Diperbarui)
@@ -41,13 +51,19 @@
 5. **BARU**: Tagihan yang dipilih di-highlight dengan border emas
 6. **BARU**: Pengguna klik pada kartu metode pembayaran untuk memilihnya
 7. **BARU**: Metode pembayaran yang dipilih di-highlight dengan border emas
-8. **BARU**: Pengguna klik tombol "Bayar Sekarang"
-9. **BARU**: Modal konfirmasi muncul dengan detail pembayaran
-10. **BARU**: Pengguna review detail dan klik "Konfirmasi" atau "Batal"
-11. **BARU**: Loading state ditampilkan dengan spinner
-12. **BARU**: Modal sukses muncul dengan receipt transaksi
-13. **BARU**: Pengguna bisa download receipt atau klik "Kembali"
-14. **BARU**: Form reset setelah menutup modal sukses
+8. **BARU**: Pengguna melihat status rekening pada metode pembayaran (terdaftar/belum terhubung)
+9. **BARU**: Jika terdaftar, nomor rekening ditampilkan. Jika belum, muncul tulisan "Belum Terhubung"
+10. **BARU**: Pengguna klik tombol "Bayar Sekarang"
+11. **BARU**: Jika rekening sudah terdaftar, modal konfirmasi langsung muncul dengan detail pembayaran
+12. **BARU**: Jika rekening belum terdaftar, modal hubungkan rekening muncul
+13. **BARU**: Pengguna mengisi nama pemilik dan nomor rekening di modal hubungkan
+14. **BARU**: Setelah klik "Hubungkan & Bayar", status rekening berubah dan modal konfirmasi muncul
+15. **BARU**: Pengguna review detail dan klik "Konfirmasi" atau "Batal"
+16. **BARU**: Loading state ditampilkan dengan spinner
+17. **BARU**: Modal sukses muncul dengan receipt transaksi
+18. **BARU**: Pengguna bisa klik "Cetak Bukti" untuk preview struk
+19. **BARU**: Preview struk ditampilkan, user bisa klik "Cetak" untuk print ke printer
+20. **BARU**: Form reset setelah menutup modal sukses
 
 ---
 
@@ -76,6 +92,75 @@ Ambil semua tagihan untuk mahasiswa yang login
       "status": "overdue",
       "jatuh_tempo": "2024-12-15",
       "keterangan": "Terlambat 7 hari"
+    }
+  ]
+}
+```
+
+#### GET `/backend/api/accounts.php`
+Ambil semua rekening tersimpan untuk mahasiswa yang login
+- **Request**: Berbasis session (mahasiswa_id dari session)
+- **Response**:
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "mahasiswa_id": 1,
+      "nama_pemilik": "Ahmad Mahasiswa",
+      "bank": "BCA",
+      "nomor_rekening": "1234567890",
+      "is_default": true
+    }
+  ]
+}
+```
+
+#### POST `/backend/api/accounts.php`
+Daftarkan rekening baru untuk mahasiswa
+- **Request**:
+```json
+{
+  "nama_pemilik": "Ahmad Mahasiswa",
+  "bank": "BCA",
+  "nomor_rekening": "1234567890"
+}
+```
+- **Response**:
+```json
+{
+  "success": true,
+  "data": {
+    "id": 3,
+    "mahasiswa_id": 1,
+    "nama_pemilik": "Ahmad Mahasiswa",
+    "bank": "BCA",
+    "nomor_rekening": "1234567890",
+    "is_default": false
+  }
+}
+```
+
+#### GET `/backend/api/payment-methods.php`
+Ambil status rekening untuk setiap metode pembayaran yang tersedia
+- **Request**: Berbasis session (mahasiswa_id dari session)
+- **Response**:
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "bank": "BCA",
+      "is_registered": true,
+      "account_number": "1234567890",
+      "account_id": 1
+    },
+    {
+      "bank": "BNI",
+      "is_registered": false,
+      "account_number": null,
+      "account_id": null
     }
   ]
 }
@@ -147,7 +232,8 @@ Proses transaksi pembayaran
 {
   "tagihan_id": 1,
   "metode_pembayaran": "BCA",
-  "jumlah": 2250000
+  "jumlah": 2250000,
+  "rekening_id": 1
 }
 ```
 - **Response**:
@@ -159,6 +245,7 @@ Proses transaksi pembayaran
     "tagihan": "SPP Semester 4 - Cicilan 1",
     "jumlah": 2250000,
     "metode": "Transfer Bank BCA",
+    "rekening": "BCA - 1234567890",
     "tanggal": "2024-12-15 14:30:00",
     "status": "sukses"
   }
@@ -181,12 +268,29 @@ CREATE TABLE transaksi (
   transaksi_id VARCHAR(50) UNIQUE NOT NULL,
   mahasiswa_id INT NOT NULL,
   tagihan_id INT NOT NULL,
+  rekening_id INT NULL,
   jumlah DECIMAL(15,2) NOT NULL,
   metode_pembayaran VARCHAR(50) NOT NULL,
   status ENUM('pending', 'sukses', 'gagal') DEFAULT 'pending',
   tanggal_waktu DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (mahasiswa_id) REFERENCES mahasiswa(id),
-  FOREIGN KEY (tagihan_id) REFERENCES biaya_mahasiswa(id)
+  FOREIGN KEY (tagihan_id) REFERENCES biaya_mahasiswa(id),
+  FOREIGN KEY (rekening_id) REFERENCES rekening_mahasiswa(id)
+);
+```
+
+#### Table: `rekening_mahasiswa`
+```sql
+CREATE TABLE rekening_mahasiswa (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  mahasiswa_id INT NOT NULL,
+  nama_pemilik VARCHAR(100) NOT NULL,
+  bank VARCHAR(50) NOT NULL,
+  nomor_rekening VARCHAR(50) NOT NULL,
+  is_default BOOLEAN DEFAULT FALSE,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (mahasiswa_id) REFERENCES mahasiswa(id),
+  UNIQUE KEY unique_rekening (mahasiswa_id, bank, nomor_rekening)
 );
 ```
 
@@ -232,7 +336,27 @@ fetch('/backend/api/bills.php')
   });
 ```
 
-2. **Load Ringkasan Saat Page Load**:
+2. **Load Status Metode Pembayaran Saat Page Load**:
+```javascript
+fetch('/backend/api/payment-methods.php')
+  .then(res => res.json())
+  .then(data => {
+    // Update status rekening untuk setiap metode pembayaran
+    // Set data-registered dan data-account pada payment-method elements
+  });
+```
+
+3. **Load Rekening Tersimpan Saat Page Load**:
+```javascript
+fetch('/backend/api/accounts.php')
+  .then(res => res.json())
+  .then(data => {
+    // Render daftar rekening secara dinamis (untuk fitur manajemen rekening)
+    // Update array savedAccounts di JavaScript
+  });
+```
+
+4. **Load Ringkasan Saat Page Load**:
 ```javascript
 fetch('/backend/api/summary.php')
   .then(res => res.json())
@@ -241,7 +365,22 @@ fetch('/backend/api/summary.php')
   });
 ```
 
-3. **Proses Pembayaran**:
+5. **Hubungkan Rekening Baru**:
+```javascript
+const response = await fetch('/backend/api/accounts.php', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    nama_pemilik: accountName,
+    bank: selectedPaymentBank,
+    nomor_rekening: accountNumber
+  })
+});
+const result = await response.json();
+// Update UI untuk menampilkan rekening sebagai terdaftar
+```
+
+6. **Proses Pembayaran**:
 ```javascript
 // Ganti simulasi setTimeout dengan API call yang sebenarnya
 const response = await fetch('/backend/api/payment.php', {
@@ -250,23 +389,26 @@ const response = await fetch('/backend/api/payment.php', {
   body: JSON.stringify({
     tagihan_id: selectedBill.id,
     metode_pembayaran: selectedPaymentMethod,
-    jumlah: selectedBill.amount
+    jumlah: selectedBill.amount,
+    rekening_id: selectedAccountId
   })
 });
 const result = await response.json();
 ```
 
-4. **Refresh Data Setelah Pembayaran**:
+7. **Refresh Data Setelah Pembayaran**:
 ```javascript
 // Setelah pembayaran sukses, reload data
 fetch('/backend/api/bills.php').then(...);
 fetch('/backend/api/summary.php').then(...);
 fetch('/backend/api/payment-history.php').then(...);
+fetch('/backend/api/payment-methods.php').then(...);
 ```
 
-5. **Download Receipt**:
+8. **Cetak Receipt**:
 ```javascript
-// Ganti alert dengan download yang sebenarnya
+// Gunakan window.print() untuk cetak struk dari preview
+// Atau download PDF dari backend jika diperlukan
 window.location.href = `/backend/api/receipt.php?transaksi_id=${txId}`;
 ```
 
@@ -278,23 +420,40 @@ window.location.href = `/backend/api/receipt.php?transaksi_id=${txId}`;
 - [ ] Klik item tagihan menandainya dan update dropdown
 - [ ] Seleksi dropdown menandai item tagihan yang sesuai
 - [ ] Seleksi metode pembayaran menampilkan feedback visual
+- [ ] Status rekening ditampilkan dengan benar (terdaftar/belum terhubung)
+- [ ] Nomor rekening ditampilkan jika sudah terdaftar
+- [ ] Tulisan "Belum Terhubung" muncul jika belum terdaftar
 - [ ] Klik "Bayar" tanpa seleksi menampilkan error validasi
-- [ ] Modal konfirmasi menampilkan detail yang benar
+- [ ] Klik "Bayar" dengan metode terdaftar langsung membuka modal konfirmasi
+- [ ] Klik "Bayar" dengan metode belum terdaftar membuka modal hubungkan rekening
+- [ ] Modal hubungkan rekening menampilkan nama bank yang dipilih
+- [ ] Form hubungkan rekening validasi input (nama, nomor)
+- [ ] Setelah hubungkan rekening, status metode berubah menjadi terdaftar
+- [ ] Setelah hubungkan rekening, modal konfirmasi otomatis muncul
+- [ ] Modal konfirmasi menampilkan detail yang benar termasuk rekening
 - [ ] Tombol batal menutup modal konfirmasi
+- [ ] Tombol batal menutup modal hubungkan rekening
 - [ ] Tombol konfirmasi menampilkan loading state
 - [ ] Modal sukses muncul setelah proses
-- [ ] Modal sukses menampilkan detail transaksi
-- [ ] Tombol download menampilkan demo alert (akan diganti)
-- [ ] Tombol tutup reset form dan seleksi
-- [ ] Klik overlay menutup modal
+- [ ] Modal sukses menampilkan detail transaksi termasuk rekening
+- [ ] Tombol "Cetak Bukti" membuka preview struk
+- [ ] Preview struk menampilkan semua data dengan benar
+- [ ] Tombol "Cetak" membuka dialog print browser
+- [ ] Tombol "Kembali" reset form dan seleksi
+- [ ] Klik overlay menutup semua modal
 
 ### Testing Backend (saat diimplementasikan)
 - [ ] Cek session redirect ke login jika tidak terautentikasi
 - [ ] API Bills mengembalikan tagihan mahasiswa yang benar
+- [ ] API Payment-Methods mengembalikan status rekening untuk setiap metode
+- [ ] API Accounts mengembalikan rekening tersimpan mahasiswa
+- [ ] API Accounts POST menyimpan rekening baru dengan validasi
+- [ ] API Accounts DELETE menghapus rekening dengan validasi kepemilikan
 - [ ] API Installments mengembalikan data cicilan yang benar
 - [ ] API Payment History mengembalikan riwayat yang benar
 - [ ] API Summary mengembalikan statistik yang benar
 - [ ] API Payment memproses pembayaran dengan benar
+- [ ] API Payment menyimpan rekening_id yang digunakan
 - [ ] API Payment update status tagihan
 - [ ] API Payment membuat record transaksi
 - [ ] API Receipt generate receipt yang valid

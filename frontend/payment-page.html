@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
 <style>
   :root{
     --gold:#8a6d3b;
@@ -195,37 +196,112 @@
   }
   .stat-card{
     background:var(--card);
-    border-radius:16px;
+    border-radius:20px;
     padding:24px;
     box-shadow:0 4px 16px rgba(0,0,0,0.06);
     border:1px solid rgba(255,255,255,0.5);
+    position:relative;
+    overflow:hidden;
+    transition:transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .stat-card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 12px 28px rgba(0,0,0,0.12);
+  }
+  .stat-card::before{
+    content:"";
+    position:absolute;
+    top:0;
+    right:0;
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    opacity:0.1;
+    transform:translate(30%,-30%);
   }
   .stat-card.danger{
-    background:linear-gradient(135deg,#c0392b,#e74c3c);
-    color:#fff;
+    background:linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+    border:1px solid rgba(231,76,60,0.15);
+  }
+  .stat-card.danger::before{
+    background:#e74c3c;
+  }
+  .stat-card.danger .stat-icon{
+    background:linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    box-shadow:0 8px 20px rgba(231,76,60,0.3);
+  }
+  .stat-card.danger .stat-label{
+    color:#c0392b;
+  }
+  .stat-card.danger .stat-value{
+    color:#e74c3c;
   }
   .stat-card.gold{
-    background:linear-gradient(135deg,var(--gold),#a67c4a);
-    color:#fff;
+    background:linear-gradient(135deg, #fff9e6 0%, #ffffff 100%);
+    border:1px solid rgba(138,109,59,0.15);
+  }
+  .stat-card.gold::before{
+    background:var(--gold);
+  }
+  .stat-card.gold .stat-icon{
+    background:linear-gradient(135deg, var(--gold) 0%, #8a6d3b 100%);
+    box-shadow:0 8px 20px rgba(138,109,59,0.3);
+  }
+  .stat-card.gold .stat-label{
+    color:#8a6d3b;
+  }
+  .stat-card.gold .stat-value{
+    color:var(--gold);
   }
   .stat-card.green{
-    background:linear-gradient(135deg,var(--green),var(--green-dark));
-    color:#fff;
+    background:linear-gradient(135deg, #f0fff4 0%, #ffffff 100%);
+    border:1px solid rgba(28,74,60,0.15);
+  }
+  .stat-card.green::before{
+    background:var(--green);
+  }
+  .stat-card.green .stat-icon{
+    background:linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    box-shadow:0 8px 20px rgba(28,74,60,0.3);
+  }
+  .stat-card.green .stat-label{
+    color:var(--green-dark);
+  }
+  .stat-card.green .stat-value{
+    color:var(--green);
+  }
+  .stat-card:not(.danger):not(.gold):not(.green){
+    background:linear-gradient(135deg, #f5f0e8 0%, #ffffff 100%);
+    border:1px solid rgba(138,109,59,0.15);
+  }
+  .stat-card:not(.danger):not(.gold):not(.green)::before{
+    background:var(--gold);
+  }
+  .stat-card:not(.danger):not(.gold):not(.green) .stat-icon{
+    background:linear-gradient(135deg, var(--gold) 0%, #8a6d3b 100%);
+    box-shadow:0 8px 20px rgba(138,109,59,0.3);
+  }
+  .stat-card:not(.danger):not(.gold):not(.green) .stat-label{
+    color:#8a6d3b;
+  }
+  .stat-card:not(.danger):not(.gold):not(.green) .stat-value{
+    color:var(--green-dark);
   }
   .stat-icon{
-    width:48px;
-    height:48px;
-    border-radius:12px;
-    background:rgba(255,255,255,0.2);
+    width:56px;
+    height:56px;
+    border-radius:16px;
     display:flex;
     align-items:center;
     justify-content:center;
     margin-bottom:16px;
+    position:relative;
+    z-index:1;
   }
   .stat-icon svg{
-    width:24px;
-    height:24px;
-    stroke:currentColor;
+    width:28px;
+    height:28px;
+    stroke:#fff;
     fill:none;
     stroke-width:2;
     stroke-linecap:round;
@@ -233,24 +309,16 @@
   }
   .stat-label{
     font-size:13px;
-    opacity:0.9;
+    font-weight:500;
     margin-bottom:8px;
+    position:relative;
+    z-index:1;
   }
   .stat-value{
-    font-size:28px;
-    font-weight:600;
-  }
-  .stat-card:not(.danger):not(.gold):not(.green) .stat-icon{
-    background:rgba(138,109,59,0.1);
-  }
-  .stat-card:not(.danger):not(.gold):not(.green) .stat-icon svg{
-    stroke:var(--gold);
-  }
-  .stat-card:not(.danger):not(.gold):not(.green) .stat-label{
-    color:var(--muted);
-  }
-  .stat-card:not(.danger):not(.gold):not(.green) .stat-value{
-    color:var(--green-dark);
+    font-size:26px;
+    font-weight:700;
+    position:relative;
+    z-index:1;
   }
 
   /* ---------- CONTENT GRID ---------- */
@@ -366,18 +434,78 @@
   }
   .installment-progress{
     margin-bottom:12px;
+    position:relative;
   }
   .progress-bar{
     height:8px;
     background:rgba(138,109,59,0.15);
     border-radius:4px;
     overflow:hidden;
+    position:relative;
   }
   .progress-fill{
     height:100%;
     background:linear-gradient(90deg,var(--gold),var(--green));
     border-radius:4px;
     transition:width 0.3s;
+  }
+  .progress-marker{
+    position:absolute;
+    top:50%;
+    transform:translate(-50%, -50%);
+    width:98px;
+    height:98px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:10;
+    cursor:pointer;
+  }
+  .progress-marker lottie-player,
+  .progress-marker .lottie{
+    width:100%;
+    height:100%;
+  }
+  .progress-tooltip{
+    position:absolute;
+    bottom:110%;
+    left:50%;
+    transform:translateX(-50%) translateY(10px);
+    background:var(--green-dark);
+    color:#fff;
+    padding:12px 16px;
+    border-radius:12px;
+    font-size:13px;
+    white-space:nowrap;
+    opacity:0;
+    visibility:hidden;
+    transition:all 0.3s ease;
+    box-shadow:0 8px 24px rgba(0,0,0,0.2);
+    z-index:20;
+    pointer-events:none;
+  }
+  .progress-tooltip::after{
+    content:"";
+    position:absolute;
+    top:100%;
+    left:50%;
+    transform:translateX(-50%);
+    border:8px solid transparent;
+    border-top-color:var(--green-dark);
+  }
+  .progress-marker:hover .progress-tooltip{
+    opacity:1;
+    visibility:visible;
+    transform:translateX(-50%) translateY(0);
+  }
+  .progress-tooltip-label{
+    font-size:11px;
+    opacity:0.8;
+    margin-bottom:4px;
+  }
+  .progress-tooltip-value{
+    font-weight:600;
+    font-size:15px;
   }
   .installment-details{
     display:flex;
@@ -483,6 +611,34 @@
   .payment-desc{
     font-size:12px;
     color:var(--muted);
+  }
+  .payment-status{
+    font-size:11px;
+    margin-top:4px;
+  }
+  .payment-status.registered{
+    color:var(--green);
+    font-weight:500;
+  }
+  .payment-status.unregistered{
+    color:#e74c3c;
+    font-weight:500;
+  }
+  .payment-status.unavailable{
+    color:var(--muted);
+  }
+  .payment-methods-notice{
+    margin-bottom:12px;
+    padding:10px 12px;
+    border:1px solid #e8c98a;
+    border-radius:8px;
+    background:#fff8e9;
+    color:#77531d;
+    font-size:12px;
+    line-height:1.45;
+  }
+  .payment-methods-notice[hidden]{
+    display:none;
   }
   .payment-radio{
     width:20px;
@@ -712,6 +868,114 @@
     border-radius:50%;
   }
 
+  /* ---------- FORM INPUTS ---------- */
+  .form-group{
+    margin-bottom:16px;
+  }
+  .form-label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    color:var(--text);
+    margin-bottom:8px;
+  }
+  .form-input{
+    width:100%;
+    height:44px;
+    padding:0 16px;
+    font:14px 'Inter',sans-serif;
+    color:#333;
+    background:rgba(255,255,255,0.85);
+    border:1px solid #dcd8cc;
+    border-radius:10px;
+    outline:none;
+    transition:border-color 0.2s;
+  }
+  .form-input:focus{
+    border-color:var(--gold);
+  }
+  .form-select{
+    width:100%;
+    height:44px;
+    padding:0 16px;
+    font:14px 'Inter',sans-serif;
+    color:#333;
+    background:rgba(255,255,255,0.85);
+    border:1px solid #dcd8cc;
+    border-radius:10px;
+    outline:none;
+    cursor:pointer;
+  }
+
+  /* ---------- STRUK PREVIEW ---------- */
+  .struk-preview{
+    background:#fff;
+    border-radius:12px;
+    padding:24px;
+    max-width:400px;
+    margin:0 auto;
+    border:1px dashed #ccc;
+  }
+  .struk-header{
+    text-align:center;
+    margin-bottom:20px;
+    padding-bottom:16px;
+    border-bottom:2px dashed #ccc;
+  }
+  .struk-logo{
+    font-family:'Cinzel',serif;
+    font-weight:600;
+    font-size:16px;
+    color:var(--green-dark);
+    margin-bottom:4px;
+  }
+  .struk-title{
+    font-size:12px;
+    color:var(--muted);
+  }
+  .struk-row{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:8px;
+    font-size:13px;
+  }
+  .struk-label{
+    color:var(--muted);
+  }
+  .struk-value{
+    font-weight:600;
+    color:var(--text);
+  }
+  .struk-divider{
+    border-top:1px dashed #ccc;
+    margin:16px 0;
+  }
+  .struk-total{
+    display:flex;
+    justify-content:space-between;
+    font-size:16px;
+    font-weight:700;
+    color:var(--green);
+  }
+  .struk-footer{
+    text-align:center;
+    margin-top:20px;
+    padding-top:16px;
+    border-top:2px dashed #ccc;
+    font-size:11px;
+    color:var(--muted);
+  }
+
+  /* ---------- PRINT BUTTONS ---------- */
+  .print-actions{
+    display:flex;
+    gap:12px;
+    margin-top:20px;
+  }
+  .print-actions .btn{
+    flex:1;
+  }
+
   /* ---------- RESPONSIVE ---------- */
   @media (max-width:1024px){
     .dashboard{
@@ -790,10 +1054,10 @@
     <header class="header">
       <h1>Keuangan</h1>
       <div class="user-profile">
-        <div class="user-avatar">AM</div>
+        <div class="user-avatar" id="paymentUserAvatar">?</div>
         <div class="user-info">
-          <div class="user-name">Ahmad Mahasiswa</div>
-          <div class="user-npm">2024101001</div>
+          <div class="user-name" id="paymentUserName">Memuat profil...</div>
+          <div class="user-npm" id="paymentUserNpm">-</div>
         </div>
       </div>
     </header>
@@ -835,9 +1099,9 @@
       <!-- Left Column -->
       <div class="left-col">
         <!-- Tagihan Aktif -->
-        <div class="card" id="billsCard">
+        <div class="card">
           <div class="card-header">
-            <h3 class="card-title">Tagihan</h3>
+            <h3 class="card-title">Tagihan Aktif</h3>
             <a href="#" class="card-link">Lihat Semua</a>
           </div>
 
@@ -887,7 +1151,7 @@
         </div>
 
         <!-- Cicilan -->
-        <div class="card" id="installmentsCard">
+        <div class="card">
           <div class="card-header">
             <h3 class="card-title">Cicilan SPP</h3>
             <a href="#" class="card-link">Detail</a>
@@ -899,6 +1163,14 @@
               <div style="font-weight:600;color:var(--gold);">Rp 4.500.000</div>
             </div>
             <div class="installment-progress">
+              <div class="progress-marker" style="left:25%;" data-animation="wallet" data-paid="Rp 1.125.000" data-remaining="Rp 3.375.000" data-percentage="25%">
+                <div class="progress-tooltip">
+                  <div class="progress-tooltip-label">Total Dibayar</div>
+                  <div class="progress-tooltip-value">Rp 1.125.000</div>
+                  <div class="progress-tooltip-label" style="margin-top:8px;">Sisa Tagihan</div>
+                  <div class="progress-tooltip-value">Rp 3.375.000</div>
+                </div>
+              </div>
               <div class="progress-bar">
                 <div class="progress-fill" style="width:25%;"></div>
               </div>
@@ -915,6 +1187,14 @@
               <div style="font-weight:600;color:var(--green);">Rp 4.500.000</div>
             </div>
             <div class="installment-progress">
+              <div class="progress-marker" style="left:100%;" data-animation="wallet" data-paid="Rp 4.500.000" data-remaining="Rp 0" data-percentage="100%">
+                <div class="progress-tooltip">
+                  <div class="progress-tooltip-label">Total Dibayar</div>
+                  <div class="progress-tooltip-value">Rp 4.500.000</div>
+                  <div class="progress-tooltip-label" style="margin-top:8px;">Status</div>
+                  <div class="progress-tooltip-value">Lunas</div>
+                </div>
+              </div>
               <div class="progress-bar">
                 <div class="progress-fill" style="width:100%;"></div>
               </div>
@@ -937,60 +1217,66 @@
 
           <div style="margin-bottom:20px;">
             <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:8px;">Pilih Tagihan</label>
-            <select id="billSelect" style="width:100%;height:44px;padding:0 16px;font:14px 'Inter',sans-serif;color:#333;background:rgba(255,255,255,0.85);border:1px solid #dcd8cc;border-radius:10px;outline:none;">
-              <option value="">Memuat tagihan...</option>
+            <select style="width:100%;height:44px;padding:0 16px;font:14px 'Inter',sans-serif;color:#333;background:rgba(255,255,255,0.85);border:1px solid #dcd8cc;border-radius:10px;outline:none;">
+              <option>SPP Semester 4 - Cicilan 1 (Rp 2.250.000)</option>
+              <option>SPP Semester 4 - Cicilan 2 (Rp 2.250.000)</option>
+              <option>Biaya Laboratorium (Rp 750.000)</option>
+              <option>Biaya Buku Referensi (Rp 500.000)</option>
             </select>
           </div>
 
-          <p id="paymentModeNotice" class="payment-desc" role="status" style="margin:-8px 0 16px;"></p>
-
           <div style="margin-bottom:20px;">
             <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:12px;">Metode Pembayaran</label>
+            <div class="payment-methods-notice" id="paymentMethodsNotice" role="status" aria-live="polite" hidden></div>
             
-            <div class="payment-method selected" data-method="BCA">
+            <div class="payment-method selected" data-bank="BCA" data-registered="false">
               <div class="payment-icon">BCA</div>
               <div class="payment-info">
                 <div class="payment-name">Transfer Bank BCA</div>
                 <div class="payment-desc">Virtual Account</div>
+                <div class="payment-status">Memuat status rekening...</div>
               </div>
               <div class="payment-radio"></div>
             </div>
 
-            <div class="payment-method" data-method="BNI">
+            <div class="payment-method" data-bank="BNI" data-registered="false">
               <div class="payment-icon">BNI</div>
               <div class="payment-info">
                 <div class="payment-name">Transfer Bank BNI</div>
                 <div class="payment-desc">Virtual Account</div>
+                <div class="payment-status">Memuat status rekening...</div>
               </div>
               <div class="payment-radio"></div>
             </div>
 
-            <div class="payment-method" data-method="MANDIRI">
+            <div class="payment-method" data-bank="MANDIRI" data-registered="false">
               <div class="payment-icon">MANDIRI</div>
               <div class="payment-info">
-                <div class="payment-name">Mandiri Bill Payment</div>
-                <div class="payment-desc">Pembayaran melalui Midtrans</div>
+                <div class="payment-name">Transfer Bank Mandiri</div>
+                <div class="payment-desc">Virtual Account</div>
+                <div class="payment-status">Memuat status rekening...</div>
               </div>
               <div class="payment-radio"></div>
             </div>
 
-            <div class="payment-method" data-method="EWALLET">
+            <div class="payment-method" data-bank="EWALLET" data-registered="false">
               <div class="payment-icon" style="background:#fff;">
                 <svg viewBox="0 0 24 24" width="20" height="20" style="stroke:#4285F4;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
               </div>
               <div class="payment-info">
-                <div class="payment-name">E-Wallet (GoPay/QRIS)</div>
+                <div class="payment-name">E-Wallet (GoPay/OVO)</div>
                 <div class="payment-desc">QRIS Payment</div>
+                <div class="payment-status">Memuat status rekening...</div>
               </div>
               <div class="payment-radio"></div>
             </div>
           </div>
 
-          <button class="btn btn-primary" id="payButton">Bayar Sekarang</button>
+          <button class="btn btn-primary" id="payButton" disabled>Bayar Sekarang</button>
         </div>
 
         <!-- Riwayat Pembayaran -->
-        <div class="card" id="paymentHistoryCard">
+        <div class="card">
           <div class="card-header">
             <h3 class="card-title">Riwayat Pembayaran</h3>
             <a href="#" class="card-link">Semua</a>
@@ -1049,7 +1335,7 @@
     <div class="modal">
       <div class="modal-header">
         <h3 class="modal-title">Konfirmasi Pembayaran</h3>
-        <p class="modal-subtitle" id="confirmModalSubtitle">Mohon periksa detail pembayaran Anda</p>
+        <p class="modal-subtitle">Mohon periksa detail pembayaran Anda</p>
       </div>
       <div class="modal-body">
         <div class="modal-row">
@@ -1084,7 +1370,7 @@
           <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
         <h3 class="modal-title">Pembayaran Berhasil!</h3>
-        <p class="modal-subtitle" id="successModalSubtitle">Terima kasih telah melakukan pembayaran</p>
+        <p class="modal-subtitle">Terima kasih telah melakukan pembayaran</p>
       </div>
       <div class="modal-body">
         <div class="modal-row">
@@ -1100,6 +1386,10 @@
           <span class="modal-value" id="successPaymentMethod">-</span>
         </div>
         <div class="modal-row">
+          <span class="modal-label">Rekening</span>
+          <span class="modal-value" id="successAccount">-</span>
+        </div>
+        <div class="modal-row">
           <span class="modal-label">Waktu Pembayaran</span>
           <span class="modal-value" id="successDateTime">-</span>
         </div>
@@ -1109,470 +1399,594 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary" id="downloadReceipt">Download Bukti</button>
+        <button class="btn btn-secondary" id="previewReceipt">Cetak Bukti</button>
         <button class="btn btn-primary" id="closeSuccess">Kembali</button>
       </div>
     </div>
   </div>
 
+  <!-- Connect Account Modal -->
+  <div class="modal-overlay" id="connectAccountModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Hubungkan Rekening</h3>
+        <p class="modal-subtitle">Hubungkan rekening <span id="connectBankName">-</span> Anda untuk melanjutkan pembayaran</p>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nama Pemilik Rekening</label>
+          <input type="text" class="form-input" id="connectAccountName" placeholder="Sesuai dengan nama di buku rekening">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nomor Rekening</label>
+          <input type="text" class="form-input" id="connectAccountNumber" placeholder="Contoh: 1234567890">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelConnectAccount">Batal</button>
+        <button class="btn btn-primary" id="saveConnectAccount">Hubungkan & Bayar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt Preview Modal -->
+  <div class="modal-overlay" id="receiptPreviewModal">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Preview Bukti Pembayaran</h3>
+        <p class="modal-subtitle">Periksa bukti pembayaran sebelum mencetak</p>
+      </div>
+      <div class="modal-body">
+        <div class="struk-preview" id="strukContent">
+          <div class="struk-header">
+            <div class="struk-logo">CURUG MEKAR UNIVERSITY</div>
+            <div class="struk-title">Portal Akademik - Bukti Pembayaran</div>
+          </div>
+          <div class="struk-row">
+            <span class="struk-label">ID Transaksi</span>
+            <span class="struk-value" id="previewTxId">-</span>
+          </div>
+          <div class="struk-row">
+            <span class="struk-label">Tanggal</span>
+            <span class="struk-value" id="previewDate">-</span>
+          </div>
+          <div class="struk-row">
+            <span class="struk-label">NPM</span>
+            <span class="struk-value" id="receiptNpm">-</span>
+          </div>
+          <div class="struk-row">
+            <span class="struk-label">Nama</span>
+            <span class="struk-value" id="receiptStudentName">-</span>
+          </div>
+          <div class="struk-divider"></div>
+          <div class="struk-row">
+            <span class="struk-label">Tagihan</span>
+            <span class="struk-value" id="previewBillName">-</span>
+          </div>
+          <div class="struk-row">
+            <span class="struk-label">Metode</span>
+            <span class="struk-value" id="previewMethod">-</span>
+          </div>
+          <div class="struk-row">
+            <span class="struk-label">Rekening</span>
+            <span class="struk-value" id="previewAccount">-</span>
+          </div>
+          <div class="struk-divider"></div>
+          <div class="struk-total">
+            <span class="struk-label">Total</span>
+            <span class="struk-value" id="previewTotal">-</span>
+          </div>
+          <div class="struk-footer">
+            Bukti pembayaran ini sah dan dapat digunakan sebagai referensi
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelPrint">Batal</button>
+        <button class="btn btn-primary" id="printReceipt">Cetak</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    (function () {
-      const apiBase = '../backend/api';
-      const billSelect = document.getElementById('billSelect');
-      const billsCard = document.getElementById('billsCard');
-      const installmentsCard = document.getElementById('installmentsCard');
-      const historyCard = document.getElementById('paymentHistoryCard');
-      const paymentMethods = Array.from(document.querySelectorAll('.payment-method'));
+    (function() {
+      // Elements
+      const billSelect = document.querySelector('select');
+      const paymentMethods = document.querySelectorAll('.payment-method');
       const payButton = document.getElementById('payButton');
+      const billItems = document.querySelectorAll('.bill-item');
+      
       const confirmModal = document.getElementById('confirmModal');
       const successModal = document.getElementById('successModal');
+      const cancelPaymentBtn = document.getElementById('cancelPayment');
       const confirmPaymentBtn = document.getElementById('confirmPayment');
-      const paymentModeNotice = document.getElementById('paymentModeNotice');
-      let csrfToken = '';
-      let paymentMode = '';
-      let bills = [];
-      let selectedBill = null;
-      let selectedPaymentMethod = '';
-      let lastTransactionId = '';
+      const closeSuccessBtn = document.getElementById('closeSuccess');
+      const previewReceiptBtn = document.getElementById('previewReceipt');
+      
+      const connectAccountModal = document.getElementById('connectAccountModal');
+      const receiptPreviewModal = document.getElementById('receiptPreviewModal');
+      
+      const cancelConnectAccountBtn = document.getElementById('cancelConnectAccount');
+      const saveConnectAccountBtn = document.getElementById('saveConnectAccount');
+      const cancelPrintBtn = document.getElementById('cancelPrint');
+      const printReceiptBtn = document.getElementById('printReceipt');
 
+      // State
+      let selectedBill = null;
+      let selectedPaymentMethod = null;
+      let selectedPaymentBank = null;
+      let selectedAccountId = null;
+      let selectedAccount = null;
+      let isRegistered = false;
+      let csrfToken = '';
+      let profileLoaded = false;
+      let paymentMethodsLoaded = false;
+
+      // Bill data (for demo - will be replaced with backend data)
+      const bills = [
+        { id: 1, name: 'SPP Semester 4 - Cicilan 1', amount: 2250000 },
+        { id: 2, name: 'SPP Semester 4 - Cicilan 2', amount: 2250000 },
+        { id: 3, name: 'Biaya Laboratorium', amount: 750000 },
+        { id: 4, name: 'Biaya Buku Referensi', amount: 500000 }
+      ];
+
+      // Payment method names
       const paymentMethodNames = {
-        BCA: 'Transfer Bank BCA (Virtual Account)',
-        BNI: 'Transfer Bank BNI (Virtual Account)',
-        MANDIRI: 'Mandiri Bill Payment',
-        EWALLET: 'E-Wallet (GoPay/QRIS)',
+        'BCA': 'Transfer Bank BCA (Virtual Account)',
+        'BNI': 'Transfer Bank BNI (Virtual Account)',
+        'MANDIRI': 'Transfer Bank Mandiri (Virtual Account)',
+        'EWALLET': 'E-Wallet (GoPay/OVO) - QRIS'
       };
 
-      async function apiRequest(path, options = {}) {
-        const response = await fetch(`${apiBase}/${path}`, {
+      function updatePayButtonState() {
+        payButton.disabled = !profileLoaded || !paymentMethodsLoaded;
+      }
+
+      async function loadStudentProfile() {
+        const response = await fetch('/backend/api/csrf.php', {
           credentials: 'same-origin',
-          ...options,
         });
         const result = await response.json();
 
         if (response.status === 401) {
           window.location.assign(result.login_url || '/frontend/index.html');
-          throw new Error('Silakan login kembali.');
-        }
-        if (!response.ok || !result.success) {
-          throw new Error(result.message || 'Permintaan gagal diproses.');
-        }
-
-        return result;
-      }
-
-      function formatCurrency(amount) {
-        return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
-      }
-
-      function formatDate(value) {
-        if (!value) return '-';
-        const date = new Date(value.length === 10 ? `${value}T00:00:00` : value.replace(' ', 'T'));
-        return Number.isNaN(date.getTime())
-          ? value
-          : new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(date);
-      }
-
-      function setCardMessage(card, itemSelector, message) {
-        card.querySelectorAll(`${itemSelector}, .empty-state`).forEach(item => item.remove());
-        const notice = document.createElement('p');
-        notice.className = 'empty-state payment-desc';
-        notice.textContent = message;
-        card.append(notice);
-      }
-
-      function renderLoadingState() {
-        bills = [];
-        clearSelection();
-        billSelect.replaceChildren();
-        const option = document.createElement('option');
-        option.value = '';
-        option.textContent = 'Memuat tagihan...';
-        billSelect.append(option);
-        setCardMessage(billsCard, '.bill-item', 'Memuat tagihan...');
-        setCardMessage(installmentsCard, '.installment-card', 'Memuat informasi cicilan...');
-        setCardMessage(historyCard, '.history-item', 'Memuat riwayat pembayaran...');
-        document.querySelectorAll('.stats-grid .stat-value').forEach(value => {
-          value.textContent = 'Memuat...';
-        });
-        payButton.disabled = true;
-      }
-
-      function renderLoadError(message) {
-        bills = [];
-        clearSelection();
-        billSelect.replaceChildren();
-        const option = document.createElement('option');
-        option.value = '';
-        option.textContent = 'Tagihan tidak tersedia';
-        billSelect.append(option);
-        setCardMessage(billsCard, '.bill-item', 'Tagihan gagal dimuat.');
-        setCardMessage(installmentsCard, '.installment-card', 'Informasi cicilan gagal dimuat.');
-        setCardMessage(historyCard, '.history-item', 'Riwayat pembayaran gagal dimuat.');
-        document.querySelectorAll('.stats-grid .stat-value').forEach(value => {
-          value.textContent = '-';
-        });
-        paymentModeNotice.textContent = message;
-        payButton.disabled = true;
-      }
-
-      function clearSelection() {
-        selectedBill = null;
-        billSelect.value = '';
-        billsCard.querySelectorAll('.bill-item').forEach(item => item.classList.remove('selected'));
-      }
-
-      function getSelectedBill() {
-        return bills.find(bill => bill.dapat_dibayar && String(bill.id) === billSelect.value) || null;
-      }
-
-      function renderBills(items) {
-        bills = items;
-        billsCard.querySelectorAll('.bill-item, .empty-state').forEach(item => item.remove());
-        billSelect.replaceChildren();
-
-        const payableBills = items.filter(bill => bill.dapat_dibayar);
-        const placeholder = document.createElement('option');
-        placeholder.value = '';
-        placeholder.textContent = payableBills.length ? 'Pilih tagihan' : 'Tidak ada tagihan aktif';
-        billSelect.append(placeholder);
-
-        if (!items.length) {
-          const empty = document.createElement('p');
-          empty.className = 'empty-state payment-desc';
-          empty.textContent = 'Belum ada data tagihan.';
-          billsCard.append(empty);
-        } else if (!payableBills.length) {
-          const empty = document.createElement('p');
-          empty.className = 'empty-state payment-desc';
-          empty.textContent = 'Semua tagihan sudah lunas.';
-          billsCard.append(empty);
-        }
-
-        for (const bill of items) {
-          if (bill.dapat_dibayar) {
-            const option = document.createElement('option');
-            option.value = String(bill.id);
-            option.textContent = `${bill.nama_tagihan} (${formatCurrency(bill.jumlah)})`;
-            billSelect.append(option);
-          }
-
-          const item = document.createElement('div');
-          item.className = `bill-item${bill.status === 'overdue' ? ' overdue' : ''}${bill.status === 'paid' ? ' paid' : ''}`;
-          item.dataset.billId = String(bill.id);
-
-          const info = document.createElement('div');
-          info.className = 'bill-info';
-          const name = document.createElement('h4');
-          name.textContent = bill.nama_tagihan;
-          const due = document.createElement('p');
-          due.textContent = bill.jatuh_tempo
-            ? `Jatuh Tempo: ${formatDate(bill.jatuh_tempo)}${bill.keterangan ? ` (${bill.keterangan})` : ''}`
-            : 'Tanggal jatuh tempo belum ditentukan';
-          info.append(name, due);
-          if (bill.dibayar > 0) {
-            const paid = document.createElement('p');
-            paid.textContent = `Sudah dibayar: ${formatCurrency(bill.dibayar)}`;
-            info.append(paid);
-          }
-
-          const amountGroup = document.createElement('div');
-          const amount = document.createElement('span');
-          amount.className = 'bill-amount';
-          amount.textContent = formatCurrency(bill.dapat_dibayar ? bill.jumlah : bill.total);
-          const status = document.createElement('span');
-          const statusClass = bill.status === 'paid'
-            ? 'paid'
-            : (bill.status === 'overdue' ? 'overdue' : 'unpaid');
-          status.className = `bill-status ${statusClass}`;
-          status.textContent = bill.status === 'paid'
-            ? 'Lunas'
-            : (bill.status === 'pending'
-              ? 'Menunggu'
-              : (bill.status === 'overdue'
-                ? 'Terlambat'
-                : (bill.status === 'installment' ? 'Cicilan' : 'Belum Bayar')));
-          amountGroup.append(amount, status);
-          item.append(info, amountGroup);
-          billsCard.append(item);
-        }
-
-        payButton.disabled = payableBills.length === 0 || !csrfToken;
-        clearSelection();
-      }
-
-      function renderInstallments(items) {
-        installmentsCard.querySelectorAll('.installment-card, .empty-state').forEach(item => item.remove());
-        if (!items.length) {
-          const empty = document.createElement('p');
-          empty.className = 'empty-state payment-desc';
-          empty.textContent = 'Tidak ada tagihan dengan cicilan aktif.';
-          installmentsCard.append(empty);
           return;
         }
-
-        for (const installment of items) {
-          const card = document.createElement('div');
-          card.className = 'installment-card';
-
-          const header = document.createElement('div');
-          header.className = 'installment-header';
-          const title = document.createElement('div');
-          title.className = 'installment-title';
-          title.textContent = installment.nama;
-          const total = document.createElement('div');
-          total.style.cssText = 'font-weight:600;color:var(--gold);';
-          total.textContent = formatCurrency(installment.total);
-          header.append(title, total);
-
-          const progress = document.createElement('div');
-          progress.className = 'installment-progress';
-          const bar = document.createElement('div');
-          bar.className = 'progress-bar';
-          const fill = document.createElement('div');
-          fill.className = 'progress-fill';
-          fill.style.width = `${Math.max(0, Math.min(100, Number(installment.progress_persen || 0)))}%`;
-          bar.append(fill);
-          progress.append(bar);
-
-          const details = document.createElement('div');
-          details.className = 'installment-details';
-          const paidLabel = document.createElement('span');
-          paidLabel.textContent = installment.keterangan || 'Progres pembayaran';
-          const paidAmount = document.createElement('strong');
-          paidAmount.textContent = `${formatCurrency(installment.dibayar)} / ${formatCurrency(installment.total)}`;
-          details.append(paidLabel, paidAmount);
-
-          card.append(header, progress, details);
-          installmentsCard.append(card);
+        if (!response.ok || !result.success || !result.mahasiswa) {
+          throw new Error(result.message || 'Profil mahasiswa gagal dimuat.');
         }
+
+        csrfToken = result.csrf_token;
+        const studentName = result.mahasiswa.nama || 'Mahasiswa';
+        document.getElementById('paymentUserName').textContent = studentName;
+        document.getElementById('paymentUserNpm').textContent = result.mahasiswa.npm || '-';
+        document.getElementById('paymentUserAvatar').textContent = studentName
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map(part => part.charAt(0))
+          .join('')
+          .toUpperCase();
+        document.getElementById('receiptStudentName').textContent = studentName;
+        document.getElementById('receiptNpm').textContent = result.mahasiswa.npm || '-';
+        profileLoaded = true;
+        updatePayButtonState();
       }
 
-      function renderHistory(items) {
-        historyCard.querySelectorAll('.history-item, .empty-state').forEach(item => item.remove());
-        if (!items.length) {
-          const empty = document.createElement('p');
-          empty.className = 'empty-state payment-desc';
-          empty.textContent = 'Belum ada riwayat pembayaran.';
-          historyCard.append(empty);
-          return;
-        }
-
-        for (const transaction of items) {
-          const item = document.createElement('div');
-          item.className = 'history-item';
-          const icon = document.createElement('div');
-          icon.className = 'history-icon';
-          icon.textContent = transaction.status === 'sukses' ? '✓' : '•';
-          const info = document.createElement('div');
-          info.className = 'history-info';
-          const title = document.createElement('div');
-          title.className = 'history-title';
-          title.textContent = transaction.tagihan;
-          const date = document.createElement('div');
-          date.className = 'history-date';
-          const installmentLabel = transaction.cicilan_ke
-            ? ` · Cicilan ${transaction.cicilan_ke}/${transaction.total_cicilan}`
-            : '';
-          const modeLabel = transaction.mode === 'development_simulation'
-            ? ' (simulasi)'
-            : (transaction.mode === 'gateway' ? ' (Midtrans Sandbox)' : '');
-          date.textContent = `${formatDate(transaction.tanggal)} · ${transaction.status}${installmentLabel}${modeLabel}`;
-          info.append(title, date);
-          const amount = document.createElement('div');
-          amount.className = 'history-amount';
-          amount.textContent = formatCurrency(transaction.jumlah);
-          item.append(icon, info, amount);
-          if (transaction.status === 'sukses') {
-            const receipt = document.createElement('a');
-            receipt.className = 'card-link';
-            receipt.textContent = 'Receipt';
-            receipt.href = `${apiBase}/receipt.php?transaksi_id=${encodeURIComponent(transaction.transaksi_id)}`;
-            item.append(receipt);
+      // Load payment methods status from API on page load
+      async function loadPaymentMethodsStatus() {
+        try {
+          const response = await fetch('/backend/api/payment-methods.php', {
+            credentials: 'same-origin',
+          });
+          const result = await response.json();
+          if (response.status === 401) {
+            window.location.assign(result.login_url || '/frontend/index.html');
+            return;
           }
-          historyCard.append(item);
+          if (!response.ok || !result.success || !Array.isArray(result.data)) {
+            throw new Error(result.message || 'Status rekening gagal dimuat.');
+          }
+          const methodsNotice = document.getElementById('paymentMethodsNotice');
+          methodsNotice.hidden = true;
+          result.data.forEach(method => {
+            const methodEl = document.querySelector(`.payment-method[data-bank="${method.bank}"]`);
+            if (!methodEl) return;
+            methodEl.dataset.registered = method.is_registered ? 'true' : 'false';
+            methodEl.dataset.accountId = method.account_id || '';
+            methodEl.dataset.account = method.account_number || '';
+
+            const statusEl = methodEl.querySelector('.payment-status');
+            if (method.is_registered) {
+              const label = method.bank === 'EWALLET' ? 'No. HP' : 'No. Rek';
+              statusEl.textContent = `${label}: ••••${String(method.account_number).slice(-4)}`;
+              statusEl.classList.remove('unregistered', 'unavailable');
+              statusEl.classList.add('registered');
+            } else {
+              statusEl.textContent = 'Belum Terhubung';
+              statusEl.classList.remove('registered', 'unavailable');
+              statusEl.classList.add('unregistered');
+            }
+          });
+          syncSelectedPaymentMethod();
+          paymentMethodsLoaded = true;
+          updatePayButtonState();
+        } catch (error) {
+          console.error('Failed to load payment methods status:', error);
+          const methodsNotice = document.getElementById('paymentMethodsNotice');
+          methodsNotice.textContent = error.message || 'Status rekening tidak tersedia.';
+          methodsNotice.hidden = false;
+          document.querySelectorAll('.payment-status').forEach(status => {
+            status.textContent = 'Status tidak tersedia';
+            status.classList.remove('registered', 'unregistered');
+            status.classList.add('unavailable');
+          });
+          paymentMethods.forEach(method => {
+            method.dataset.registered = 'false';
+            method.dataset.accountId = '';
+            method.dataset.account = '';
+          });
+          syncSelectedPaymentMethod();
+          paymentMethodsLoaded = false;
+          updatePayButtonState();
         }
       }
 
-      function renderSummary(summary) {
-        const values = document.querySelectorAll('.stats-grid .stat-value');
-        values[0].textContent = formatCurrency(summary.total_tagihan);
-        values[1].textContent = formatCurrency(summary.total_dibayar);
-        values[2].textContent = String(summary.cicilan_aktif);
-        values[3].textContent = formatDate(summary.jatuh_tempo);
+      // Load payment methods status on page load
+      loadStudentProfile().catch(error => {
+        console.error('Failed to load student profile:', error);
+        document.getElementById('paymentUserName').textContent = 'Profil tidak tersedia';
+        document.getElementById('paymentUserNpm').textContent = '-';
+        document.getElementById('paymentUserAvatar').textContent = '?';
+        profileLoaded = false;
+        updatePayButtonState();
+      });
+      loadPaymentMethodsStatus();
+
+      // Animate stat values on page load
+      function animateValue(element, start, end, duration, isCurrency = false) {
+        let startTimestamp = null;
+        const step = (timestamp) => {
+          if (!startTimestamp) startTimestamp = timestamp;
+          const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+          const value = Math.floor(progress * (end - start) + start);
+          
+          if (isCurrency) {
+            element.textContent = 'Rp ' + value.toLocaleString('id-ID');
+          } else {
+            element.textContent = value.toLocaleString('id-ID');
+          }
+          
+          if (progress < 1) {
+            window.requestAnimationFrame(step);
+          } else {
+            if (isCurrency) {
+              element.textContent = 'Rp ' + end.toLocaleString('id-ID');
+            } else {
+              element.textContent = end.toLocaleString('id-ID');
+            }
+          }
+        };
+        window.requestAnimationFrame(step);
       }
 
-      async function refreshData() {
-        const [billResult, installmentResult, historyResult, summaryResult] = await Promise.all([
-          apiRequest('bills.php'),
-          apiRequest('installments.php'),
-          apiRequest('payment-history.php'),
-          apiRequest('summary.php'),
-        ]);
-        renderBills(billResult.data);
-        renderInstallments(installmentResult.data);
-        renderHistory(historyResult.data);
-        renderSummary(summaryResult.data);
+      // Initialize stat card animations
+      function animateStatCards() {
+        const statValues = document.querySelectorAll('.stat-value');
+        
+        statValues.forEach(stat => {
+          const text = stat.textContent.trim();
+          
+          // Parse currency values (Rp 9.250.000 -> 9250000)
+          if (text.startsWith('Rp')) {
+            const value = parseInt(text.replace(/[^0-9]/g, ''));
+            stat.textContent = 'Rp 0';
+            animateValue(stat, 0, value, 1500, true);
+          } 
+          // Parse date values (skip animation for dates)
+          else if (text.includes('Jan') || text.includes('Feb') || text.includes('Mar') || 
+                   text.includes('Apr') || text.includes('Mei') || text.includes('Jun') ||
+                   text.includes('Jul') || text.includes('Agu') || text.includes('Sep') ||
+                   text.includes('Okt') || text.includes('Nov') || text.includes('Des')) {
+            // Don't animate dates
+          }
+          // Parse numeric values
+          else {
+            const value = parseInt(text.replace(/[^0-9]/g, ''));
+            if (!isNaN(value)) {
+              stat.textContent = '0';
+              animateValue(stat, 0, value, 1500, false);
+            }
+          }
+        });
       }
 
-      billSelect.addEventListener('change', () => {
-        selectedBill = getSelectedBill();
-        billsCard.querySelectorAll('.bill-item').forEach(item => {
-          item.classList.toggle('selected', item.dataset.billId === billSelect.value);
+      // Run animation on page load
+      animateStatCards();
+
+      // Initialize Lottie animations for progress markers
+      function initProgressMarkers() {
+        const markers = document.querySelectorAll('.progress-marker[data-animation="wallet"]');
+        
+        markers.forEach(marker => {
+          lottie.loadAnimation({
+            container: marker,
+            renderer: 'svg',
+            loop: true,
+            autoplay: true,
+            path: '/frontend/assets/Wallet _ Money Added.json'
+          });
+        });
+      }
+
+      // Initialize progress markers after page load
+      initProgressMarkers();
+
+      // Make bill items clickable
+      billItems.forEach((item, index) => {
+        item.addEventListener('click', () => {
+          billItems.forEach(b => b.classList.remove('selected'));
+          item.classList.add('selected');
+          if (billSelect && bills[index]) {
+            billSelect.selectedIndex = index;
+            selectedBill = bills[index];
+          }
         });
       });
 
-      billsCard.addEventListener('click', event => {
-        const item = event.target.closest('.bill-item');
-        if (!item) return;
-        const bill = bills.find(entry => String(entry.id) === item.dataset.billId);
-        if (!bill || !bill.dapat_dibayar) return;
-        billSelect.value = item.dataset.billId;
-        billSelect.dispatchEvent(new Event('change'));
-      });
+      // Payment method selection
+      function syncSelectedPaymentMethod() {
+        const selectedMethod = document.querySelector('.payment-method.selected');
+        selectedPaymentBank = selectedMethod?.dataset.bank || '';
+        selectedAccountId = selectedMethod?.dataset.accountId || null;
+        selectedAccount = selectedMethod?.dataset.account || null;
+        isRegistered = selectedMethod?.dataset.registered === 'true';
+        selectedPaymentMethod = paymentMethodNames[selectedPaymentBank] || '';
+      }
 
-      paymentMethods.forEach(method => {
+      paymentMethods.forEach((method) => {
         method.addEventListener('click', () => {
-          paymentMethods.forEach(item => item.classList.remove('selected'));
+          paymentMethods.forEach(m => m.classList.remove('selected'));
           method.classList.add('selected');
-          selectedPaymentMethod = method.dataset.method || '';
+          syncSelectedPaymentMethod();
         });
       });
-      selectedPaymentMethod = document.querySelector('.payment-method.selected')?.dataset.method || '';
+      syncSelectedPaymentMethod();
 
+      // Sync select dropdown with bill selection
+      if (billSelect) {
+        billSelect.addEventListener('change', (e) => {
+          const index = e.target.selectedIndex;
+          billItems.forEach(b => b.classList.remove('selected'));
+          if (billItems[index]) {
+            billItems[index].classList.add('selected');
+            selectedBill = bills[index];
+          }
+        });
+      }
+
+      // Show account connection modal or proceed to confirmation
       payButton.addEventListener('click', () => {
-        selectedBill = getSelectedBill();
         if (!selectedBill) {
-          alert('Silakan pilih tagihan terlebih dahulu.');
+          if (billSelect) {
+            const index = billSelect.selectedIndex;
+            selectedBill = bills[index];
+          }
+        }
+        
+        if (!selectedBill) {
+          alert('Silakan pilih tagihan terlebih dahulu');
           return;
         }
+
         if (!selectedPaymentMethod) {
-          alert('Silakan pilih metode pembayaran.');
+          alert('Silakan pilih metode pembayaran');
           return;
         }
 
-        document.getElementById('confirmBillName').textContent = selectedBill.nama_tagihan;
-        document.getElementById('confirmPaymentMethod').textContent = paymentMethodNames[selectedPaymentMethod];
-        document.getElementById('confirmTotal').textContent = formatCurrency(selectedBill.jumlah);
-        confirmModal.classList.add('active');
+        // Check if payment method is registered
+        if (!isRegistered) {
+          // Show connect account modal
+          document.getElementById('connectBankName').textContent = selectedPaymentBank;
+          connectAccountModal.classList.add('active');
+        } else {
+          // Proceed to confirmation
+          document.getElementById('confirmBillName').textContent = selectedBill.name;
+          document.getElementById('confirmPaymentMethod').textContent = selectedPaymentMethod;
+          document.getElementById('confirmTotal').textContent = formatCurrency(selectedBill.amount);
+          confirmModal.classList.add('active');
+        }
       });
 
-      document.getElementById('cancelPayment').addEventListener('click', () => {
-        confirmModal.classList.remove('active');
+      // Cancel connect account
+      cancelConnectAccountBtn.addEventListener('click', () => {
+        connectAccountModal.classList.remove('active');
+        document.getElementById('connectAccountName').value = '';
+        document.getElementById('connectAccountNumber').value = '';
       });
 
-      confirmPaymentBtn.addEventListener('click', async () => {
-        if (!selectedBill || !selectedPaymentMethod) return;
-        confirmPaymentBtn.disabled = true;
-        confirmPaymentBtn.innerHTML = '<span class="spinner"></span> Memproses...';
+      // Save connect account and proceed to payment
+      saveConnectAccountBtn.addEventListener('click', async () => {
+        const name = document.getElementById('connectAccountName').value;
+        const number = document.getElementById('connectAccountNumber').value;
+
+        if (!name || !number) {
+          alert('Mohon lengkapi semua data rekening');
+          return;
+        }
+
+        // Show loading state
+        saveConnectAccountBtn.disabled = true;
+        saveConnectAccountBtn.innerHTML = '<span class="spinner"></span> Memproses...';
 
         try {
-          const result = await apiRequest('payment.php', {
+          // Call API to save account
+          const response = await fetch('/backend/api/accounts.php', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: {
               'Content-Type': 'application/json',
               'X-CSRF-Token': csrfToken,
             },
             body: JSON.stringify({
-              tagihan_id: selectedBill.id,
-              metode_pembayaran: selectedPaymentMethod,
-            }),
+              nama_pemilik: name,
+              bank: selectedPaymentBank,
+              nomor_rekening: number
+            })
           });
-          const transaction = result.data;
-          if (result.mode === 'midtrans_sandbox') {
-            confirmModal.classList.remove('active');
-            paymentModeNotice.textContent = 'Midtrans Sandbox: selesaikan checkout untuk menguji pembayaran. Tidak ada uang nyata yang diproses.';
-            window.location.assign(transaction.redirect_url);
+          
+          const result = await response.json();
+          if (response.status === 401) {
+            window.location.assign(result.login_url || '/frontend/index.html');
             return;
           }
+          if (response.ok && result.success) {
+            // Update the payment method UI to show it's now registered
+            const selectedMethod = document.querySelector('.payment-method.selected');
+            if (selectedMethod) {
+              selectedMethod.dataset.registered = 'true';
+              selectedMethod.dataset.accountId = result.data.id.toString();
+              selectedMethod.dataset.account = result.data.nomor_rekening;
+              const statusEl = selectedMethod.querySelector('.payment-status');
+              const label = selectedPaymentBank === 'EWALLET' ? 'No. HP' : 'No. Rek';
+              statusEl.textContent = `${label}: ••••${String(result.data.nomor_rekening).slice(-4)}`;
+              statusEl.classList.remove('unregistered');
+              statusEl.classList.add('registered');
+            }
 
-          lastTransactionId = transaction.transaksi_id;
-          document.getElementById('successTxId').textContent = transaction.transaksi_id;
-          document.getElementById('successBillName').textContent = transaction.tagihan;
-          document.getElementById('successPaymentMethod').textContent = transaction.metode;
-          document.getElementById('successDateTime').textContent = transaction.tanggal;
-          document.getElementById('successTotal').textContent = formatCurrency(transaction.jumlah);
-          document.querySelector('#successModal .modal-title').textContent = result.mode === 'development_simulation'
-            ? 'Simulasi Pembayaran Selesai'
-            : 'Pembayaran Berhasil!';
-          document.getElementById('successModalSubtitle').textContent = result.mode === 'development_simulation'
-            ? 'SIMULASI DEVELOPMENT — TIDAK ADA PEMBAYARAN UANG NYATA.'
-            : result.message;
-          document.getElementById('confirmModalSubtitle').textContent = paymentMode === 'development'
-            ? 'Mode simulasi development — tidak ada pembayaran uang nyata.'
-            : 'Mode Midtrans Sandbox — transaksi uji, bukan pembayaran uang nyata.';
-          confirmModal.classList.remove('active');
-          successModal.classList.add('active');
+            selectedAccountId = result.data.id;
+            selectedAccount = result.data.nomor_rekening;
+            isRegistered = true;
 
-          try {
-            await refreshData();
-          } catch (refreshError) {
-            renderLoadError(`Transaksi tersimpan, tetapi data halaman gagal diperbarui: ${refreshError.message}`);
-          }
-        } catch (error) {
-          alert(error.message);
-        } finally {
-          confirmPaymentBtn.disabled = false;
-          confirmPaymentBtn.textContent = 'Konfirmasi';
-        }
-      });
+            // Clear form and close modal
+            document.getElementById('connectAccountName').value = '';
+            document.getElementById('connectAccountNumber').value = '';
+            connectAccountModal.classList.remove('active');
 
-      function closeSuccessModal() {
-        successModal.classList.remove('active');
-        clearSelection();
-        paymentMethods.forEach(method => method.classList.remove('selected'));
-        selectedPaymentMethod = '';
-      }
-
-      document.getElementById('closeSuccess').addEventListener('click', closeSuccessModal);
-      document.getElementById('downloadReceipt').addEventListener('click', () => {
-        if (!lastTransactionId) return;
-        window.location.assign(`${apiBase}/receipt.php?transaksi_id=${encodeURIComponent(lastTransactionId)}`);
-      });
-
-      confirmModal.addEventListener('click', event => {
-        if (event.target === confirmModal) confirmModal.classList.remove('active');
-      });
-      successModal.addEventListener('click', event => {
-        if (event.target === successModal) closeSuccessModal();
-      });
-
-      async function initialize() {
-        renderLoadingState();
-        try {
-          const csrf = await apiRequest('csrf.php');
-          csrfToken = csrf.csrf_token;
-          paymentMode = csrf.payment_mode;
-          if (csrf.mahasiswa) {
-            const studentName = csrf.mahasiswa.nama || 'Mahasiswa';
-            document.querySelector('.user-name').textContent = studentName;
-            document.querySelector('.user-npm').textContent = csrf.mahasiswa.npm;
-            document.querySelector('.user-avatar').textContent = studentName
-              .trim()
-              .split(/\s+/)
-              .slice(0, 2)
-              .map(part => part.charAt(0))
-              .join('')
-              .toUpperCase();
-          }
-          if (csrf.payment_mode === 'development' && csrf.payment_enabled) {
-            paymentModeNotice.textContent = 'MODE SIMULASI DEVELOPMENT — pembayaran tidak memproses uang nyata.';
-          } else if (csrf.payment_mode === 'midtrans_sandbox' && csrf.payment_enabled) {
-            paymentModeNotice.textContent = 'MIDTRANS SANDBOX — gunakan data uji; tidak ada pembayaran uang nyata.';
-          } else if (csrf.payment_mode === 'midtrans_sandbox') {
-            paymentModeNotice.textContent = 'Isi MIDTRANS_SERVER_KEY Sandbox di .env lokal sebelum menguji pembayaran.';
+            // Proceed to confirmation
+            document.getElementById('confirmBillName').textContent = selectedBill.name;
+            document.getElementById('confirmPaymentMethod').textContent = selectedPaymentMethod;
+            document.getElementById('confirmTotal').textContent = formatCurrency(selectedBill.amount);
+            confirmModal.classList.add('active');
           } else {
-            paymentModeNotice.textContent = 'Mode pembayaran belum diaktifkan. Hubungi administrator.';
-            payButton.disabled = true;
+            alert('Gagal menyimpan rekening: ' + (result.message || 'Permintaan gagal.'));
           }
-          await refreshData();
-          payButton.disabled = !csrf.payment_enabled ||
-            !bills.some(bill => bill.dapat_dibayar);
         } catch (error) {
-          renderLoadError(error.message);
+          console.error('Error saving account:', error);
+          alert('Terjadi kesalahan saat menyimpan rekening');
+        } finally {
+          // Reset button state
+          saveConnectAccountBtn.disabled = false;
+          saveConnectAccountBtn.textContent = 'Hubungkan & Bayar';
         }
-      }
+      });
 
-      initialize();
+      // Cancel payment
+      cancelPaymentBtn.addEventListener('click', () => {
+        confirmModal.classList.remove('active');
+      });
+
+      // Confirm payment
+      confirmPaymentBtn.addEventListener('click', async () => {
+        confirmPaymentBtn.disabled = true;
+        confirmPaymentBtn.innerHTML = '<span class="spinner"></span> Memproses...';
+
+        await new Promise(resolve => setTimeout(resolve, 2000));
+
+        const txId = 'TXN' + Date.now();
+
+        document.getElementById('successTxId').textContent = txId;
+        document.getElementById('successBillName').textContent = selectedBill.name;
+        document.getElementById('successPaymentMethod').textContent = selectedPaymentMethod;
+        document.getElementById('successAccount').textContent = `${selectedPaymentBank} - ${selectedAccount}`;
+        document.getElementById('successDateTime').textContent = new Date().toLocaleString('id-ID');
+        document.getElementById('successTotal').textContent = formatCurrency(selectedBill.amount);
+
+        confirmModal.classList.remove('active');
+        confirmPaymentBtn.disabled = false;
+        confirmPaymentBtn.textContent = 'Konfirmasi';
+
+        successModal.classList.add('active');
+      });
+
+      // Preview receipt
+      previewReceiptBtn.addEventListener('click', () => {
+        successModal.classList.remove('active');
+        
+        document.getElementById('previewTxId').textContent = document.getElementById('successTxId').textContent;
+        document.getElementById('previewDate').textContent = document.getElementById('successDateTime').textContent;
+        document.getElementById('previewBillName').textContent = document.getElementById('successBillName').textContent;
+        document.getElementById('previewMethod').textContent = document.getElementById('successPaymentMethod').textContent;
+        document.getElementById('previewAccount').textContent = document.getElementById('successAccount').textContent;
+        document.getElementById('previewTotal').textContent = document.getElementById('successTotal').textContent;
+
+        receiptPreviewModal.classList.add('active');
+      });
+
+      // Cancel print
+      cancelPrintBtn.addEventListener('click', () => {
+        receiptPreviewModal.classList.remove('active');
+      });
+
+      // Print receipt
+      printReceiptBtn.addEventListener('click', () => {
+        const strukContent = document.getElementById('strukContent');
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+          <html>
+          <head>
+            <title>Bukti Pembayaran</title>
+            <style>
+              body { font-family: Arial, sans-serif; padding: 20px; }
+              .struk-preview { background: #fff; padding: 24px; max-width: 400px; margin: 0 auto; border: 1px dashed #ccc; }
+              .struk-header { text-align: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px dashed #ccc; }
+              .struk-logo { font-weight: 600; font-size: 16px; margin-bottom: 4px; }
+              .struk-title { font-size: 12px; color: #666; }
+              .struk-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+              .struk-label { color: #666; }
+              .struk-value { font-weight: 600; }
+              .struk-divider { border-top: 1px dashed #ccc; margin: 16px 0; }
+              .struk-total { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; }
+              .struk-footer { text-align: center; margin-top: 20px; padding-top: 16px; border-top: 2px dashed #ccc; font-size: 11px; color: #666; }
+            </style>
+          </head>
+          <body>${strukContent.innerHTML}</body>
+          </html>
+        `);
+        printWindow.document.close();
+        printWindow.print();
+      });
+
+      // Close success modal
+      closeSuccessBtn.addEventListener('click', () => {
+        successModal.classList.remove('active');
+        selectedBill = null;
+        selectedPaymentMethod = null;
+        selectedPaymentBank = null;
+        selectedAccount = null;
+        isRegistered = false;
+        billItems.forEach(b => b.classList.remove('selected'));
+        paymentMethods.forEach(m => m.classList.remove('selected'));
+        if (billSelect) billSelect.selectedIndex = 0;
+      });
+
+      // Close modals on overlay click
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) confirmModal.classList.remove('active');
+      });
+      successModal.addEventListener('click', (e) => {
+        if (e.target === successModal) successModal.classList.remove('active');
+      });
+      connectAccountModal.addEventListener('click', (e) => {
+        if (e.target === connectAccountModal) connectAccountModal.classList.remove('active');
+      });
+      receiptPreviewModal.addEventListener('click', (e) => {
+        if (e.target === receiptPreviewModal) receiptPreviewModal.classList.remove('active');
+      });
+
+      function formatCurrency(amount) {
+        return 'Rp ' + amount.toLocaleString('id-ID');
+      }
     })();
   </script>
 </body>
