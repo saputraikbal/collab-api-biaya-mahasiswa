@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
 <style>
   :root{
     --gold:#8a6d3b;
@@ -195,37 +196,112 @@
   }
   .stat-card{
     background:var(--card);
-    border-radius:16px;
+    border-radius:20px;
     padding:24px;
     box-shadow:0 4px 16px rgba(0,0,0,0.06);
     border:1px solid rgba(255,255,255,0.5);
+    position:relative;
+    overflow:hidden;
+    transition:transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .stat-card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 12px 28px rgba(0,0,0,0.12);
+  }
+  .stat-card::before{
+    content:"";
+    position:absolute;
+    top:0;
+    right:0;
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    opacity:0.1;
+    transform:translate(30%,-30%);
   }
   .stat-card.danger{
-    background:linear-gradient(135deg,#c0392b,#e74c3c);
-    color:#fff;
+    background:linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+    border:1px solid rgba(231,76,60,0.15);
+  }
+  .stat-card.danger::before{
+    background:#e74c3c;
+  }
+  .stat-card.danger .stat-icon{
+    background:linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    box-shadow:0 8px 20px rgba(231,76,60,0.3);
+  }
+  .stat-card.danger .stat-label{
+    color:#c0392b;
+  }
+  .stat-card.danger .stat-value{
+    color:#e74c3c;
   }
   .stat-card.gold{
-    background:linear-gradient(135deg,var(--gold),#a67c4a);
-    color:#fff;
+    background:linear-gradient(135deg, #fff9e6 0%, #ffffff 100%);
+    border:1px solid rgba(138,109,59,0.15);
+  }
+  .stat-card.gold::before{
+    background:var(--gold);
+  }
+  .stat-card.gold .stat-icon{
+    background:linear-gradient(135deg, var(--gold) 0%, #8a6d3b 100%);
+    box-shadow:0 8px 20px rgba(138,109,59,0.3);
+  }
+  .stat-card.gold .stat-label{
+    color:#8a6d3b;
+  }
+  .stat-card.gold .stat-value{
+    color:var(--gold);
   }
   .stat-card.green{
-    background:linear-gradient(135deg,var(--green),var(--green-dark));
-    color:#fff;
+    background:linear-gradient(135deg, #f0fff4 0%, #ffffff 100%);
+    border:1px solid rgba(28,74,60,0.15);
+  }
+  .stat-card.green::before{
+    background:var(--green);
+  }
+  .stat-card.green .stat-icon{
+    background:linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    box-shadow:0 8px 20px rgba(28,74,60,0.3);
+  }
+  .stat-card.green .stat-label{
+    color:var(--green-dark);
+  }
+  .stat-card.green .stat-value{
+    color:var(--green);
+  }
+  .stat-card:not(.danger):not(.gold):not(.green){
+    background:linear-gradient(135deg, #f5f0e8 0%, #ffffff 100%);
+    border:1px solid rgba(138,109,59,0.15);
+  }
+  .stat-card:not(.danger):not(.gold):not(.green)::before{
+    background:var(--gold);
+  }
+  .stat-card:not(.danger):not(.gold):not(.green) .stat-icon{
+    background:linear-gradient(135deg, var(--gold) 0%, #8a6d3b 100%);
+    box-shadow:0 8px 20px rgba(138,109,59,0.3);
+  }
+  .stat-card:not(.danger):not(.gold):not(.green) .stat-label{
+    color:#8a6d3b;
+  }
+  .stat-card:not(.danger):not(.gold):not(.green) .stat-value{
+    color:var(--green-dark);
   }
   .stat-icon{
-    width:48px;
-    height:48px;
-    border-radius:12px;
-    background:rgba(255,255,255,0.2);
+    width:56px;
+    height:56px;
+    border-radius:16px;
     display:flex;
     align-items:center;
     justify-content:center;
     margin-bottom:16px;
+    position:relative;
+    z-index:1;
   }
   .stat-icon svg{
-    width:24px;
-    height:24px;
-    stroke:currentColor;
+    width:28px;
+    height:28px;
+    stroke:#fff;
     fill:none;
     stroke-width:2;
     stroke-linecap:round;
@@ -233,24 +309,16 @@
   }
   .stat-label{
     font-size:13px;
-    opacity:0.9;
+    font-weight:500;
     margin-bottom:8px;
+    position:relative;
+    z-index:1;
   }
   .stat-value{
-    font-size:28px;
-    font-weight:600;
-  }
-  .stat-card:not(.danger):not(.gold):not(.green) .stat-icon{
-    background:rgba(138,109,59,0.1);
-  }
-  .stat-card:not(.danger):not(.gold):not(.green) .stat-icon svg{
-    stroke:var(--gold);
-  }
-  .stat-card:not(.danger):not(.gold):not(.green) .stat-label{
-    color:var(--muted);
-  }
-  .stat-card:not(.danger):not(.gold):not(.green) .stat-value{
-    color:var(--green-dark);
+    font-size:26px;
+    font-weight:700;
+    position:relative;
+    z-index:1;
   }
 
   /* ---------- CONTENT GRID ---------- */
@@ -366,18 +434,78 @@
   }
   .installment-progress{
     margin-bottom:12px;
+    position:relative;
   }
   .progress-bar{
     height:8px;
     background:rgba(138,109,59,0.15);
     border-radius:4px;
     overflow:hidden;
+    position:relative;
   }
   .progress-fill{
     height:100%;
     background:linear-gradient(90deg,var(--gold),var(--green));
     border-radius:4px;
     transition:width 0.3s;
+  }
+  .progress-marker{
+    position:absolute;
+    top:50%;
+    transform:translate(-50%, -50%);
+    width:98px;
+    height:98px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:10;
+    cursor:pointer;
+  }
+  .progress-marker lottie-player,
+  .progress-marker .lottie{
+    width:100%;
+    height:100%;
+  }
+  .progress-tooltip{
+    position:absolute;
+    bottom:110%;
+    left:50%;
+    transform:translateX(-50%) translateY(10px);
+    background:var(--green-dark);
+    color:#fff;
+    padding:12px 16px;
+    border-radius:12px;
+    font-size:13px;
+    white-space:nowrap;
+    opacity:0;
+    visibility:hidden;
+    transition:all 0.3s ease;
+    box-shadow:0 8px 24px rgba(0,0,0,0.2);
+    z-index:20;
+    pointer-events:none;
+  }
+  .progress-tooltip::after{
+    content:"";
+    position:absolute;
+    top:100%;
+    left:50%;
+    transform:translateX(-50%);
+    border:8px solid transparent;
+    border-top-color:var(--green-dark);
+  }
+  .progress-marker:hover .progress-tooltip{
+    opacity:1;
+    visibility:visible;
+    transform:translateX(-50%) translateY(0);
+  }
+  .progress-tooltip-label{
+    font-size:11px;
+    opacity:0.8;
+    margin-bottom:4px;
+  }
+  .progress-tooltip-value{
+    font-weight:600;
+    font-size:15px;
   }
   .installment-details{
     display:flex;
@@ -483,6 +611,18 @@
   .payment-desc{
     font-size:12px;
     color:var(--muted);
+  }
+  .payment-status{
+    font-size:11px;
+    margin-top:4px;
+  }
+  .payment-status.registered{
+    color:var(--green);
+    font-weight:500;
+  }
+  .payment-status.unregistered{
+    color:#e74c3c;
+    font-weight:500;
   }
   .payment-radio{
     width:20px;
@@ -712,6 +852,114 @@
     border-radius:50%;
   }
 
+  /* ---------- FORM INPUTS ---------- */
+  .form-group{
+    margin-bottom:16px;
+  }
+  .form-label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    color:var(--text);
+    margin-bottom:8px;
+  }
+  .form-input{
+    width:100%;
+    height:44px;
+    padding:0 16px;
+    font:14px 'Inter',sans-serif;
+    color:#333;
+    background:rgba(255,255,255,0.85);
+    border:1px solid #dcd8cc;
+    border-radius:10px;
+    outline:none;
+    transition:border-color 0.2s;
+  }
+  .form-input:focus{
+    border-color:var(--gold);
+  }
+  .form-select{
+    width:100%;
+    height:44px;
+    padding:0 16px;
+    font:14px 'Inter',sans-serif;
+    color:#333;
+    background:rgba(255,255,255,0.85);
+    border:1px solid #dcd8cc;
+    border-radius:10px;
+    outline:none;
+    cursor:pointer;
+  }
+
+  /* ---------- STRUK PREVIEW ---------- */
+  .struk-preview{
+    background:#fff;
+    border-radius:12px;
+    padding:24px;
+    max-width:400px;
+    margin:0 auto;
+    border:1px dashed #ccc;
+  }
+  .struk-header{
+    text-align:center;
+    margin-bottom:20px;
+    padding-bottom:16px;
+    border-bottom:2px dashed #ccc;
+  }
+  .struk-logo{
+    font-family:'Cinzel',serif;
+    font-weight:600;
+    font-size:16px;
+    color:var(--green-dark);
+    margin-bottom:4px;
+  }
+  .struk-title{
+    font-size:12px;
+    color:var(--muted);
+  }
+  .struk-row{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:8px;
+    font-size:13px;
+  }
+  .struk-label{
+    color:var(--muted);
+  }
+  .struk-value{
+    font-weight:600;
+    color:var(--text);
+  }
+  .struk-divider{
+    border-top:1px dashed #ccc;
+    margin:16px 0;
+  }
+  .struk-total{
+    display:flex;
+    justify-content:space-between;
+    font-size:16px;
+    font-weight:700;
+    color:var(--green);
+  }
+  .struk-footer{
+    text-align:center;
+    margin-top:20px;
+    padding-top:16px;
+    border-top:2px dashed #ccc;
+    font-size:11px;
+    color:var(--muted);
+  }
+
+  /* ---------- PRINT BUTTONS ---------- */
+  .print-actions{
+    display:flex;
+    gap:12px;
+    margin-top:20px;
+  }
+  .print-actions .btn{
+    flex:1;
+  }
+
   /* ---------- RESPONSIVE ---------- */
   @media (max-width:1024px){
     .dashboard{
@@ -899,6 +1147,14 @@
               <div style="font-weight:600;color:var(--gold);">Rp 4.500.000</div>
             </div>
             <div class="installment-progress">
+              <div class="progress-marker" style="left:25%;" data-animation="wallet" data-paid="Rp 1.125.000" data-remaining="Rp 3.375.000" data-percentage="25%">
+                <div class="progress-tooltip">
+                  <div class="progress-tooltip-label">Total Dibayar</div>
+                  <div class="progress-tooltip-value">Rp 1.125.000</div>
+                  <div class="progress-tooltip-label" style="margin-top:8px;">Sisa Tagihan</div>
+                  <div class="progress-tooltip-value">Rp 3.375.000</div>
+                </div>
+              </div>
               <div class="progress-bar">
                 <div class="progress-fill" style="width:25%;"></div>
               </div>
@@ -915,6 +1171,14 @@
               <div style="font-weight:600;color:var(--green);">Rp 4.500.000</div>
             </div>
             <div class="installment-progress">
+              <div class="progress-marker" style="left:100%;" data-animation="wallet" data-paid="Rp 4.500.000" data-remaining="Rp 0" data-percentage="100%">
+                <div class="progress-tooltip">
+                  <div class="progress-tooltip-label">Total Dibayar</div>
+                  <div class="progress-tooltip-value">Rp 4.500.000</div>
+                  <div class="progress-tooltip-label" style="margin-top:8px;">Status</div>
+                  <div class="progress-tooltip-value">Lunas</div>
+                </div>
+              </div>
               <div class="progress-bar">
                 <div class="progress-fill" style="width:100%;"></div>
               </div>
@@ -948,40 +1212,44 @@
           <div style="margin-bottom:20px;">
             <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:12px;">Metode Pembayaran</label>
             
-            <div class="payment-method selected">
+            <div class="payment-method selected" data-bank="BCA" data-registered="true" data-account="1234567890">
               <div class="payment-icon">BCA</div>
               <div class="payment-info">
                 <div class="payment-name">Transfer Bank BCA</div>
                 <div class="payment-desc">Virtual Account</div>
+                <div class="payment-status registered">No. Rek: 1234567890</div>
               </div>
               <div class="payment-radio"></div>
             </div>
 
-            <div class="payment-method">
+            <div class="payment-method" data-bank="BNI" data-registered="false">
               <div class="payment-icon">BNI</div>
               <div class="payment-info">
                 <div class="payment-name">Transfer Bank BNI</div>
                 <div class="payment-desc">Virtual Account</div>
+                <div class="payment-status unregistered">Belum Terhubung</div>
               </div>
               <div class="payment-radio"></div>
             </div>
 
-            <div class="payment-method">
+            <div class="payment-method" data-bank="MANDIRI" data-registered="true" data-account="5678901234">
               <div class="payment-icon">MANDIRI</div>
               <div class="payment-info">
                 <div class="payment-name">Transfer Bank Mandiri</div>
                 <div class="payment-desc">Virtual Account</div>
+                <div class="payment-status registered">No. Rek: 5678901234</div>
               </div>
               <div class="payment-radio"></div>
             </div>
 
-            <div class="payment-method">
+            <div class="payment-method" data-bank="EWALLET" data-registered="true" data-account="08123456789">
               <div class="payment-icon" style="background:#fff;">
                 <svg viewBox="0 0 24 24" width="20" height="20" style="stroke:#4285F4;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
               </div>
               <div class="payment-info">
                 <div class="payment-name">E-Wallet (GoPay/OVO)</div>
                 <div class="payment-desc">QRIS Payment</div>
+                <div class="payment-status registered">No. HP: 08123456789</div>
               </div>
               <div class="payment-radio"></div>
             </div>
@@ -1101,6 +1369,10 @@
           <span class="modal-value" id="successPaymentMethod">-</span>
         </div>
         <div class="modal-row">
+          <span class="modal-label">Rekening</span>
+          <span class="modal-value" id="successAccount">-</span>
+        </div>
+        <div class="modal-row">
           <span class="modal-label">Waktu Pembayaran</span>
           <span class="modal-value" id="successDateTime">-</span>
         </div>
@@ -1110,8 +1382,91 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary" id="downloadReceipt">Download Bukti</button>
+        <button class="btn btn-secondary" id="previewReceipt">Cetak Bukti</button>
         <button class="btn btn-primary" id="closeSuccess">Kembali</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Connect Account Modal -->
+  <div class="modal-overlay" id="connectAccountModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Hubungkan Rekening</h3>
+        <p class="modal-subtitle">Hubungkan rekening <span id="connectBankName">-</span> Anda untuk melanjutkan pembayaran</p>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nama Pemilik Rekening</label>
+          <input type="text" class="form-input" id="connectAccountName" placeholder="Sesuai dengan nama di buku rekening">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nomor Rekening</label>
+          <input type="text" class="form-input" id="connectAccountNumber" placeholder="Contoh: 1234567890">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelConnectAccount">Batal</button>
+        <button class="btn btn-primary" id="saveConnectAccount">Hubungkan & Bayar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt Preview Modal -->
+  <div class="modal-overlay" id="receiptPreviewModal">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Preview Bukti Pembayaran</h3>
+        <p class="modal-subtitle">Periksa bukti pembayaran sebelum mencetak</p>
+      </div>
+      <div class="modal-body">
+        <div class="struk-preview" id="strukContent">
+          <div class="struk-header">
+            <div class="struk-logo">CURUG MEKAR UNIVERSITY</div>
+            <div class="struk-title">Portal Akademik - Bukti Pembayaran</div>
+          </div>
+          <div class="struk-row">
+            <span class="struk-label">ID Transaksi</span>
+            <span class="struk-value" id="previewTxId">-</span>
+          </div>
+          <div class="struk-row">
+            <span class="struk-label">Tanggal</span>
+            <span class="struk-value" id="previewDate">-</span>
+          </div>
+          <div class="struk-row">
+            <span class="struk-label">NPM</span>
+            <span class="struk-value">2024101001</span>
+          </div>
+          <div class="struk-row">
+            <span class="struk-label">Nama</span>
+            <span class="struk-value">Ahmad Mahasiswa</span>
+          </div>
+          <div class="struk-divider"></div>
+          <div class="struk-row">
+            <span class="struk-label">Tagihan</span>
+            <span class="struk-value" id="previewBillName">-</span>
+          </div>
+          <div class="struk-row">
+            <span class="struk-label">Metode</span>
+            <span class="struk-value" id="previewMethod">-</span>
+          </div>
+          <div class="struk-row">
+            <span class="struk-label">Rekening</span>
+            <span class="struk-value" id="previewAccount">-</span>
+          </div>
+          <div class="struk-divider"></div>
+          <div class="struk-total">
+            <span class="struk-label">Total</span>
+            <span class="struk-value" id="previewTotal">-</span>
+          </div>
+          <div class="struk-footer">
+            Bukti pembayaran ini sah dan dapat digunakan sebagai referensi
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelPrint">Batal</button>
+        <button class="btn btn-primary" id="printReceipt">Cetak</button>
       </div>
     </div>
   </div>
@@ -1129,11 +1484,23 @@
       const cancelPaymentBtn = document.getElementById('cancelPayment');
       const confirmPaymentBtn = document.getElementById('confirmPayment');
       const closeSuccessBtn = document.getElementById('closeSuccess');
-      const downloadReceiptBtn = document.getElementById('downloadReceipt');
+      const previewReceiptBtn = document.getElementById('previewReceipt');
+      
+      const connectAccountModal = document.getElementById('connectAccountModal');
+      const receiptPreviewModal = document.getElementById('receiptPreviewModal');
+      
+      const cancelConnectAccountBtn = document.getElementById('cancelConnectAccount');
+      const saveConnectAccountBtn = document.getElementById('saveConnectAccount');
+      const cancelPrintBtn = document.getElementById('cancelPrint');
+      const printReceiptBtn = document.getElementById('printReceipt');
 
       // State
       let selectedBill = null;
       let selectedPaymentMethod = null;
+      let selectedPaymentBank = null;
+      let selectedAccountId = null;
+      let selectedAccount = null;
+      let isRegistered = false;
 
       // Bill data (for demo - will be replaced with backend data)
       const bills = [
@@ -1151,14 +1518,127 @@
         'EWALLET': 'E-Wallet (GoPay/OVO) - QRIS'
       };
 
+      // Load payment methods status from API on page load
+      async function loadPaymentMethodsStatus() {
+        try {
+          const response = await fetch('/backend/api/payment-methods.php');
+          const result = await response.json();
+          
+          if (result.success) {
+            result.data.forEach(method => {
+              const methodEl = document.querySelector(`.payment-method[data-bank="${method.bank}"]`);
+              if (methodEl) {
+                methodEl.dataset.registered = method.is_registered.toString();
+                methodEl.dataset.accountId = method.account_id || '';
+                methodEl.dataset.account = method.account_number || '';
+                
+                const statusEl = methodEl.querySelector('.payment-status');
+                if (method.is_registered) {
+                  statusEl.textContent = method.bank === 'EWALLET' 
+                    ? `No. HP: ${method.account_number}` 
+                    : `No. Rek: ${method.account_number}`;
+                  statusEl.classList.remove('unregistered');
+                  statusEl.classList.add('registered');
+                } else {
+                  statusEl.textContent = 'Belum Terhubung';
+                  statusEl.classList.remove('registered');
+                  statusEl.classList.add('unregistered');
+                }
+              }
+            });
+          }
+        } catch (error) {
+          console.error('Failed to load payment methods status:', error);
+        }
+      }
+
+      // Load payment methods status on page load
+      loadPaymentMethodsStatus();
+
+      // Animate stat values on page load
+      function animateValue(element, start, end, duration, isCurrency = false) {
+        let startTimestamp = null;
+        const step = (timestamp) => {
+          if (!startTimestamp) startTimestamp = timestamp;
+          const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+          const value = Math.floor(progress * (end - start) + start);
+          
+          if (isCurrency) {
+            element.textContent = 'Rp ' + value.toLocaleString('id-ID');
+          } else {
+            element.textContent = value.toLocaleString('id-ID');
+          }
+          
+          if (progress < 1) {
+            window.requestAnimationFrame(step);
+          } else {
+            if (isCurrency) {
+              element.textContent = 'Rp ' + end.toLocaleString('id-ID');
+            } else {
+              element.textContent = end.toLocaleString('id-ID');
+            }
+          }
+        };
+        window.requestAnimationFrame(step);
+      }
+
+      // Initialize stat card animations
+      function animateStatCards() {
+        const statValues = document.querySelectorAll('.stat-value');
+        
+        statValues.forEach(stat => {
+          const text = stat.textContent.trim();
+          
+          // Parse currency values (Rp 9.250.000 -> 9250000)
+          if (text.startsWith('Rp')) {
+            const value = parseInt(text.replace(/[^0-9]/g, ''));
+            stat.textContent = 'Rp 0';
+            animateValue(stat, 0, value, 1500, true);
+          } 
+          // Parse date values (skip animation for dates)
+          else if (text.includes('Jan') || text.includes('Feb') || text.includes('Mar') || 
+                   text.includes('Apr') || text.includes('Mei') || text.includes('Jun') ||
+                   text.includes('Jul') || text.includes('Agu') || text.includes('Sep') ||
+                   text.includes('Okt') || text.includes('Nov') || text.includes('Des')) {
+            // Don't animate dates
+          }
+          // Parse numeric values
+          else {
+            const value = parseInt(text.replace(/[^0-9]/g, ''));
+            if (!isNaN(value)) {
+              stat.textContent = '0';
+              animateValue(stat, 0, value, 1500, false);
+            }
+          }
+        });
+      }
+
+      // Run animation on page load
+      animateStatCards();
+
+      // Initialize Lottie animations for progress markers
+      function initProgressMarkers() {
+        const markers = document.querySelectorAll('.progress-marker[data-animation="wallet"]');
+        
+        markers.forEach(marker => {
+          lottie.loadAnimation({
+            container: marker,
+            renderer: 'svg',
+            loop: true,
+            autoplay: true,
+            path: '/frontend/assets/Wallet _ Money Added.json'
+          });
+        });
+      }
+
+      // Initialize progress markers after page load
+      initProgressMarkers();
+
       // Make bill items clickable
       billItems.forEach((item, index) => {
         item.addEventListener('click', () => {
-          // Remove selected class from all items
           billItems.forEach(b => b.classList.remove('selected'));
-          // Add selected class to clicked item
           item.classList.add('selected');
-          // Update select dropdown
           if (billSelect && bills[index]) {
             billSelect.selectedIndex = index;
             selectedBill = bills[index];
@@ -1167,13 +1647,16 @@
       });
 
       // Payment method selection
-      paymentMethods.forEach((method, index) => {
+      paymentMethods.forEach((method) => {
         method.addEventListener('click', () => {
-          // Remove selected class from all methods
           paymentMethods.forEach(m => m.classList.remove('selected'));
-          // Add selected class to clicked method
           method.classList.add('selected');
-          // Get payment method name
+          
+          selectedPaymentBank = method.dataset.bank;
+          selectedAccountId = method.dataset.accountId || null;
+          isRegistered = method.dataset.registered === 'true';
+          selectedAccount = method.dataset.account || null;
+          
           const icon = method.querySelector('.payment-icon');
           if (icon) {
             const methodKey = icon.textContent.trim().toUpperCase();
@@ -1194,10 +1677,9 @@
         });
       }
 
-      // Show confirmation modal
+      // Show account connection modal or proceed to confirmation
       payButton.addEventListener('click', () => {
         if (!selectedBill) {
-          // Get from select if not selected via click
           if (billSelect) {
             const index = billSelect.selectedIndex;
             selectedBill = bills[index];
@@ -1214,13 +1696,93 @@
           return;
         }
 
-        // Populate confirmation modal
-        document.getElementById('confirmBillName').textContent = selectedBill.name;
-        document.getElementById('confirmPaymentMethod').textContent = selectedPaymentMethod;
-        document.getElementById('confirmTotal').textContent = formatCurrency(selectedBill.amount);
+        // Check if payment method is registered
+        if (!isRegistered) {
+          // Show connect account modal
+          document.getElementById('connectBankName').textContent = selectedPaymentBank;
+          connectAccountModal.classList.add('active');
+        } else {
+          // Proceed to confirmation
+          document.getElementById('confirmBillName').textContent = selectedBill.name;
+          document.getElementById('confirmPaymentMethod').textContent = selectedPaymentMethod;
+          document.getElementById('confirmTotal').textContent = formatCurrency(selectedBill.amount);
+          confirmModal.classList.add('active');
+        }
+      });
 
-        // Show modal
-        confirmModal.classList.add('active');
+      // Cancel connect account
+      cancelConnectAccountBtn.addEventListener('click', () => {
+        connectAccountModal.classList.remove('active');
+        document.getElementById('connectAccountName').value = '';
+        document.getElementById('connectAccountNumber').value = '';
+      });
+
+      // Save connect account and proceed to payment
+      saveConnectAccountBtn.addEventListener('click', async () => {
+        const name = document.getElementById('connectAccountName').value;
+        const number = document.getElementById('connectAccountNumber').value;
+
+        if (!name || !number) {
+          alert('Mohon lengkapi semua data rekening');
+          return;
+        }
+
+        // Show loading state
+        saveConnectAccountBtn.disabled = true;
+        saveConnectAccountBtn.innerHTML = '<span class="spinner"></span> Memproses...';
+
+        try {
+          // Call API to save account
+          const response = await fetch('/backend/api/accounts.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              nama_pemilik: name,
+              bank: selectedPaymentBank,
+              nomor_rekening: number
+            })
+          });
+          
+          const result = await response.json();
+          
+          if (result.success) {
+            // Update the payment method UI to show it's now registered
+            const selectedMethod = document.querySelector('.payment-method.selected');
+            if (selectedMethod) {
+              selectedMethod.dataset.registered = 'true';
+              selectedMethod.dataset.accountId = result.data.id.toString();
+              selectedMethod.dataset.account = result.data.nomor_rekening;
+              const statusEl = selectedMethod.querySelector('.payment-status');
+              statusEl.textContent = `No. Rek: ${result.data.nomor_rekening}`;
+              statusEl.classList.remove('unregistered');
+              statusEl.classList.add('registered');
+            }
+
+            selectedAccountId = result.data.id;
+            selectedAccount = result.data.nomor_rekening;
+            isRegistered = true;
+
+            // Clear form and close modal
+            document.getElementById('connectAccountName').value = '';
+            document.getElementById('connectAccountNumber').value = '';
+            connectAccountModal.classList.remove('active');
+
+            // Proceed to confirmation
+            document.getElementById('confirmBillName').textContent = selectedBill.name;
+            document.getElementById('confirmPaymentMethod').textContent = selectedPaymentMethod;
+            document.getElementById('confirmTotal').textContent = formatCurrency(selectedBill.amount);
+            confirmModal.classList.add('active');
+          } else {
+            alert('Gagal menyimpan rekening: ' + result.message);
+          }
+        } catch (error) {
+          console.error('Error saving account:', error);
+          alert('Terjadi kesalahan saat menyimpan rekening');
+        } finally {
+          // Reset button state
+          saveConnectAccountBtn.disabled = false;
+          saveConnectAccountBtn.textContent = 'Hubungkan & Bayar';
+        }
       });
 
       // Cancel payment
@@ -1230,70 +1792,102 @@
 
       // Confirm payment
       confirmPaymentBtn.addEventListener('click', async () => {
-        // Show loading state
         confirmPaymentBtn.disabled = true;
         confirmPaymentBtn.innerHTML = '<span class="spinner"></span> Memproses...';
 
-        // Simulate API call (replace with actual backend call)
         await new Promise(resolve => setTimeout(resolve, 2000));
 
-        // Generate transaction ID
         const txId = 'TXN' + Date.now();
 
-        // Populate success modal
         document.getElementById('successTxId').textContent = txId;
         document.getElementById('successBillName').textContent = selectedBill.name;
         document.getElementById('successPaymentMethod').textContent = selectedPaymentMethod;
+        document.getElementById('successAccount').textContent = `${selectedPaymentBank} - ${selectedAccount}`;
         document.getElementById('successDateTime').textContent = new Date().toLocaleString('id-ID');
         document.getElementById('successTotal').textContent = formatCurrency(selectedBill.amount);
 
-        // Hide confirmation modal
         confirmModal.classList.remove('active');
         confirmPaymentBtn.disabled = false;
         confirmPaymentBtn.textContent = 'Konfirmasi';
 
-        // Show success modal
         successModal.classList.add('active');
+      });
 
-        // TODO: Call backend API to process payment
-        // TODO: Refresh data after successful payment
+      // Preview receipt
+      previewReceiptBtn.addEventListener('click', () => {
+        successModal.classList.remove('active');
+        
+        document.getElementById('previewTxId').textContent = document.getElementById('successTxId').textContent;
+        document.getElementById('previewDate').textContent = document.getElementById('successDateTime').textContent;
+        document.getElementById('previewBillName').textContent = document.getElementById('successBillName').textContent;
+        document.getElementById('previewMethod').textContent = document.getElementById('successPaymentMethod').textContent;
+        document.getElementById('previewAccount').textContent = document.getElementById('successAccount').textContent;
+        document.getElementById('previewTotal').textContent = document.getElementById('successTotal').textContent;
+
+        receiptPreviewModal.classList.add('active');
+      });
+
+      // Cancel print
+      cancelPrintBtn.addEventListener('click', () => {
+        receiptPreviewModal.classList.remove('active');
+      });
+
+      // Print receipt
+      printReceiptBtn.addEventListener('click', () => {
+        const strukContent = document.getElementById('strukContent');
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+          <html>
+          <head>
+            <title>Bukti Pembayaran</title>
+            <style>
+              body { font-family: Arial, sans-serif; padding: 20px; }
+              .struk-preview { background: #fff; padding: 24px; max-width: 400px; margin: 0 auto; border: 1px dashed #ccc; }
+              .struk-header { text-align: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px dashed #ccc; }
+              .struk-logo { font-weight: 600; font-size: 16px; margin-bottom: 4px; }
+              .struk-title { font-size: 12px; color: #666; }
+              .struk-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+              .struk-label { color: #666; }
+              .struk-value { font-weight: 600; }
+              .struk-divider { border-top: 1px dashed #ccc; margin: 16px 0; }
+              .struk-total { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; }
+              .struk-footer { text-align: center; margin-top: 20px; padding-top: 16px; border-top: 2px dashed #ccc; font-size: 11px; color: #666; }
+            </style>
+          </head>
+          <body>${strukContent.innerHTML}</body>
+          </html>
+        `);
+        printWindow.document.close();
+        printWindow.print();
       });
 
       // Close success modal
       closeSuccessBtn.addEventListener('click', () => {
         successModal.classList.remove('active');
-        // Reset selection
         selectedBill = null;
         selectedPaymentMethod = null;
+        selectedPaymentBank = null;
+        selectedAccount = null;
+        isRegistered = false;
         billItems.forEach(b => b.classList.remove('selected'));
         paymentMethods.forEach(m => m.classList.remove('selected'));
         if (billSelect) billSelect.selectedIndex = 0;
       });
 
-      // Download receipt (demo)
-      downloadReceiptBtn.addEventListener('click', () => {
-        const txId = document.getElementById('successTxId').textContent;
-        const billName = document.getElementById('successBillName').textContent;
-        const amount = document.getElementById('successTotal').textContent;
-        const dateTime = document.getElementById('successDateTime').textContent;
-        
-        alert(`Bukti pembayaran akan didownload:\n\nID: ${txId}\nTagihan: ${billName}\nJumlah: ${amount}\nWaktu: ${dateTime}\n\n(Fitur ini akan diimplementasikan dengan backend)`);
-      });
-
       // Close modals on overlay click
       confirmModal.addEventListener('click', (e) => {
-        if (e.target === confirmModal) {
-          confirmModal.classList.remove('active');
-        }
+        if (e.target === confirmModal) confirmModal.classList.remove('active');
       });
-
       successModal.addEventListener('click', (e) => {
-        if (e.target === successModal) {
-          successModal.classList.remove('active');
-        }
+        if (e.target === successModal) successModal.classList.remove('active');
+      });
+      connectAccountModal.addEventListener('click', (e) => {
+        if (e.target === connectAccountModal) connectAccountModal.classList.remove('active');
+      });
+      receiptPreviewModal.addEventListener('click', (e) => {
+        if (e.target === receiptPreviewModal) receiptPreviewModal.classList.remove('active');
       });
 
-      // Helper function to format currency
       function formatCurrency(amount) {
         return 'Rp ' + amount.toLocaleString('id-ID');
       }
