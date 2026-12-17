@@ -894,6 +894,36 @@
   .form-input:focus{
     border-color:var(--gold);
   }
+  .form-textarea{
+    width:100%;
+    min-height:92px;
+    padding:12px 16px;
+    font:14px 'Inter',sans-serif;
+    color:#333;
+    background:rgba(255,255,255,0.85);
+    border:1px solid #dcd8cc;
+    border-radius:10px;
+    outline:none;
+    resize:vertical;
+  }
+  .application-status{
+    margin:10px 0;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.5;
+  }
+  .student-application{
+    border-top:1px solid rgba(0,0,0,.08);
+    padding:12px 0;
+    font-size:13px;
+    line-height:1.5;
+  }
+  .student-application:first-child{
+    border-top:0;
+  }
+  .student-application ul{
+    margin:8px 0 0 18px;
+  }
   .form-select{
     width:100%;
     height:44px;
@@ -1275,6 +1305,34 @@
           <button class="btn btn-primary" id="payButton" disabled>Bayar Sekarang</button>
         </div>
 
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Pengajuan Cicilan</h3>
+          </div>
+          <form id="installmentApplicationForm">
+            <div class="form-group">
+              <label class="form-label" for="applicationBill">Tagihan</label>
+              <select class="form-select" id="applicationBill" required>
+                <option value="">Memuat tagihan...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="requestedInstallments">Jumlah cicilan yang diminta (2–12)</label>
+              <input class="form-input" id="requestedInstallments" type="number" min="2" max="12" value="4" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="applicationReason">Alasan pengajuan</label>
+              <textarea class="form-textarea" id="applicationReason" minlength="10" maxlength="500" required></textarea>
+            </div>
+            <p class="application-status" id="applicationMessage" role="status" aria-live="polite"></p>
+            <button class="btn btn-primary" id="submitInstallmentApplication" type="submit" disabled>Ajukan Cicilan</button>
+          </form>
+          <div style="margin-top:20px;">
+            <h4 style="font-size:14px;margin-bottom:8px;">Status Pengajuan</h4>
+            <div id="studentApplicationList" class="application-status">Memuat pengajuan...</div>
+          </div>
+        </div>
+
         <!-- Riwayat Pembayaran -->
         <div class="card">
           <div class="card-header">
@@ -1521,6 +1579,7 @@
       let csrfToken = '';
       let profileLoaded = false;
       let paymentMethodsLoaded = false;
+      let installmentApplicationsLoaded = false;
 
       // Bill data (for demo - will be replaced with backend data)
       const bills = [
@@ -1571,7 +1630,150 @@
         document.getElementById('receiptNpm').textContent = result.mahasiswa.npm || '-';
         profileLoaded = true;
         updatePayButtonState();
+        loadStudentInstallmentApplications();
       }
+
+      const applicationForm = document.getElementById('installmentApplicationForm');
+      const applicationBillSelect = document.getElementById('applicationBill');
+      const applicationMessage = document.getElementById('applicationMessage');
+      const studentApplicationList = document.getElementById('studentApplicationList');
+      const submitApplicationButton = document.getElementById('submitInstallmentApplication');
+
+      function renderStudentApplications(applications) {
+        studentApplicationList.replaceChildren();
+        if (!applications.length) {
+          studentApplicationList.textContent = 'Belum ada pengajuan cicilan.';
+          return;
+        }
+
+        const statusLabels = {
+          MENUNGGU: 'Menunggu persetujuan',
+          DISETUJUI: 'Disetujui',
+          DITOLAK: 'Ditolak',
+        };
+        applications.forEach(application => {
+          const item = document.createElement('div');
+          item.className = 'student-application';
+          const title = document.createElement('strong');
+          title.textContent = `${application.nama_tagihan} — ${statusLabels[application.status] || application.status}`;
+          const reason = document.createElement('div');
+          reason.textContent = `Alasan: ${application.alasan}`;
+          item.append(title, reason);
+          if (application.alasan_penolakan) {
+            const rejection = document.createElement('div');
+            rejection.textContent = `Alasan ditolak: ${application.alasan_penolakan}`;
+            item.append(rejection);
+          }
+          if (application.jadwal.length) {
+            const schedule = document.createElement('ul');
+            application.jadwal.forEach(row => {
+              const entry = document.createElement('li');
+              entry.textContent = `Cicilan ${row.cicilan_ke}: ${formatCurrency(row.nominal)} — jatuh tempo ${row.jatuh_tempo} (${row.status})`;
+              schedule.append(entry);
+            });
+            item.append(schedule);
+          }
+          studentApplicationList.append(item);
+        });
+      }
+
+      function formatCurrency(amount) {
+        return new Intl.NumberFormat('id-ID', {
+          style: 'currency',
+          currency: 'IDR',
+          maximumFractionDigits: 0,
+        }).format(Number(amount));
+      }
+
+      applicationBillSelect.addEventListener('change', () => {
+        submitApplicationButton.disabled = !installmentApplicationsLoaded ||
+          applicationBillSelect.disabled || applicationBillSelect.value === '';
+      });
+
+      async function loadStudentInstallmentApplications() {
+        try {
+          const response = await fetch('/backend/api/installment-applications.php', {
+            credentials: 'same-origin',
+          });
+          const result = await response.json();
+          if (response.status === 401) {
+            window.location.assign(result.login_url || '/frontend/index.html');
+            return;
+          }
+          if (!response.ok || !result.success || !Array.isArray(result.data) ||
+              !Array.isArray(result.eligible_bills)) {
+            throw new Error(result.message || 'Status pengajuan cicilan gagal dimuat.');
+          }
+
+          applicationBillSelect.replaceChildren();
+          const placeholder = document.createElement('option');
+          placeholder.value = '';
+          placeholder.textContent = result.eligible_bills.length
+            ? 'Pilih tagihan'
+            : 'Tidak ada tagihan yang dapat diajukan';
+          applicationBillSelect.append(placeholder);
+          result.eligible_bills.forEach(bill => {
+            const option = document.createElement('option');
+            option.value = String(bill.id);
+            option.textContent = `${bill.nama_tagihan} — sisa ${formatCurrency(bill.sisa_tagihan)}`;
+            applicationBillSelect.append(option);
+          });
+          applicationBillSelect.disabled = result.eligible_bills.length === 0;
+          renderStudentApplications(result.data);
+          installmentApplicationsLoaded = true;
+          submitApplicationButton.disabled = result.eligible_bills.length === 0 ||
+            applicationBillSelect.value === '';
+          applicationMessage.textContent = '';
+        } catch (error) {
+          console.error('Failed to load installment applications:', error);
+          applicationMessage.textContent = error.message || 'Pengajuan cicilan tidak tersedia.';
+          studentApplicationList.textContent = 'Status pengajuan belum dapat dimuat.';
+          installmentApplicationsLoaded = false;
+          submitApplicationButton.disabled = true;
+        }
+      }
+
+      applicationForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!profileLoaded || !installmentApplicationsLoaded || !csrfToken) {
+          applicationMessage.textContent = 'Data akun belum siap. Muat ulang halaman dan coba lagi.';
+          return;
+        }
+
+        submitApplicationButton.disabled = true;
+        applicationMessage.textContent = '';
+        try {
+          const response = await fetch('/backend/api/installment-applications.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-Token': csrfToken,
+            },
+            body: JSON.stringify({
+              tagihan_id: Number(applicationBillSelect.value),
+              jumlah_cicilan: Number(document.getElementById('requestedInstallments').value),
+              alasan: document.getElementById('applicationReason').value.trim(),
+            }),
+          });
+          const result = await response.json();
+          if (response.status === 401) {
+            window.location.assign(result.login_url || '/frontend/index.html');
+            return;
+          }
+          if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Pengajuan cicilan gagal dikirim.');
+          }
+          applicationForm.reset();
+          applicationMessage.textContent = result.message;
+          await loadStudentInstallmentApplications();
+        } catch (error) {
+          applicationMessage.textContent = error.message;
+        } finally {
+          submitApplicationButton.disabled = !installmentApplicationsLoaded ||
+            applicationBillSelect.disabled || applicationBillSelect.value === '';
+        }
+      });
 
       // Load payment methods status from API on page load
       async function loadPaymentMethodsStatus() {

@@ -75,4 +75,8 @@ return [
     'midtrans' => [
         'server_key' => $getEnvValue('MIDTRANS_SERVER_KEY', ''),
     ],
+    'admin' => [
+        'username' => $getEnvValue('ADMIN_USERNAME'),
+        'password' => $getEnvValue('ADMIN_PASSWORD'),
+    ],
 ];

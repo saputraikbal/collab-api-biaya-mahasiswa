@@ -44,6 +44,24 @@ function apiRequireStudent(): array
     return $student;
 }
 
+function apiRequireAdmin(): array
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+
+    $admin = $_SESSION['admin'] ?? null;
+    if (!is_array($admin) || !isset($admin['username'])) {
+        apiRespond(401, [
+            'success' => false,
+            'message' => 'Silakan login sebagai admin untuk melanjutkan.',
+            'login_url' => '/frontend/admin-installments.html',
+        ]);
+    }
+
+    return $admin;
+}
+
 function apiRequireCsrf(): void
 {
     $provided = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
