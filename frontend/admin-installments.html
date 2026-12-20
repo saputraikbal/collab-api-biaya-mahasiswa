@@ -511,7 +511,15 @@
           approve.className = 'button';
           approve.type = 'button';
           approve.textContent = 'Setujui & Buat Jadwal';
-          approve.addEventListener('click', () => sendDecision(application, 'setujui', approve));
+          approve.addEventListener('click', () => {
+            const count = document.getElementById(`count-${application.id}`).value;
+            const dueDate = document.getElementById(`due-${application.id}`).value;
+            const confirmed = window.confirm(
+              `Setujui pengajuan ${application.nama_tagihan} untuk ${application.nama} ` +
+              `menjadi ${count} cicilan mulai ${dueDate}?`
+            );
+            if (confirmed) sendDecision(application, 'setujui', approve);
+          });
           approval.append(approve);
 
           const rejection = document.createElement('div');
@@ -524,7 +532,12 @@
           reject.className = 'button danger';
           reject.type = 'button';
           reject.textContent = 'Tolak Pengajuan';
-          reject.addEventListener('click', () => sendDecision(application, 'tolak', reject));
+          reject.addEventListener('click', () => {
+            const confirmed = window.confirm(
+              `Tolak pengajuan ${application.nama_tagihan} dari ${application.nama}?`
+            );
+            if (confirmed) sendDecision(application, 'tolak', reject);
+          });
           rejection.append(reject);
           actions.append(approval, rejection);
           article.append(actions);

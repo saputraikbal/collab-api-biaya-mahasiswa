@@ -21,7 +21,7 @@ Halaman admin: `frontend/admin-installments.html`.
 
 ## Database
 
-Jalankan `database-sql/migrations/005_create_installment_applications.sql` satu kali pada database yang dipakai aplikasi. Migrasi ini membuat tabel `pengajuan_cicilan` dan `jadwal_cicilan`; migrasi rekening dan transaksi bernomor `003` tidak diubah.
+Jalankan `database-sql/migrations/005_create_installment_applications.sql` satu kali pada database yang dipakai aplikasi. Migrasi ini membuat tabel `pengajuan_cicilan` dan `jadwal_cicilan`. Gunakan file ini khusus untuk fitur pengajuan cicilan; `005_create_cicilan.sql` adalah migrasi berbeda dan tidak membuat kedua tabel tersebut.
 
 ## Batas cakupan
 

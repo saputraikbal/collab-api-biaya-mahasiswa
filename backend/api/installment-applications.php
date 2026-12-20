@@ -147,7 +147,7 @@ try {
     }
     error_log('Student installment application failed: ' . $e->getMessage());
     if (isset($e->errorInfo[0]) && $e->errorInfo[0] === '42S02') {
-        apiRespond(503, ['success' => false, 'message' => 'Tabel pengajuan cicilan belum tersedia. Jalankan migrasi 005 terlebih dahulu.']);
+        apiRespond(503, ['success' => false, 'message' => 'Tabel pengajuan cicilan belum tersedia. Jalankan database-sql/migrations/005_create_installment_applications.sql terlebih dahulu.']);
     }
     apiRespond(500, ['success' => false, 'message' => 'Pengajuan cicilan gagal diproses.']);
 }

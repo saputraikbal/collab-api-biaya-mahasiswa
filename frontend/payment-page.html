@@ -1151,6 +1151,37 @@
             <!-- Cicilan cards will be loaded dynamically -->
           </div>
         </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Pengajuan Cicilan</h3>
+          </div>
+          <form id="installmentApplicationForm">
+            <div class="form-group">
+              <label class="form-label" for="applicationBill">Tagihan</label>
+              <select class="form-select" id="applicationBill" required>
+                <option value="">Memuat tagihan...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="requestedInstallments">Jumlah cicilan yang diminta (2–12)</label>
+              <input class="form-input" id="requestedInstallments" type="number" min="2" max="12" value="4" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="applicationReason">Alasan pengajuan</label>
+              <textarea class="form-textarea" id="applicationReason" minlength="10" maxlength="500" required></textarea>
+            </div>
+
+            <p class="application-status" id="applicationMessage" role="status" aria-live="polite"></p>
+            <button class="btn btn-primary" id="submitInstallmentApplication" type="submit" disabled>Ajukan Cicilan</button>
+          </form>
+          <div style="margin-top:20px;">
+            <h4 style="font-size:14px;margin-bottom:8px;">Status Pengajuan</h4>
+            <div id="studentApplicationList" class="application-status">Memuat pengajuan...</div>
+          </div>
+        </div>
       </div>
 
       <!-- Right Column -->
@@ -1238,37 +1269,6 @@
 
           <div class="payment-methods-notice" id="paymentMethodsNotice" role="status" aria-live="polite" hidden></div>
           <button class="btn btn-primary" id="payButton" disabled>Bayar Sekarang</button>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Pengajuan Cicilan</h3>
-          </div>
-          <form id="installmentApplicationForm">
-            <div class="form-group">
-              <label class="form-label" for="applicationBill">Tagihan</label>
-              <select class="form-select" id="applicationBill" required>
-                <option value="">Memuat tagihan...</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="requestedInstallments">Jumlah cicilan yang diminta (2–12)</label>
-              <input class="form-input" id="requestedInstallments" type="number" min="2" max="12" value="4" required>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="applicationReason">Alasan pengajuan</label>
-              <textarea class="form-textarea" id="applicationReason" minlength="10" maxlength="500" required></textarea>
-            </div>
-
-            <p class="application-status" id="applicationMessage" role="status" aria-live="polite"></p>
-            <button class="btn btn-primary" id="submitInstallmentApplication" type="submit" disabled>Ajukan Cicilan</button>
-          </form>
-          <div style="margin-top:20px;">
-            <h4 style="font-size:14px;margin-bottom:8px;">Status Pengajuan</h4>
-            <div id="studentApplicationList" class="application-status">Memuat pengajuan...</div>
-          </div>
         </div>
 
         <!-- Riwayat Pembayaran -->
