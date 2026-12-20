@@ -1099,21 +1099,21 @@
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         </div>
         <div class="stat-label">Total Tagihan</div>
-        <div class="stat-value">Rp 9.250.000</div>
+        <div class="stat-value" id="totalTagihan">-</div>
       </div>
       <div class="stat-card green">
         <div class="stat-icon">
           <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
         </div>
         <div class="stat-label">Total Dibayar</div>
-        <div class="stat-value">Rp 13.500.000</div>
+        <div class="stat-value" id="totalDibayar">-</div>
       </div>
       <div class="stat-card gold">
         <div class="stat-icon">
           <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
         </div>
         <div class="stat-label">Cicilan Aktif</div>
-        <div class="stat-value">2</div>
+        <div class="stat-value" id="cicilanAktif">-</div>
       </div>
       <div class="stat-card">
         <div class="stat-icon">
@@ -1135,104 +1135,20 @@
             <a href="#" class="card-link">Lihat Semua</a>
           </div>
 
-          <div class="bill-item overdue">
-            <div class="bill-info">
-              <h4>SPP Semester 4 - Cicilan 1</h4>
-              <p>Jatuh Tempo: 15 Desember 2024 (Terlambat 7 hari)</p>
-            </div>
-            <div>
-              <span class="bill-amount">Rp 2.250.000</span>
-              <span class="bill-status overdue">Overdue</span>
-            </div>
-          </div>
-
-          <div class="bill-item">
-            <div class="bill-info">
-              <h4>SPP Semester 4 - Cicilan 2</h4>
-              <p>Jatuh Tempo: 15 Januari 2025</p>
-            </div>
-            <div>
-              <span class="bill-amount">Rp 2.250.000</span>
-              <span class="bill-status unpaid">Belum Bayar</span>
-            </div>
-          </div>
-
-          <div class="bill-item">
-            <div class="bill-info">
-              <h4>Biaya Laboratorium Semester 4</h4>
-              <p>Jatuh Tempo: 15 Februari 2025</p>
-            </div>
-            <div>
-              <span class="bill-amount">Rp 750.000</span>
-              <span class="bill-status unpaid">Belum Bayar</span>
-            </div>
-          </div>
-
-          <div class="bill-item">
-            <div class="bill-info">
-              <h4>Biaya Buku Referensi</h4>
-              <p>Jatuh Tempo: 1 Maret 2025</p>
-            </div>
-            <div>
-              <span class="bill-amount">Rp 500.000</span>
-              <span class="bill-status unpaid">Belum Bayar</span>
-            </div>
+          <div class="bills-container">
+            <!-- Bill items will be loaded dynamically -->
           </div>
         </div>
 
         <!-- Cicilan -->
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">Cicilan SPP</h3>
-            <a href="#" class="card-link">Detail</a>
+            <h3 class="card-title">Progres Cicilan</h3>
+            <a href="#" class="card-link" id="toggleInstallments">Lihat Semua</a>
           </div>
 
-          <div class="installment-card">
-            <div class="installment-header">
-              <div class="installment-title">SPP Semester 4</div>
-              <div style="font-weight:600;color:var(--gold);">Rp 4.500.000</div>
-            </div>
-            <div class="installment-progress">
-              <div class="progress-marker" style="left:25%;" data-animation="wallet" data-paid="Rp 1.125.000" data-remaining="Rp 3.375.000" data-percentage="25%">
-                <div class="progress-tooltip">
-                  <div class="progress-tooltip-label">Total Dibayar</div>
-                  <div class="progress-tooltip-value">Rp 1.125.000</div>
-                  <div class="progress-tooltip-label" style="margin-top:8px;">Sisa Tagihan</div>
-                  <div class="progress-tooltip-value">Rp 3.375.000</div>
-                </div>
-              </div>
-              <div class="progress-bar">
-                <div class="progress-fill" style="width:25%;"></div>
-              </div>
-            </div>
-            <div class="installment-details">
-              <span>Dibayar: 1/4 cicilan</span>
-              <strong>Rp 1.125.000</strong>
-            </div>
-          </div>
-
-          <div class="installment-card">
-            <div class="installment-header">
-              <div class="installment-title">SPP Semester 3</div>
-              <div style="font-weight:600;color:var(--green);">Rp 4.500.000</div>
-            </div>
-            <div class="installment-progress">
-              <div class="progress-marker" style="left:100%;" data-animation="wallet" data-paid="Rp 4.500.000" data-remaining="Rp 0" data-percentage="100%">
-                <div class="progress-tooltip">
-                  <div class="progress-tooltip-label">Total Dibayar</div>
-                  <div class="progress-tooltip-value">Rp 4.500.000</div>
-                  <div class="progress-tooltip-label" style="margin-top:8px;">Status</div>
-                  <div class="progress-tooltip-value">Lunas</div>
-                </div>
-              </div>
-              <div class="progress-bar">
-                <div class="progress-fill" style="width:100%;"></div>
-              </div>
-            </div>
-            <div class="installment-details">
-              <span>Dibayar: 4/4 cicilan</span>
-              <strong>Lunas</strong>
-            </div>
+          <div id="installments-container">
+            <!-- Cicilan cards will be loaded dynamically -->
           </div>
         </div>
       </div>
@@ -1247,20 +1163,17 @@
 
           <div style="margin-bottom:20px;">
             <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:8px;">Pilih Tagihan</label>
-            <select style="width:100%;height:44px;padding:0 16px;font:14px 'Inter',sans-serif;color:#333;background:rgba(255,255,255,0.85);border:1px solid #dcd8cc;border-radius:10px;outline:none;">
-              <option>SPP Semester 4 - Cicilan 1 (Rp 2.250.000)</option>
-              <option>SPP Semester 4 - Cicilan 2 (Rp 2.250.000)</option>
-              <option>Biaya Laboratorium (Rp 750.000)</option>
-              <option>Biaya Buku Referensi (Rp 500.000)</option>
+            <select id="billSelect" style="width:100%;height:44px;padding:0 16px;font:14px 'Inter',sans-serif;color:#333;background:rgba(255,255,255,0.85);border:1px solid #dcd8cc;border-radius:10px;outline:none;">
+              <option value="">-- Pilih Tagihan --</option>
             </select>
           </div>
 
           <div style="margin-bottom:20px;">
             <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:12px;">Metode Pembayaran</label>
-            <div class="payment-methods-notice" id="paymentMethodsNotice" role="status" aria-live="polite" hidden></div>
-            
             <div class="payment-method selected" data-bank="BCA" data-registered="false">
-              <div class="payment-icon">BCA</div>
+              <div class="payment-icon">
+                <img src="/frontend/assets/BCA.png" alt="BCA" style="width:40px;height:40px;object-fit:contain;">
+              </div>
               <div class="payment-info">
                 <div class="payment-name">Transfer Bank BCA</div>
                 <div class="payment-desc">Virtual Account</div>
@@ -1270,7 +1183,9 @@
             </div>
 
             <div class="payment-method" data-bank="BNI" data-registered="false">
-              <div class="payment-icon">BNI</div>
+              <div class="payment-icon">
+                <img src="/frontend/assets/BNI.png" alt="BNI" style="width:40px;height:40px;object-fit:contain;">
+              </div>
               <div class="payment-info">
                 <div class="payment-name">Transfer Bank BNI</div>
                 <div class="payment-desc">Virtual Account</div>
@@ -1280,7 +1195,9 @@
             </div>
 
             <div class="payment-method" data-bank="MANDIRI" data-registered="false">
-              <div class="payment-icon">MANDIRI</div>
+              <div class="payment-icon">
+                <img src="/frontend/assets/MANDIRI.png" alt="Mandiri" style="width:40px;height:40px;object-fit:contain;">
+              </div>
               <div class="payment-info">
                 <div class="payment-name">Transfer Bank Mandiri</div>
                 <div class="payment-desc">Virtual Account</div>
@@ -1289,19 +1206,37 @@
               <div class="payment-radio"></div>
             </div>
 
-            <div class="payment-method" data-bank="EWALLET" data-registered="false">
-              <div class="payment-icon" style="background:#fff;">
-                <svg viewBox="0 0 24 24" width="20" height="20" style="stroke:#4285F4;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <div class="payment-method" data-bank="BRI" data-registered="false">
+              <div class="payment-icon">
+                <img src="/frontend/assets/BRI.png" alt="BRI" style="width:40px;height:40px;object-fit:contain;">
               </div>
               <div class="payment-info">
-                <div class="payment-name">E-Wallet (GoPay/OVO)</div>
+                <div class="payment-name">Transfer Bank BRI</div>
+                <div class="payment-desc">Virtual Account</div>
+                <div class="payment-status">Memuat status rekening...</div>
+              </div>
+              <div class="payment-radio"></div>
+            </div>
+
+            <div class="payment-method" data-bank="EWALLET" data-registered="false">
+              <div class="payment-icon" id="ewalletIcon">
+                <img src="/frontend/assets/GOPAY.jpeg" alt="E-Wallet" style="width:40px;height:40px;object-fit:contain;">
+              </div>
+              <div class="payment-info">
+                <div class="payment-name">E-Wallet</div>
                 <div class="payment-desc">QRIS Payment</div>
                 <div class="payment-status">Memuat status rekening...</div>
+                <select id="ewalletSelect" style="width:100%;height:36px;padding:0 10px;font:13px 'Inter',sans-serif;color:#333;background:#fff;border:1px solid #dcd8cc;border-radius:8px;outline:none;margin-top:8px;">
+                  <option value="gopay">GoPay</option>
+                  <option value="ovo">OVO</option>
+                  <option value="dana">DANA</option>
+                </select>
               </div>
               <div class="payment-radio"></div>
             </div>
           </div>
 
+          <div class="payment-methods-notice" id="paymentMethodsNotice" role="status" aria-live="polite" hidden></div>
           <button class="btn btn-primary" id="payButton" disabled>Bayar Sekarang</button>
         </div>
 
@@ -1316,14 +1251,17 @@
                 <option value="">Memuat tagihan...</option>
               </select>
             </div>
+
             <div class="form-group">
               <label class="form-label" for="requestedInstallments">Jumlah cicilan yang diminta (2–12)</label>
               <input class="form-input" id="requestedInstallments" type="number" min="2" max="12" value="4" required>
             </div>
+
             <div class="form-group">
               <label class="form-label" for="applicationReason">Alasan pengajuan</label>
               <textarea class="form-textarea" id="applicationReason" minlength="10" maxlength="500" required></textarea>
             </div>
+
             <p class="application-status" id="applicationMessage" role="status" aria-live="polite"></p>
             <button class="btn btn-primary" id="submitInstallmentApplication" type="submit" disabled>Ajukan Cicilan</button>
           </form>
@@ -1340,48 +1278,8 @@
             <a href="#" class="card-link">Semua</a>
           </div>
 
-          <div class="history-item">
-            <div class="history-icon">
-              <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            </div>
-            <div class="history-info">
-              <div class="history-title">SPP Semester 4 - DP</div>
-              <div class="history-date">10 November 2024</div>
-            </div>
-            <div class="history-amount">Rp 1.125.000</div>
-          </div>
-
-          <div class="history-item">
-            <div class="history-icon">
-              <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            </div>
-            <div class="history-info">
-              <div class="history-title">SPP Semester 3 - Cicilan 4</div>
-              <div class="history-date">10 Oktober 2024</div>
-            </div>
-            <div class="history-amount">Rp 1.125.000</div>
-          </div>
-
-          <div class="history-item">
-            <div class="history-icon">
-              <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            </div>
-            <div class="history-info">
-              <div class="history-title">Biaya Laboratorium</div>
-              <div class="history-date">5 September 2024</div>
-            </div>
-            <div class="history-amount">Rp 750.000</div>
-          </div>
-
-          <div class="history-item">
-            <div class="history-icon">
-              <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            </div>
-            <div class="history-info">
-              <div class="history-title">SPP Semester 3 - Cicilan 3</div>
-              <div class="history-date">10 September 2024</div>
-            </div>
-            <div class="history-amount">Rp 1.125.000</div>
+          <div id="payment-history-container">
+            <!-- Payment history items will be loaded dynamically -->
           </div>
         </div>
       </div>
@@ -1459,6 +1357,24 @@
       <div class="modal-footer">
         <button class="btn btn-secondary" id="previewReceipt">Cetak Bukti</button>
         <button class="btn btn-primary" id="closeSuccess">Kembali</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bill Details Modal -->
+  <div class="modal-overlay" id="billDetailsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Rincian Tagihan</h3>
+        <p class="modal-subtitle" id="billDetailsSubtitle">-</p>
+      </div>
+      <div class="modal-body">
+        <div id="billDetailsContent">
+          <!-- Bill details will be loaded dynamically -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="closeBillDetailsModal">Tutup</button>
       </div>
     </div>
   </div>
@@ -1576,18 +1492,119 @@
       let selectedAccountId = null;
       let selectedAccount = null;
       let isRegistered = false;
+      let showAllInstallments = false; // State for showing all installments or only top 5
+      let allInstallmentsData = []; // Store all installments data
       let csrfToken = '';
       let profileLoaded = false;
       let paymentMethodsLoaded = false;
       let installmentApplicationsLoaded = false;
 
-      // Bill data (for demo - will be replaced with backend data)
-      const bills = [
-        { id: 1, name: 'SPP Semester 4 - Cicilan 1', amount: 2250000 },
-        { id: 2, name: 'SPP Semester 4 - Cicilan 2', amount: 2250000 },
-        { id: 3, name: 'Biaya Laboratorium', amount: 750000 },
-        { id: 4, name: 'Biaya Buku Referensi', amount: 500000 }
-      ];
+      // Bill data (will be loaded from API)
+      let bills = [];
+
+      // Load bills from API on page load
+      async function loadBills() {
+        try {
+          const response = await fetch('/backend/api/tagihan.php');
+          const result = await response.json();
+          
+          if (result.success && result.data && result.data.length > 0) {
+            bills = result.data;
+            renderBills();
+          } else {
+            // Show message if no bills
+            const billContainer = document.querySelector('.bills-container');
+            if (billContainer) {
+              billContainer.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px;">Tidak ada tagihan aktif</p>';
+            }
+          }
+        } catch (error) {
+          console.error('Failed to load bills:', error);
+          const billContainer = document.querySelector('.bills-container');
+          if (billContainer) {
+            billContainer.innerHTML = '<p style="text-align:center;color:var(--error);padding:20px;">Gagal memuat tagihan</p>';
+          }
+        }
+      }
+
+      function renderBills() {
+        const billContainer = document.querySelector('.bills-container');
+        const billSelect = document.getElementById('billSelect');
+        if (!billContainer) return;
+        
+        billContainer.innerHTML = '';
+        
+        if (billSelect) {
+          billSelect.innerHTML = '<option value="">-- Pilih Tagihan --</option>';
+        }
+        
+        if (bills.length === 0) {
+          billContainer.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px;">Tidak ada tagihan aktif</p>';
+          return;
+        }
+        
+        bills.forEach(bill => {
+          const billItem = document.createElement('div');
+          billItem.className = 'bill-item';
+          
+          // Format jatuh tempo
+          let jatuhTempoText = '';
+          if (bill.jatuh_tempo) {
+            const jatuhTempo = new Date(bill.jatuh_tempo);
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            jatuhTempoText = jatuhTempo.toLocaleDateString('id-ID', options);
+          }
+          
+          // Status label based on status_pembayaran
+          const statusLabel = bill.status_pembayaran === 'CICILAN' ? 'Cicilan' : 'Belum Bayar';
+          const statusClass = bill.status_pembayaran === 'CICILAN' ? 'cicilan' : 'unpaid';
+          
+          billItem.innerHTML = `
+            <div class="bill-info">
+              <h4>${bill.name}</h4>
+              <p>Jatuh Tempo: ${jatuhTempoText || '-'}</p>
+            </div>
+            <div>
+              <span class="bill-amount">Rp ${bill.amount.toLocaleString('id-ID')}</span>
+              <span class="bill-status ${statusClass}">${statusLabel}</span>
+            </div>
+          `;
+          
+          billItem.addEventListener('click', () => {
+            document.querySelectorAll('.bill-item').forEach(item => item.classList.remove('selected'));
+            billItem.classList.add('selected');
+            selectedBill = bill;
+            if (billSelect) billSelect.value = bill.id;
+            
+            // Open bill details modal
+            openBillDetailsModal(bill.semester, bill.tahun_ajaran);
+          });
+          
+          billContainer.appendChild(billItem);
+          
+          // Add to select dropdown
+          if (billSelect) {
+            const option = document.createElement('option');
+            option.value = bill.id;
+            option.textContent = `${bill.name} (Rp ${bill.amount.toLocaleString('id-ID')})`;
+            billSelect.appendChild(option);
+          }
+        });
+        
+        // Add select change event listener
+        if (billSelect) {
+          billSelect.addEventListener('change', (e) => {
+            const billId = parseInt(e.target.value);
+            selectedBill = bills.find(b => b.id === billId);
+            document.querySelectorAll('.bill-item').forEach(item => item.classList.remove('selected'));
+            if (selectedBill) {
+              const billItem = document.querySelector(`.bill-item:nth-child(${bills.findIndex(b => b.id === billId) + 1})`);
+              if (billItem) billItem.classList.add('selected');
+            }
+            updateTotal();
+          });
+        }
+      }
 
       // Payment method names
       const paymentMethodNames = {
@@ -1845,6 +1862,284 @@
       });
       loadPaymentMethodsStatus();
 
+      // Load bills on page load
+      loadBills();
+
+      // Load statistics on page load
+      async function loadStatistics() {
+        try {
+          const response = await fetch('/backend/api/statistics.php');
+          const result = await response.json();
+          
+          if (result.success && result.data) {
+            document.getElementById('cicilanAktif').textContent = result.data.cicilan_aktif;
+            document.getElementById('totalTagihan').textContent = 'Rp ' + result.data.total_tagihan.toLocaleString('id-ID');
+            document.getElementById('totalDibayar').textContent = 'Rp ' + result.data.total_dibayar.toLocaleString('id-ID');
+          }
+        } catch (error) {
+          console.error('Failed to load statistics:', error);
+        }
+      }
+
+      // Call loadStatistics
+      loadStatistics();
+
+           // Load payment history on page load
+      async function loadPaymentHistory() {
+        const container = document.getElementById('payment-history-container');
+
+        try {
+          const response = await fetch('/backend/api/payment-history.php');
+          const result = await response.json();
+
+          if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Gagal mengambil riwayat pembayaran');
+          }
+
+          if (Array.isArray(result.data) && result.data.length > 0) {
+            renderPaymentHistory(result.data);
+          } else {
+            container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px;">Tidak ada riwayat pembayaran</p>';
+          }
+        } catch (error) {
+          console.error('Failed to load payment history:', error);
+          container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px;">Gagal memuat riwayat pembayaran</p>';
+        }
+      }
+
+      function renderPaymentHistory(historyData) {
+        const container = document.getElementById('payment-history-container');
+        container.innerHTML = '';
+
+        historyData.forEach(item => {
+          const date = item.tanggal ? new Date(item.tanggal) : null;
+          const formattedDate = date && !isNaN(date.getTime())
+            ? date.toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+              })
+            : '-';
+
+          const amount = Number(item.jumlah) || 0;
+
+          const historyItem = document.createElement('div');
+          historyItem.className = 'history-item';
+          historyItem.innerHTML = `
+            <div class="history-icon">
+              <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div class="history-info">
+              <div class="history-title">${item.tagihan || 'Pembayaran'}</div>
+              <div class="history-date">${formattedDate}</div>
+            </div>
+            <div class="history-amount">Rp ${amount.toLocaleString('id-ID')}</div>
+          `;
+          container.appendChild(historyItem);
+        });
+      }
+
+      // Call loadPaymentHistory
+      loadPaymentHistory();
+
+      // Bill Details Modal Functions
+      async function openBillDetailsModal(semester, tahunAjaran) {
+        console.log('Opening bill details for semester:', semester, 'tahun_ajaran:', tahunAjaran);
+        try {
+          const response = await fetch(`/backend/api/bill-details.php?semester=${semester}&tahun_ajaran=${encodeURIComponent(tahunAjaran)}`);
+          const result = await response.json();
+          console.log('Bill details response:', result);
+          
+          if (result.success && result.data && result.data.length > 0) {
+            const bill = result.data[0];
+            document.getElementById('billDetailsSubtitle').textContent = `Semester ${bill.semester} - ${bill.tahun_ajaran}`;
+            
+            const content = document.getElementById('billDetailsContent');
+            let html = '<table style="width:100%;border-collapse:collapse;">';
+            html += '<thead><tr style="background:#f5f5f5;"><th style="padding:10px;text-align:left;border-bottom:1px solid #ddd;">Kode</th><th style="padding:10px;text-align:left;border-bottom:1px solid #ddd;">Nama Komponen</th><th style="padding:10px;text-align:right;border-bottom:1px solid #ddd;">Nominal</th></tr></thead>';
+            html += '<tbody>';
+            
+            let total = 0;
+            result.data.forEach(item => {
+              total += item.nominal;
+              html += `<tr><td style="padding:10px;border-bottom:1px solid #ddd;">${item.kode_komponen}</td><td style="padding:10px;border-bottom:1px solid #ddd;">${item.nama_komponen}</td><td style="padding:10px;text-align:right;border-bottom:1px solid #ddd;">Rp ${item.nominal.toLocaleString('id-ID')}</td></tr>`;
+            });
+            
+            html += '</tbody>';
+            html += `<tfoot><tr style="background:#f5f5f5;font-weight:600;"><td colspan="2" style="padding:10px;text-align:right;">Total</td><td style="padding:10px;text-align:right;">Rp ${total.toLocaleString('id-ID')}</td></tr></tfoot>`;
+            html += '</table>';
+            
+            content.innerHTML = html;
+            document.getElementById('billDetailsModal').style.display = 'flex';
+          } else {
+            console.log('No bill details found:', result);
+            alert('Tidak ada rincian biaya ditemukan');
+          }
+        } catch (error) {
+          console.error('Failed to load bill details:', error);
+          alert('Gagal memuat rincian biaya');
+        }
+      }
+
+      document.getElementById('closeBillDetailsModal').addEventListener('click', () => {
+        document.getElementById('billDetailsModal').style.display = 'none';
+      });
+
+      // Toggle installments view
+      document.getElementById('toggleInstallments').addEventListener('click', (e) => {
+        e.preventDefault();
+        showAllInstallments = !showAllInstallments;
+        e.target.textContent = showAllInstallments ? 'Tutup' : 'Lihat Semua';
+        renderInstallments();
+      });
+
+      // E-wallet logo change on dropdown change
+      document.getElementById('ewalletSelect').addEventListener('change', (e) => {
+        const ewalletIcon = document.getElementById('ewalletIcon');
+        const selectedValue = e.target.value;
+        
+        const logoMap = {
+          'gopay': '/frontend/assets/GOPAY.jpeg',
+          'ovo': '/frontend/assets/OVO.jpeg',
+          'dana': '/frontend/assets/DANA.png'
+        };
+        
+        if (logoMap[selectedValue]) {
+          ewalletIcon.innerHTML = `<img src="${logoMap[selectedValue]}" alt="E-Wallet" style="width:40px;height:40px;object-fit:contain;">`;
+        }
+      });
+
+      // Load installments data on page load
+      async function loadInstallments() {
+        try {
+          const response = await fetch('/backend/api/installments.php');
+          const result = await response.json();
+          
+          if (result.success && result.data && result.data.length > 0) {
+            allInstallmentsData = result.data;
+            renderInstallments();
+          } else {
+            // Render demo data if API returns no data or fails
+            renderDemoInstallments();
+          }
+        } catch (error) {
+          console.error('Failed to load installments:', error);
+          // Render demo data if API fails
+          renderDemoInstallments();
+        }
+      }
+
+
+      function renderInstallments() {
+        const container = document.getElementById('installments-container');
+        const toggleBtn = document.getElementById('toggleInstallments');
+
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        const normalizedInstallments = allInstallmentsData.map(inst => ({
+          ...inst,
+          total_dibayar: Number(inst.total_dibayar) || 0,
+          total_jumlah: Number(inst.total_jumlah) || 0,
+          sisa_tagihan: Number(inst.sisa_tagihan) || 0,
+          percentage: Number(inst.percentage) || 0,
+          cicilan_dibayar: Number(inst.cicilan_dibayar) || 0,
+          cicilan_total: Number(inst.cicilan_total) || 1,
+          normalizedStatus: String(inst.status || '').toUpperCase()
+        }));
+
+        const filteredInstallments = normalizedInstallments.filter(inst =>
+          inst.total_dibayar > 0 &&
+          ['CICILAN', 'BERJALAN'].includes(inst.normalizedStatus)
+        );
+
+        filteredInstallments.sort((a, b) =>
+          new Date(b.created_at || 0) - new Date(a.created_at || 0)
+        );
+
+        const displayInstallments = showAllInstallments
+          ? filteredInstallments
+          : filteredInstallments.slice(0, 5);
+
+        if (toggleBtn) {
+          toggleBtn.style.display =
+            filteredInstallments.length <= 5 ? 'none' : 'inline';
+        }
+
+        if (displayInstallments.length === 0) {
+          container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px;">Tidak ada data cicilan</p>';
+          return;
+        }
+
+        displayInstallments.forEach(installment => {
+          const card = document.createElement('div');
+          card.className = 'installment-card';
+
+          const percentage = Math.min(100, Math.max(0, installment.percentage));
+
+          card.innerHTML = `
+            <div class="installment-header">
+              <div class="installment-title">${installment.nama_tagihan || 'Tagihan Mahasiswa'}</div>
+              <div style="font-weight:600;color:var(--gold);">
+                Rp ${installment.total_jumlah.toLocaleString('id-ID')}
+              </div>
+            </div>
+            <div class="installment-progress">
+              <div class="progress-marker" style="left:${percentage}%;" data-animation="wallet">
+                <div class="progress-tooltip">
+                  <div class="progress-tooltip-label">Total Dibayar</div>
+                  <div class="progress-tooltip-value">Rp ${installment.total_dibayar.toLocaleString('id-ID')}</div>
+                  <div class="progress-tooltip-label" style="margin-top:8px;">Sisa Tagihan</div>
+                  <div class="progress-tooltip-value">Rp ${installment.sisa_tagihan.toLocaleString('id-ID')}</div>
+                </div>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:${percentage}%;"></div>
+              </div>
+            </div>
+            <div class="installment-details">
+              <span>Dibayar: ${installment.cicilan_dibayar}/${installment.cicilan_total} cicilan</span>
+              <strong>Berjalan - ${percentage}%</strong>
+            </div>
+          `;
+
+          container.appendChild(card);
+        });
+
+        initProgressMarkers();
+      }
+
+      function renderDemoInstallments() {
+        const demoData = [
+          {
+            nama_tagihan: 'SPP Semester 4',
+            total_jumlah: 4500000,
+            total_dibayar: 1125000,
+            sisa_tagihan: 3375000,
+            cicilan_dibayar: 1,
+            cicilan_total: 4,
+            percentage: 25,
+            status: 'berjalan'
+          },
+          {
+            nama_tagihan: 'SPP Semester 3',
+            total_jumlah: 4500000,
+            total_dibayar: 4500000,
+            sisa_tagihan: 0,
+            cicilan_dibayar: 4,
+            cicilan_total: 4,
+            percentage: 100,
+            status: 'lunas'
+          }
+        ];
+        allInstallmentsData = demoData;
+        renderInstallments();
+      }
+
+      // Load installments on page load
+      loadInstallments();
+
       // Animate stat values on page load
       function animateValue(element, start, end, duration, isCurrency = false) {
         let startTimestamp = null;
@@ -2093,22 +2388,37 @@
         confirmPaymentBtn.disabled = true;
         confirmPaymentBtn.innerHTML = '<span class="spinner"></span> Memproses...';
 
-        await new Promise(resolve => setTimeout(resolve, 2000));
+        try {
+          // Call payment API to create Midtrans transaction
+          const response = await fetch('/backend/api/payment.php', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              tagihan_id: selectedBill.id || 1, // Use actual tagihan_id if available
+              metode_pembayaran: selectedPaymentMethod,
+              jumlah: selectedBill.amount,
+              rekening_id: selectedAccountId || null
+            })
+          });
 
-        const txId = 'TXN' + Date.now();
+          const result = await response.json();
 
-        document.getElementById('successTxId').textContent = txId;
-        document.getElementById('successBillName').textContent = selectedBill.name;
-        document.getElementById('successPaymentMethod').textContent = selectedPaymentMethod;
-        document.getElementById('successAccount').textContent = `${selectedPaymentBank} - ${selectedAccount}`;
-        document.getElementById('successDateTime').textContent = new Date().toLocaleString('id-ID');
-        document.getElementById('successTotal').textContent = formatCurrency(selectedBill.amount);
-
-        confirmModal.classList.remove('active');
-        confirmPaymentBtn.disabled = false;
-        confirmPaymentBtn.textContent = 'Konfirmasi';
-
-        successModal.classList.add('active');
+          if (result.success && result.data.redirect_url) {
+            // Redirect to Midtrans payment page
+            window.location.href = result.data.redirect_url;
+          } else {
+            alert('Gagal membuat transaksi pembayaran: ' + (result.message || 'Unknown error'));
+            confirmPaymentBtn.disabled = false;
+            confirmPaymentBtn.textContent = 'Konfirmasi';
+          }
+        } catch (error) {
+          console.error('Payment error:', error);
+          alert('Terjadi kesalahan saat memproses pembayaran');
+          confirmPaymentBtn.disabled = false;
+          confirmPaymentBtn.textContent = 'Konfirmasi';
+        }
       });
 
       // Preview receipt
@@ -2186,9 +2496,6 @@
         if (e.target === receiptPreviewModal) receiptPreviewModal.classList.remove('active');
       });
 
-      function formatCurrency(amount) {
-        return 'Rp ' + amount.toLocaleString('id-ID');
-      }
     })();
   </script>
 </body>
