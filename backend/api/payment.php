@@ -2,25 +2,43 @@
 // API untuk pembayaran dengan integrasi Midtrans
 // Method: POST (create transaction), GET (check status)
 
-require_once '../config.php';
+$config = require_once '../config.php';
 
 header('Content-Type: application/json');
 
+// Buat koneksi database
+$db = $config['db'];
+$dsn = sprintf(
+    'mysql:host=%s;port=%s;dbname=%s;charset=%s',
+    $db['host'],
+    $db['port'],
+    $db['name'],
+    $db['charset']
+);
+$pdo = new PDO($dsn, $db['user'], $db['pass'], [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+]);
+
 // Cek session
 session_start();
-if (!isset($_SESSION['mahasiswa_id'])) {
+if (!isset($_SESSION['mahasiswa']['id'])) {
     http_response_code(401);
     echo json_encode(['success' => false, 'message' => 'Unauthorized']);
     exit;
 }
 
-$mahasiswa_id = $_SESSION['mahasiswa_id'];
+$mahasiswa_id = $_SESSION['mahasiswa']['id'];
 $method = $_SERVER['REQUEST_METHOD'];
 
-// Midtrans Configuration (Sandbox Mode)
-$midtrans_server_key = 'SB-Mid-server-xxx'; // Ganti dengan server key sandbox Anda
-$midtrans_client_key = 'SB-Mid-client-xxx'; // Ganti dengan client key sandbox Anda
-$is_production = false; // Set true untuk production
+// Load Midtrans SDK
+require_once __DIR__ . '/../../vendor/autoload.php';
+
+// Set Midtrans configuration
+\Midtrans\Config::$serverKey = $config['midtrans']['server_key'];
+\Midtrans\Config::$clientKey = $config['midtrans']['client_key'];
+\Midtrans\Config::$isProduction = $config['midtrans']['is_production'];
+\Midtrans\Config::$isSanitized = true;
+\Midtrans\Config::$is3ds = true;
 
 try {
     // POST - Create transaction
@@ -52,84 +70,63 @@ try {
         $order_id = 'INV-' . date('Ymd') . '-' . $mahasiswa_id . '-' . time();
         
         // Midtrans transaction data
-        $transaction_data = [
-            'transaction_details' => [
-                'order_id' => $order_id,
-                'gross_amount' => (int)$jumlah
-            ],
-            'customer_details' => [
-                'first_name' => $mahasiswa['nama'],
-                'last_name' => '',
-                'email' => 'mahasiswa' . $mahasiswa_id . '@university.ac.id',
-                'phone' => '08123456789'
-            ],
-            'item_details' => [
-                [
-                    'id' => $tagihan_id,
-                    'price' => (int)$jumlah,
-                    'quantity' => 1,
-                    'name' => $metode_pembayaran
-                ]
-            ],
-            'enabled_payments' => ['bank_transfer', 'echannel', 'bca_klikpay', 'bri_epay', 'cimb_clicks', 'danamon_online', 'permata_va', 'qris', 'gopay', 'shopeepay']
+        $transaction_details = [
+            'order_id' => $order_id,
+            'gross_amount' => (int)$jumlah
         ];
         
-        // Call Midtrans API
-        $ch = curl_init();
-        $url = $is_production 
-            ? 'https://app.midtrans.com/snap/v1/transactions' 
-            : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
+        $customer_details = [
+            'first_name' => $mahasiswa['nama'],
+            'last_name' => '',
+            'email' => 'mahasiswa' . $mahasiswa_id . '@university.ac.id',
+            'phone' => '08123456789'
+        ];
         
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($ch, CURLOPT_POST, 1);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($transaction_data));
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            'Content-Type: application/json',
-            'Accept: application/json',
-            'Authorization: Basic ' . base64_encode($midtrans_server_key . ':')
+        $item_details = [
+            [
+                'id' => $tagihan_id,
+                'price' => (int)$jumlah,
+                'quantity' => 1,
+                'name' => $metode_pembayaran
+            ]
+        ];
+        
+        // Create Snap transaction
+        $snap_transaction = \Midtrans\Snap::createTransaction([
+            'transaction_details' => $transaction_details,
+            'customer_details' => $customer_details,
+            'item_details' => $item_details,
+            'enabled_payments' => ['bank_transfer', 'echannel', 'bca_klikpay', 'bri_epay', 'cimb_clicks', 'danamon_online', 'permata_va', 'qris', 'gopay', 'shopeepay'],
+            'finish_redirect_url' => 'http://127.0.0.1:8000/frontend/payment-callback.html?order_id=' . $order_id
         ]);
         
-        $response = curl_exec($ch);
-        $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        $snap_url = $snap_transaction->redirect_url;
         
-        if ($http_code === 201 || $http_code === 200) {
-            $midtrans_response = json_decode($response, true);
-            
-            // Simpan transaksi ke database
-            $stmt = $pdo->prepare("
-                INSERT INTO transaksi 
-                (mahasiswa_id, tagihan_id, order_id, metode_pembayaran, jumlah, rekening_id, status, payment_url, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, NOW())
-            ");
-            $stmt->execute([
-                $mahasiswa_id,
-                $tagihan_id,
-                $order_id,
-                $metode_pembayaran,
-                $jumlah,
-                $rekening_id,
-                $midtrans_response['redirect_url'] ?? null
-            ]);
-            
-            echo json_encode([
-                'success' => true,
-                'data' => [
-                    'order_id' => $order_id,
-                    'redirect_url' => $midtrans_response['redirect_url'],
-                    'token' => $midtrans_response['token'] ?? null
-                ]
-            ]);
-        } else {
-            echo json_encode([
-                'success' => false,
-                'message' => 'Gagal membuat transaksi Midtrans',
-                'midtrans_response' => $response
-            ]);
-        }
+        // Simpan transaksi ke database
+        $stmt = $pdo->prepare("
+            INSERT INTO transaksi 
+            (mahasiswa_id, tagihan_id, order_id, metode_pembayaran, jumlah, rekening_id, status, payment_url, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, NOW())
+        ");
+        $stmt->execute([
+            $mahasiswa_id,
+            $tagihan_id,
+            $order_id,
+            $metode_pembayaran,
+            $jumlah,
+            $rekening_id,
+            $snap_url
+        ]);
+        
+        echo json_encode([
+            'success' => true,
+            'data' => [
+                'order_id' => $order_id,
+                'redirect_url' => $snap_url
+            ]
+        ]);
     }
-    // GET - Check transaction status
+    // GET - Check transaction status (no session required)
     elseif ($method === 'GET') {
         $order_id = $_GET['order_id'] ?? null;
         
@@ -138,79 +135,90 @@ try {
             exit;
         }
         
-        // Call Midtrans API untuk cek status
-        $ch = curl_init();
-        $url = $is_production 
-            ? "https://api.midtrans.com/v2/$order_id/status" 
-            : "https://api.sandbox.midtrans.com/v2/$order_id/status";
-        
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            'Accept: application/json',
-            'Authorization: Basic ' . base64_encode($midtrans_server_key . ':')
-        ]);
-        
-        $response = curl_exec($ch);
-        curl_close($ch);
-        
-        $midtrans_response = json_decode($response, true);
-        
-        // Update status di database
-        $status_map = [
-            'pending' => 'pending',
-            'settlement' => 'success',
-            'capture' => 'success',
-            'deny' => 'failed',
-            'cancel' => 'failed',
-            'expire' => 'failed',
-            'refund' => 'refunded'
-        ];
-        
-        $new_status = $status_map[$midtrans_response['transaction_status']] ?? 'pending';
-        
-        $stmt = $pdo->prepare("
-            UPDATE transaksi 
-            SET status = ?, updated_at = NOW()
-            WHERE order_id = ?
-        ");
-        $stmt->execute([$new_status, $order_id]);
-        
-        // Jika pembayaran sukses, update tagihan dan cicilan
-        if ($new_status === 'success') {
-            // Ambil data transaksi
-            $stmt = $pdo->prepare("SELECT tagihan_id, jumlah FROM transaksi WHERE order_id = ?");
+        try {
+            // Get transaction status from Midtrans
+            $status = \Midtrans\Transaction::status($order_id);
+            
+            // Update status di database
+            $status_map = [
+                'pending' => 'pending',
+                'settlement' => 'success',
+                'capture' => 'success',
+                'deny' => 'failed',
+                'cancel' => 'failed',
+                'expire' => 'failed',
+                'refund' => 'refunded'
+            ];
+            
+            $new_status = $status_map[$status->transaction_status] ?? 'pending';
+            
+            // Ambil mahasiswa_id dari transaksi untuk update
+            $stmt = $pdo->prepare("SELECT mahasiswa_id, tagihan_id FROM transaksi WHERE order_id = ?");
             $stmt->execute([$order_id]);
             $transaksi = $stmt->fetch(PDO::FETCH_ASSOC);
             
             if ($transaksi) {
-                // Update status tagihan
-                $stmt = $pdo->prepare("
-                    UPDATE biaya_mahasiswa 
-                    SET status = 'lunas', updated_at = NOW()
-                    WHERE id = ? AND mahasiswa_id = ?
-                ");
-                $stmt->execute([$transaksi['tagihan_id'], $mahasiswa_id]);
+                $mahasiswa_id = $transaksi['mahasiswa_id'];
                 
-                // Update cicilan jika ada
                 $stmt = $pdo->prepare("
-                    UPDATE cicilan 
-                    SET status = 'lunas', updated_at = NOW()
-                    WHERE tagihan_id = ? AND mahasiswa_id = ?
+                    UPDATE transaksi 
+                    SET status = ?, 
+                        payment_type = ?,
+                        gross_amount = ?,
+                        transaction_time = ?,
+                        updated_at = NOW()
+                    WHERE order_id = ?
                 ");
-                $stmt->execute([$transaksi['tagihan_id'], $mahasiswa_id]);
+                $stmt->execute([
+                    $new_status,
+                    $status->payment_type ?? null,
+                    $status->gross_amount ?? null,
+                    $status->transaction_time ?? null,
+                    $order_id
+                ]);
+                
+                // Jika pembayaran sukses, update tagihan dan cicilan
+                if ($new_status === 'success') {
+                    // Ambil jumlah pembayaran dari transaksi
+                    $stmt = $pdo->prepare("SELECT jumlah FROM transaksi WHERE order_id = ?");
+                    $stmt->execute([$order_id]);
+                    $transaksi_jumlah = $stmt->fetchColumn();
+                    
+                    // Update status tagihan dan tambahkan ke sudah_dibayar
+                    $stmt = $pdo->prepare("
+                        UPDATE biaya_mahasiswa 
+                        SET status_pembayaran = 'LUNAS',
+                            sudah_dibayar = sudah_dibayar + ?,
+                            updated_at = NOW()
+                        WHERE id = ? AND mahasiswa_id = ?
+                    ");
+                    $stmt->execute([$transaksi_jumlah, $transaksi['tagihan_id'], $mahasiswa_id]);
+                    
+                    // Update cicilan jika ada
+                    $stmt = $pdo->prepare("
+                        UPDATE cicilan 
+                        SET status = 'lunas', updated_at = NOW()
+                        WHERE tagihan_id = ? AND mahasiswa_id = ?
+                    ");
+                    $stmt->execute([$transaksi['tagihan_id'], $mahasiswa_id]);
+                }
             }
+            
+            echo json_encode([
+                'success' => true,
+                'data' => [
+                    'status' => $new_status,
+                    'transaction_status' => $status->transaction_status,
+                    'payment_type' => $status->payment_type ?? null,
+                    'gross_amount' => $status->gross_amount ?? null
+                ]
+            ]);
+        } catch (\Midtrans\ApiException $e) {
+            echo json_encode([
+                'success' => false,
+                'message' => 'Midtrans API Error: ' . $e->getMessage()
+            ]);
         }
-        
-        echo json_encode([
-            'success' => true,
-            'data' => [
-                'status' => $new_status,
-                'transaction_status' => $midtrans_response['transaction_status'],
-                'payment_type' => $midtrans_response['payment_type'] ?? null,
-                'gross_amount' => $midtrans_response['gross_amount'] ?? null
-            ]
-        ]);
     }
     else {
         http_response_code(405);

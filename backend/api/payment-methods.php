@@ -2,19 +2,32 @@
 // API untuk cek status rekening untuk setiap metode pembayaran
 // Method: GET
 
-require_once '../config.php';
+$config = require_once '../config.php';
 
 header('Content-Type: application/json');
 
+// Buat koneksi database
+$db = $config['db'];
+$dsn = sprintf(
+    'mysql:host=%s;port=%s;dbname=%s;charset=%s',
+    $db['host'],
+    $db['port'],
+    $db['name'],
+    $db['charset']
+);
+$pdo = new PDO($dsn, $db['user'], $db['pass'], [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+]);
+
 // Cek session
 session_start();
-if (!isset($_SESSION['mahasiswa_id'])) {
+if (!isset($_SESSION['mahasiswa']['id'])) {
     http_response_code(401);
     echo json_encode(['success' => false, 'message' => 'Unauthorized']);
     exit;
 }
 
-$mahasiswa_id = $_SESSION['mahasiswa_id'];
+$mahasiswa_id = $_SESSION['mahasiswa']['id'];
 
 try {
     // Daftar bank yang tersedia

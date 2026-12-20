@@ -67,4 +67,9 @@ return [
         'site_key'   => $getEnvValue('RECAPTCHA_SITE_KEY', ''),
         'secret_key' => $getEnvValue('RECAPTCHA_SECRET_KEY', ''),
     ],
+    'midtrans' => [
+        'server_key' => $getEnvValue('MIDTRANS_SERVER_KEY', ''),
+        'client_key' => $getEnvValue('MIDTRANS_CLIENT_KEY', ''),
+        'is_production' => $getEnvValue('MIDTRANS_IS_PRODUCTION', 'false') === 'true',
+    ],
 ];

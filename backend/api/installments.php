@@ -2,77 +2,93 @@
 // API untuk mengambil data cicilan mahasiswa
 // Method: GET
 
-require_once '../config.php';
+$config = require_once '../config.php';
 
 header('Content-Type: application/json');
 
+// Buat koneksi database
+$db = $config['db'];
+$dsn = sprintf(
+    'mysql:host=%s;port=%s;dbname=%s;charset=%s',
+    $db['host'],
+    $db['port'],
+    $db['name'],
+    $db['charset']
+);
+$pdo = new PDO($dsn, $db['user'], $db['pass'], [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+]);
+
 // Cek session
 session_start();
-if (!isset($_SESSION['mahasiswa_id'])) {
+if (!isset($_SESSION['mahasiswa']['id'])) {
     http_response_code(401);
     echo json_encode(['success' => false, 'message' => 'Unauthorized']);
     exit;
 }
 
-$mahasiswa_id = $_SESSION['mahasiswa_id'];
+$mahasiswa_id = $_SESSION['mahasiswa']['id'];
 
 try {
-    // Ambil semua cicilan mahasiswa
+    // Ambil semua biaya_mahasiswa mahasiswa
     $stmt = $pdo->prepare("
         SELECT 
-            c.id,
-            c.tagihan_id,
-            c.mahasiswa_id,
-            c.total_jumlah,
-            c.jumlah_cicilan,
-            c.cicilan_ke,
-            c.status,
-            c.created_at,
-            b.nama_tagihan,
-            COALESCE(SUM(t.jumlah), 0) as total_dibayar
-        FROM cicilan c
-        LEFT JOIN biaya_mahasiswa b ON c.tagihan_id = b.id
-        LEFT JOIN transaksi t ON c.tagihan_id = t.tagihan_id AND t.status = 'success'
-        WHERE c.mahasiswa_id = ?
-        GROUP BY c.id
-        ORDER BY c.created_at DESC
+            b.id as tagihan_id,
+            b.mahasiswa_id,
+            b.semester,
+            b.tahun_ajaran,
+            b.total_biaya,
+            b.sudah_dibayar,
+            b.sisa_biaya,
+            b.status_pembayaran,
+            b.created_at,
+            COALESCE(SUM(t.jumlah), 0) as total_dibayar_transaksi
+        FROM biaya_mahasiswa b
+        LEFT JOIN transaksi t ON b.id = t.tagihan_id AND t.status = 'success'
+        WHERE b.mahasiswa_id = ?
+        GROUP BY b.id
+        ORDER BY 
+            CASE b.status_pembayaran
+                WHEN 'BELUM_BAYAR' THEN 1
+                WHEN 'CICILAN' THEN 2
+                WHEN 'LUNAS' THEN 3
+                ELSE 4
+            END,
+            b.created_at DESC
     ");
     $stmt->execute([$mahasiswa_id]);
-    $installments = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $biayas = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
     // Format data untuk frontend
     $formatted_installments = [];
     
-    foreach ($installments as $installment) {
-        $total_dibayar = (int)$installment['total_dibayar'];
-        $total_jumlah = (int)$installment['total_jumlah'];
-        $jumlah_cicilan = (int)$installment['jumlah_cicilan'];
-        $cicilan_ke = (int)$installment['cicilan_ke'];
+    foreach ($biayas as $biaya) {
+        $total_dibayar = (int)$biaya['sudah_dibayar'];
+        $total_jumlah = (int)$biaya['total_biaya'];
         
         // Hitung persentase progress
         $percentage = $total_jumlah > 0 ? round(($total_dibayar / $total_jumlah) * 100, 0) : 0;
         
-        // Hitung cicilan yang sudah dibayar
-        $cicilan_dibayar = $jumlah_cicilan > 0 ? round(($total_dibayar / ($total_jumlah / $jumlah_cicilan)), 0) : 0;
-        $cicilan_dibayar = min($cicilan_dibayar, $jumlah_cicilan);
-        
         // Hitung sisa tagihan
-        $sisa_tagihan = max(0, $total_jumlah - $total_dibayar);
+        $sisa_tagihan = (int)$biaya['sisa_biaya'];
+        
+        // Nama tagihan dari semester dan tahun ajaran
+        $nama_tagihan = "Semester {$biaya['semester']} - {$biaya['tahun_ajaran']}";
         
         $formatted_installments[] = [
-            'id' => $installment['id'],
-            'tagihan_id' => $installment['tagihan_id'],
-            'nama_tagihan' => $installment['nama_tagihan'],
+            'id' => $biaya['tagihan_id'],
+            'tagihan_id' => $biaya['tagihan_id'],
+            'nama_tagihan' => $nama_tagihan,
             'total_jumlah' => $total_jumlah,
-            'jumlah_cicilan' => $jumlah_cicilan,
-            'cicilan_ke' => $cicilan_ke,
+            'jumlah_cicilan' => 1, // Default 1 for now
+            'cicilan_ke' => 1,
             'total_dibayar' => $total_dibayar,
             'sisa_tagihan' => $sisa_tagihan,
-            'cicilan_dibayar' => $cicilan_dibayar,
-            'cicilan_total' => $jumlah_cicilan,
+            'cicilan_dibayar' => $percentage >= 100 ? 1 : 0,
+            'cicilan_total' => 1,
             'percentage' => $percentage,
-            'status' => $installment['status'],
-            'created_at' => $installment['created_at']
+            'status' => $biaya['status_pembayaran'],
+            'created_at' => $biaya['created_at']
         ];
     }
     
