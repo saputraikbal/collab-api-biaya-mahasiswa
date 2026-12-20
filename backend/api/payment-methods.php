@@ -1,86 +1,81 @@
+
 <?php
-// API untuk cek status rekening untuk setiap metode pembayaran
-// Method: GET
+require __DIR__ . '/_bootstrap.php';
 
-$config = require_once '../config.php';
+apiRequireMethod('GET');
+$student = apiRequireStudent();
 
-header('Content-Type: application/json');
-
-// Buat koneksi database
-$db = $config['db'];
-$dsn = sprintf(
-    'mysql:host=%s;port=%s;dbname=%s;charset=%s',
-    $db['host'],
-    $db['port'],
-    $db['name'],
-    $db['charset']
-);
-$pdo = new PDO($dsn, $db['user'], $db['pass'], [
-    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-]);
-
-// Cek session
-session_start();
-if (!isset($_SESSION['mahasiswa']['id'])) {
-    http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
-    exit;
-}
-
-$mahasiswa_id = $_SESSION['mahasiswa']['id'];
+// Daftar metode pembayaran dari kedua branch
+$supportedBanks = [
+    'BCA',
+    'BNI',
+    'MANDIRI',
+    'BRI',
+    'CIMB',
+    'DANAMON',
+    'PERMATA',
+    'EWALLET'
+];
 
 try {
-    // Daftar bank yang tersedia
-    $available_banks = ['BCA', 'BNI', 'MANDIRI', 'BRI', 'CIMB', 'DANAMON', 'PERMATA'];
-    
-    // Ambil semua rekening mahasiswa
-    $stmt = $pdo->prepare("
-        SELECT bank, nomor_rekening, id as account_id
-        FROM rekening_mahasiswa
-        WHERE mahasiswa_id = ?
-    ");
-    $stmt->execute([$mahasiswa_id]);
-    $registered_accounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    
-    // Buat array untuk lookup cepat
-    $account_lookup = [];
-    foreach ($registered_accounts as $account) {
-        $account_lookup[$account['bank']] = $account;
+    $pdo = apiDatabase();
+
+    // Ambil seluruh rekening mahasiswa
+    $stmt = $pdo->prepare(
+        'SELECT id, bank, nomor_rekening
+         FROM rekening_mahasiswa
+         WHERE mahasiswa_id = :mahasiswa_id'
+    );
+
+    $stmt->execute([
+        'mahasiswa_id' => $student['id']
+    ]);
+
+    // Buat lookup rekening berdasarkan nama bank
+    $accounts = [];
+
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $account) {
+        $accounts[$account['bank']] = $account;
     }
-    
-    // Build response untuk setiap metode pembayaran
-    $payment_methods = [];
-    
-    foreach ($available_banks as $bank) {
-        if (isset($account_lookup[$bank])) {
-            // Rekening terdaftar
-            $payment_methods[] = [
-                'bank' => $bank,
-                'is_registered' => true,
-                'account_number' => $account_lookup[$bank]['nomor_rekening'],
-                'account_id' => $account_lookup[$bank]['account_id']
-            ];
-        } else {
-            // Rekening belum terdaftar
-            $payment_methods[] = [
-                'bank' => $bank,
-                'is_registered' => false,
-                'account_number' => null,
-                'account_id' => null
-            ];
-        }
+
+    // Susun daftar metode pembayaran
+    $methods = [];
+
+    foreach ($supportedBanks as $bank) {
+        $account = $accounts[$bank] ?? null;
+
+        $methods[] = [
+            'bank' => $bank,
+            'is_registered' => $account !== null,
+            'account_number' => $account['nomor_rekening'] ?? null,
+            'account_id' => $account === null
+                ? null
+                : (int) $account['id'],
+        ];
     }
-    
-    // Tambahkan E-Wallet (opsional, jika ada implementasi)
-    $payment_methods[] = [
-        'bank' => 'EWALLET',
-        'is_registered' => false, // Default belum terdaftar
-        'account_number' => null,
-        'account_id' => null
-    ];
-    
-    echo json_encode(['success' => true, 'data' => $payment_methods]);
+
+    apiRespond(200, [
+        'success' => true,
+        'data' => $methods
+    ]);
+
 } catch (PDOException $e) {
-    http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    error_log(
+        'Student payment methods query failed: ' . $e->getMessage()
+    );
+
+    if (
+        isset($e->errorInfo[0]) &&
+        $e->errorInfo[0] === '42S02'
+    ) {
+        apiRespond(503, [
+            'success' => false,
+            'message' => 'Tabel rekening belum tersedia. Terapkan migrasi rekening_mahasiswa terlebih dahulu.',
+        ]);
+    }
+
+    apiRespond(500, [
+        'success' => false,
+        'message' => 'Status metode pembayaran gagal diambil.'
+    ]);
 }

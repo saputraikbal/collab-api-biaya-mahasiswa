@@ -1,14 +1,17 @@
+
 <?php
 // backend/config.php
 
 function parseEnvFile(string $path): array
 {
     $vars = [];
+
     if (!is_file($path)) {
         return $vars;
     }
 
     $content = file_get_contents($path);
+
     if ($content === false) {
         return $vars;
     }
@@ -18,7 +21,12 @@ function parseEnvFile(string $path): array
 
     foreach ($lines as $line) {
         $trimmed = trim($line);
-        if ($trimmed === '' || str_starts_with($trimmed, '#') || !str_contains($trimmed, '=')) {
+
+        if (
+            $trimmed === '' ||
+            str_starts_with($trimmed, '#') ||
+            !str_contains($trimmed, '=')
+        ) {
             continue;
         }
 
@@ -26,8 +34,10 @@ function parseEnvFile(string $path): array
         $key = trim($key);
         $value = trim($value);
 
-        if ((str_starts_with($value, '"') && str_ends_with($value, '"')) ||
-            (str_starts_with($value, "'") && str_ends_with($value, "'"))) {
+        if (
+            (str_starts_with($value, '"') && str_ends_with($value, '"')) ||
+            (str_starts_with($value, "'") && str_ends_with($value, "'"))
+        ) {
             $value = substr($value, 1, -1);
         }
 
@@ -43,14 +53,20 @@ function parseEnvFile(string $path): array
 
 $env = parseEnvFile(dirname(__DIR__) . '/.env');
 
-$getEnvValue = static function (string $key, string $default = '') use ($env): string {
+$getEnvValue = static function (
+    string $key,
+    string $default = ''
+) use ($env): string {
     if (array_key_exists($key, $env) && $env[$key] !== '') {
         return $env[$key];
     }
+
     $sysVal = getenv($key);
+
     if ($sysVal !== false && $sysVal !== '') {
-        return (string)$sysVal;
+        return (string) $sysVal;
     }
+
     return $default;
 };
 
@@ -63,13 +79,32 @@ return [
         'pass'    => $getEnvValue('DB_PASSWORD', ''),
         'charset' => 'utf8mb4',
     ],
+
     'recaptcha' => [
         'site_key'   => $getEnvValue('RECAPTCHA_SITE_KEY', ''),
         'secret_key' => $getEnvValue('RECAPTCHA_SECRET_KEY', ''),
     ],
+
+    'app' => [
+        'environment' => strtolower($getEnvValue('APP_ENV', 'local')),
+        'payment_mode' => strtolower($getEnvValue('PAYMENT_MODE', 'disabled')),
+        'url' => rtrim(
+            $getEnvValue('APP_URL', 'http://127.0.0.1:8000'),
+            '/'
+        ),
+    ],
+
     'midtrans' => [
         'server_key' => $getEnvValue('MIDTRANS_SERVER_KEY', ''),
         'client_key' => $getEnvValue('MIDTRANS_CLIENT_KEY', ''),
-        'is_production' => $getEnvValue('MIDTRANS_IS_PRODUCTION', 'false') === 'true',
+        'is_production' => $getEnvValue(
+            'MIDTRANS_IS_PRODUCTION',
+            'false'
+        ) === 'true',
+    ],
+
+    'admin' => [
+        'username' => $getEnvValue('ADMIN_USERNAME'),
+        'password' => $getEnvValue('ADMIN_PASSWORD'),
     ],
 ];

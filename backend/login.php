@@ -102,6 +102,7 @@ try {
 
     session_regenerate_id(true);
 
+    unset($_SESSION['admin'], $_SESSION['csrf_token']);
     $_SESSION['mahasiswa'] = [
         'id'            => $mahasiswa['id'],
         'npm'           => $mahasiswa['npm'],

@@ -624,6 +624,22 @@
     color:#e74c3c;
     font-weight:500;
   }
+  .payment-status.unavailable{
+    color:var(--muted);
+  }
+  .payment-methods-notice{
+    margin-bottom:12px;
+    padding:10px 12px;
+    border:1px solid #e8c98a;
+    border-radius:8px;
+    background:#fff8e9;
+    color:#77531d;
+    font-size:12px;
+    line-height:1.45;
+  }
+  .payment-methods-notice[hidden]{
+    display:none;
+  }
   .payment-radio{
     width:20px;
     height:20px;
@@ -878,6 +894,36 @@
   .form-input:focus{
     border-color:var(--gold);
   }
+  .form-textarea{
+    width:100%;
+    min-height:92px;
+    padding:12px 16px;
+    font:14px 'Inter',sans-serif;
+    color:#333;
+    background:rgba(255,255,255,0.85);
+    border:1px solid #dcd8cc;
+    border-radius:10px;
+    outline:none;
+    resize:vertical;
+  }
+  .application-status{
+    margin:10px 0;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.5;
+  }
+  .student-application{
+    border-top:1px solid rgba(0,0,0,.08);
+    padding:12px 0;
+    font-size:13px;
+    line-height:1.5;
+  }
+  .student-application:first-child{
+    border-top:0;
+  }
+  .student-application ul{
+    margin:8px 0 0 18px;
+  }
   .form-select{
     width:100%;
     height:44px;
@@ -1038,10 +1084,10 @@
     <header class="header">
       <h1>Keuangan</h1>
       <div class="user-profile">
-        <div class="user-avatar">AM</div>
+        <div class="user-avatar" id="paymentUserAvatar">?</div>
         <div class="user-info">
-          <div class="user-name">Ahmad Mahasiswa</div>
-          <div class="user-npm">2024101001</div>
+          <div class="user-name" id="paymentUserName">Memuat profil...</div>
+          <div class="user-npm" id="paymentUserNpm">-</div>
         </div>
       </div>
     </header>
@@ -1124,15 +1170,14 @@
 
           <div style="margin-bottom:20px;">
             <label style="font-size:13px;font-weight:600;color:var(--text);display:block;margin-bottom:12px;">Metode Pembayaran</label>
-            
-            <div class="payment-method selected" data-bank="BCA" data-registered="true" data-account="1234567890">
+            <div class="payment-method selected" data-bank="BCA" data-registered="false">
               <div class="payment-icon">
                 <img src="/frontend/assets/BCA.png" alt="BCA" style="width:40px;height:40px;object-fit:contain;">
               </div>
               <div class="payment-info">
                 <div class="payment-name">Transfer Bank BCA</div>
                 <div class="payment-desc">Virtual Account</div>
-                <div class="payment-status registered">No. Rek: 1234567890</div>
+                <div class="payment-status">Memuat status rekening...</div>
               </div>
               <div class="payment-radio"></div>
             </div>
@@ -1144,19 +1189,19 @@
               <div class="payment-info">
                 <div class="payment-name">Transfer Bank BNI</div>
                 <div class="payment-desc">Virtual Account</div>
-                <div class="payment-status unregistered">Belum Terhubung</div>
+                <div class="payment-status">Memuat status rekening...</div>
               </div>
               <div class="payment-radio"></div>
             </div>
 
-            <div class="payment-method" data-bank="MANDIRI" data-registered="true" data-account="5678901234">
+            <div class="payment-method" data-bank="MANDIRI" data-registered="false">
               <div class="payment-icon">
-                <img src="/frontend/assets/MANDIRI.png" alt="MANDIRI" style="width:40px;height:40px;object-fit:contain;">
+                <img src="/frontend/assets/MANDIRI.png" alt="Mandiri" style="width:40px;height:40px;object-fit:contain;">
               </div>
               <div class="payment-info">
                 <div class="payment-name">Transfer Bank Mandiri</div>
                 <div class="payment-desc">Virtual Account</div>
-                <div class="payment-status registered">No. Rek: 5678901234</div>
+                <div class="payment-status">Memuat status rekening...</div>
               </div>
               <div class="payment-radio"></div>
             </div>
@@ -1168,30 +1213,62 @@
               <div class="payment-info">
                 <div class="payment-name">Transfer Bank BRI</div>
                 <div class="payment-desc">Virtual Account</div>
-                <div class="payment-status unregistered">Belum Terhubung</div>
+                <div class="payment-status">Memuat status rekening...</div>
               </div>
               <div class="payment-radio"></div>
             </div>
 
-            <div class="payment-method" data-bank="EWALLET" data-registered="true" data-account="08123456789">
+            <div class="payment-method" data-bank="EWALLET" data-registered="false">
               <div class="payment-icon" id="ewalletIcon">
                 <img src="/frontend/assets/GOPAY.jpeg" alt="E-Wallet" style="width:40px;height:40px;object-fit:contain;">
               </div>
               <div class="payment-info">
                 <div class="payment-name">E-Wallet</div>
                 <div class="payment-desc">QRIS Payment</div>
-                <div class="payment-status registered">No. HP: 08123456789</div>
+                <div class="payment-status">Memuat status rekening...</div>
                 <select id="ewalletSelect" style="width:100%;height:36px;padding:0 10px;font:13px 'Inter',sans-serif;color:#333;background:#fff;border:1px solid #dcd8cc;border-radius:8px;outline:none;margin-top:8px;">
                   <option value="gopay">GoPay</option>
                   <option value="ovo">OVO</option>
-                  <option value="dana">Dana</option>
+                  <option value="dana">DANA</option>
                 </select>
               </div>
               <div class="payment-radio"></div>
             </div>
           </div>
 
-          <button class="btn btn-primary">Bayar Sekarang</button>
+          <div class="payment-methods-notice" id="paymentMethodsNotice" role="status" aria-live="polite" hidden></div>
+          <button class="btn btn-primary" id="payButton" disabled>Bayar Sekarang</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Pengajuan Cicilan</h3>
+          </div>
+          <form id="installmentApplicationForm">
+            <div class="form-group">
+              <label class="form-label" for="applicationBill">Tagihan</label>
+              <select class="form-select" id="applicationBill" required>
+                <option value="">Memuat tagihan...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="requestedInstallments">Jumlah cicilan yang diminta (2–12)</label>
+              <input class="form-input" id="requestedInstallments" type="number" min="2" max="12" value="4" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="applicationReason">Alasan pengajuan</label>
+              <textarea class="form-textarea" id="applicationReason" minlength="10" maxlength="500" required></textarea>
+            </div>
+
+            <p class="application-status" id="applicationMessage" role="status" aria-live="polite"></p>
+            <button class="btn btn-primary" id="submitInstallmentApplication" type="submit" disabled>Ajukan Cicilan</button>
+          </form>
+          <div style="margin-top:20px;">
+            <h4 style="font-size:14px;margin-bottom:8px;">Status Pengajuan</h4>
+            <div id="studentApplicationList" class="application-status">Memuat pengajuan...</div>
+          </div>
         </div>
 
         <!-- Riwayat Pembayaran -->
@@ -1349,11 +1426,11 @@
           </div>
           <div class="struk-row">
             <span class="struk-label">NPM</span>
-            <span class="struk-value">2024101001</span>
+            <span class="struk-value" id="receiptNpm">-</span>
           </div>
           <div class="struk-row">
             <span class="struk-label">Nama</span>
-            <span class="struk-value">Ahmad Mahasiswa</span>
+            <span class="struk-value" id="receiptStudentName">-</span>
           </div>
           <div class="struk-divider"></div>
           <div class="struk-row">
@@ -1390,7 +1467,7 @@
       // Elements
       const billSelect = document.querySelector('select');
       const paymentMethods = document.querySelectorAll('.payment-method');
-      const payButton = document.querySelector('.btn-primary');
+      const payButton = document.getElementById('payButton');
       const billItems = document.querySelectorAll('.bill-item');
       
       const confirmModal = document.getElementById('confirmModal');
@@ -1417,6 +1494,10 @@
       let isRegistered = false;
       let showAllInstallments = false; // State for showing all installments or only top 5
       let allInstallmentsData = []; // Store all installments data
+      let csrfToken = '';
+      let profileLoaded = false;
+      let paymentMethodsLoaded = false;
+      let installmentApplicationsLoaded = false;
 
       // Bill data (will be loaded from API)
       let bills = [];
@@ -1533,41 +1614,252 @@
         'EWALLET': 'E-Wallet (GoPay/OVO) - QRIS'
       };
 
+      function updatePayButtonState() {
+        payButton.disabled = !profileLoaded || !paymentMethodsLoaded;
+      }
+
+      async function loadStudentProfile() {
+        const response = await fetch('/backend/api/csrf.php', {
+          credentials: 'same-origin',
+        });
+        const result = await response.json();
+
+        if (response.status === 401) {
+          window.location.assign(result.login_url || '/frontend/index.html');
+          return;
+        }
+        if (!response.ok || !result.success || !result.mahasiswa) {
+          throw new Error(result.message || 'Profil mahasiswa gagal dimuat.');
+        }
+
+        csrfToken = result.csrf_token;
+        const studentName = result.mahasiswa.nama || 'Mahasiswa';
+        document.getElementById('paymentUserName').textContent = studentName;
+        document.getElementById('paymentUserNpm').textContent = result.mahasiswa.npm || '-';
+        document.getElementById('paymentUserAvatar').textContent = studentName
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map(part => part.charAt(0))
+          .join('')
+          .toUpperCase();
+        document.getElementById('receiptStudentName').textContent = studentName;
+        document.getElementById('receiptNpm').textContent = result.mahasiswa.npm || '-';
+        profileLoaded = true;
+        updatePayButtonState();
+        loadStudentInstallmentApplications();
+      }
+
+      const applicationForm = document.getElementById('installmentApplicationForm');
+      const applicationBillSelect = document.getElementById('applicationBill');
+      const applicationMessage = document.getElementById('applicationMessage');
+      const studentApplicationList = document.getElementById('studentApplicationList');
+      const submitApplicationButton = document.getElementById('submitInstallmentApplication');
+
+      function renderStudentApplications(applications) {
+        studentApplicationList.replaceChildren();
+        if (!applications.length) {
+          studentApplicationList.textContent = 'Belum ada pengajuan cicilan.';
+          return;
+        }
+
+        const statusLabels = {
+          MENUNGGU: 'Menunggu persetujuan',
+          DISETUJUI: 'Disetujui',
+          DITOLAK: 'Ditolak',
+        };
+        applications.forEach(application => {
+          const item = document.createElement('div');
+          item.className = 'student-application';
+          const title = document.createElement('strong');
+          title.textContent = `${application.nama_tagihan} — ${statusLabels[application.status] || application.status}`;
+          const reason = document.createElement('div');
+          reason.textContent = `Alasan: ${application.alasan}`;
+          item.append(title, reason);
+          if (application.alasan_penolakan) {
+            const rejection = document.createElement('div');
+            rejection.textContent = `Alasan ditolak: ${application.alasan_penolakan}`;
+            item.append(rejection);
+          }
+          if (application.jadwal.length) {
+            const schedule = document.createElement('ul');
+            application.jadwal.forEach(row => {
+              const entry = document.createElement('li');
+              entry.textContent = `Cicilan ${row.cicilan_ke}: ${formatCurrency(row.nominal)} — jatuh tempo ${row.jatuh_tempo} (${row.status})`;
+              schedule.append(entry);
+            });
+            item.append(schedule);
+          }
+          studentApplicationList.append(item);
+        });
+      }
+
+      function formatCurrency(amount) {
+        return new Intl.NumberFormat('id-ID', {
+          style: 'currency',
+          currency: 'IDR',
+          maximumFractionDigits: 0,
+        }).format(Number(amount));
+      }
+
+      applicationBillSelect.addEventListener('change', () => {
+        submitApplicationButton.disabled = !installmentApplicationsLoaded ||
+          applicationBillSelect.disabled || applicationBillSelect.value === '';
+      });
+
+      async function loadStudentInstallmentApplications() {
+        try {
+          const response = await fetch('/backend/api/installment-applications.php', {
+            credentials: 'same-origin',
+          });
+          const result = await response.json();
+          if (response.status === 401) {
+            window.location.assign(result.login_url || '/frontend/index.html');
+            return;
+          }
+          if (!response.ok || !result.success || !Array.isArray(result.data) ||
+              !Array.isArray(result.eligible_bills)) {
+            throw new Error(result.message || 'Status pengajuan cicilan gagal dimuat.');
+          }
+
+          applicationBillSelect.replaceChildren();
+          const placeholder = document.createElement('option');
+          placeholder.value = '';
+          placeholder.textContent = result.eligible_bills.length
+            ? 'Pilih tagihan'
+            : 'Tidak ada tagihan yang dapat diajukan';
+          applicationBillSelect.append(placeholder);
+          result.eligible_bills.forEach(bill => {
+            const option = document.createElement('option');
+            option.value = String(bill.id);
+            option.textContent = `${bill.nama_tagihan} — sisa ${formatCurrency(bill.sisa_tagihan)}`;
+            applicationBillSelect.append(option);
+          });
+          applicationBillSelect.disabled = result.eligible_bills.length === 0;
+          renderStudentApplications(result.data);
+          installmentApplicationsLoaded = true;
+          submitApplicationButton.disabled = result.eligible_bills.length === 0 ||
+            applicationBillSelect.value === '';
+          applicationMessage.textContent = '';
+        } catch (error) {
+          console.error('Failed to load installment applications:', error);
+          applicationMessage.textContent = error.message || 'Pengajuan cicilan tidak tersedia.';
+          studentApplicationList.textContent = 'Status pengajuan belum dapat dimuat.';
+          installmentApplicationsLoaded = false;
+          submitApplicationButton.disabled = true;
+        }
+      }
+
+      applicationForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!profileLoaded || !installmentApplicationsLoaded || !csrfToken) {
+          applicationMessage.textContent = 'Data akun belum siap. Muat ulang halaman dan coba lagi.';
+          return;
+        }
+
+        submitApplicationButton.disabled = true;
+        applicationMessage.textContent = '';
+        try {
+          const response = await fetch('/backend/api/installment-applications.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-Token': csrfToken,
+            },
+            body: JSON.stringify({
+              tagihan_id: Number(applicationBillSelect.value),
+              jumlah_cicilan: Number(document.getElementById('requestedInstallments').value),
+              alasan: document.getElementById('applicationReason').value.trim(),
+            }),
+          });
+          const result = await response.json();
+          if (response.status === 401) {
+            window.location.assign(result.login_url || '/frontend/index.html');
+            return;
+          }
+          if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Pengajuan cicilan gagal dikirim.');
+          }
+          applicationForm.reset();
+          applicationMessage.textContent = result.message;
+          await loadStudentInstallmentApplications();
+        } catch (error) {
+          applicationMessage.textContent = error.message;
+        } finally {
+          submitApplicationButton.disabled = !installmentApplicationsLoaded ||
+            applicationBillSelect.disabled || applicationBillSelect.value === '';
+        }
+      });
+
       // Load payment methods status from API on page load
       async function loadPaymentMethodsStatus() {
         try {
-          const response = await fetch('/backend/api/payment-methods.php');
+          const response = await fetch('/backend/api/payment-methods.php', {
+            credentials: 'same-origin',
+          });
           const result = await response.json();
-          
-          if (result.success) {
-            result.data.forEach(method => {
-              const methodEl = document.querySelector(`.payment-method[data-bank="${method.bank}"]`);
-              if (methodEl) {
-                methodEl.dataset.registered = method.is_registered.toString();
-                methodEl.dataset.accountId = method.account_id || '';
-                methodEl.dataset.account = method.account_number || '';
-                
-                const statusEl = methodEl.querySelector('.payment-status');
-                if (method.is_registered) {
-                  statusEl.textContent = method.bank === 'EWALLET' 
-                    ? `No. HP: ${method.account_number}` 
-                    : `No. Rek: ${method.account_number}`;
-                  statusEl.classList.remove('unregistered');
-                  statusEl.classList.add('registered');
-                } else {
-                  statusEl.textContent = 'Belum Terhubung';
-                  statusEl.classList.remove('registered');
-                  statusEl.classList.add('unregistered');
-                }
-              }
-            });
+          if (response.status === 401) {
+            window.location.assign(result.login_url || '/frontend/index.html');
+            return;
           }
+          if (!response.ok || !result.success || !Array.isArray(result.data)) {
+            throw new Error(result.message || 'Status rekening gagal dimuat.');
+          }
+          const methodsNotice = document.getElementById('paymentMethodsNotice');
+          methodsNotice.hidden = true;
+          result.data.forEach(method => {
+            const methodEl = document.querySelector(`.payment-method[data-bank="${method.bank}"]`);
+            if (!methodEl) return;
+            methodEl.dataset.registered = method.is_registered ? 'true' : 'false';
+            methodEl.dataset.accountId = method.account_id || '';
+            methodEl.dataset.account = method.account_number || '';
+
+            const statusEl = methodEl.querySelector('.payment-status');
+            if (method.is_registered) {
+              const label = method.bank === 'EWALLET' ? 'No. HP' : 'No. Rek';
+              statusEl.textContent = `${label}: ••••${String(method.account_number).slice(-4)}`;
+              statusEl.classList.remove('unregistered', 'unavailable');
+              statusEl.classList.add('registered');
+            } else {
+              statusEl.textContent = 'Belum Terhubung';
+              statusEl.classList.remove('registered', 'unavailable');
+              statusEl.classList.add('unregistered');
+            }
+          });
+          syncSelectedPaymentMethod();
+          paymentMethodsLoaded = true;
+          updatePayButtonState();
         } catch (error) {
           console.error('Failed to load payment methods status:', error);
+          const methodsNotice = document.getElementById('paymentMethodsNotice');
+          methodsNotice.textContent = error.message || 'Status rekening tidak tersedia.';
+          methodsNotice.hidden = false;
+          document.querySelectorAll('.payment-status').forEach(status => {
+            status.textContent = 'Status tidak tersedia';
+            status.classList.remove('registered', 'unregistered');
+            status.classList.add('unavailable');
+          });
+          paymentMethods.forEach(method => {
+            method.dataset.registered = 'false';
+            method.dataset.accountId = '';
+            method.dataset.account = '';
+          });
+          syncSelectedPaymentMethod();
+          paymentMethodsLoaded = false;
+          updatePayButtonState();
         }
       }
 
       // Load payment methods status on page load
+      loadStudentProfile().catch(error => {
+        console.error('Failed to load student profile:', error);
+        document.getElementById('paymentUserName').textContent = 'Profil tidak tersedia';
+        document.getElementById('paymentUserNpm').textContent = '-';
+        document.getElementById('paymentUserAvatar').textContent = '?';
+        profileLoaded = false;
+        updatePayButtonState();
+      });
       loadPaymentMethodsStatus();
 
       // Load bills on page load
@@ -1592,31 +1884,45 @@
       // Call loadStatistics
       loadStatistics();
 
-      // Load payment history on page load
+           // Load payment history on page load
       async function loadPaymentHistory() {
+        const container = document.getElementById('payment-history-container');
+
         try {
           const response = await fetch('/backend/api/payment-history.php');
           const result = await response.json();
-          
-          if (result.success && result.data && result.data.length > 0) {
+
+          if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Gagal mengambil riwayat pembayaran');
+          }
+
+          if (Array.isArray(result.data) && result.data.length > 0) {
             renderPaymentHistory(result.data);
           } else {
-            document.getElementById('payment-history-container').innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px;">Tidak ada riwayat pembayaran</p>';
+            container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px;">Tidak ada riwayat pembayaran</p>';
           }
         } catch (error) {
           console.error('Failed to load payment history:', error);
-          document.getElementById('payment-history-container').innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px;">Gagal memuat riwayat pembayaran</p>';
+          container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px;">Gagal memuat riwayat pembayaran</p>';
         }
       }
 
       function renderPaymentHistory(historyData) {
         const container = document.getElementById('payment-history-container');
         container.innerHTML = '';
-        
+
         historyData.forEach(item => {
-          const date = new Date(item.created_at);
-          const formattedDate = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-          
+          const date = item.tanggal ? new Date(item.tanggal) : null;
+          const formattedDate = date && !isNaN(date.getTime())
+            ? date.toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+              })
+            : '-';
+
+          const amount = Number(item.jumlah) || 0;
+
           const historyItem = document.createElement('div');
           historyItem.className = 'history-item';
           historyItem.innerHTML = `
@@ -1624,10 +1930,10 @@
               <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             </div>
             <div class="history-info">
-              <div class="history-title">${item.nama_tagihan}</div>
+              <div class="history-title">${item.tagihan || 'Pembayaran'}</div>
               <div class="history-date">${formattedDate}</div>
             </div>
-            <div class="history-amount">Rp ${item.sudah_dibayar.toLocaleString('id-ID')}</div>
+            <div class="history-amount">Rp ${amount.toLocaleString('id-ID')}</div>
           `;
           container.appendChild(historyItem);
         });
@@ -1723,67 +2029,84 @@
         }
       }
 
+
       function renderInstallments() {
         const container = document.getElementById('installments-container');
         const toggleBtn = document.getElementById('toggleInstallments');
+
+        if (!container) return;
+
         container.innerHTML = '';
-        
-        // Filter installments to only show those with sudah_dibayar > 0 and not LUNAS
-        const filteredInstallments = allInstallmentsData.filter(inst => 
-          inst.total_dibayar > 0 && inst.status !== 'LUNAS'
+
+        const normalizedInstallments = allInstallmentsData.map(inst => ({
+          ...inst,
+          total_dibayar: Number(inst.total_dibayar) || 0,
+          total_jumlah: Number(inst.total_jumlah) || 0,
+          sisa_tagihan: Number(inst.sisa_tagihan) || 0,
+          percentage: Number(inst.percentage) || 0,
+          cicilan_dibayar: Number(inst.cicilan_dibayar) || 0,
+          cicilan_total: Number(inst.cicilan_total) || 1,
+          normalizedStatus: String(inst.status || '').toUpperCase()
+        }));
+
+        const filteredInstallments = normalizedInstallments.filter(inst =>
+          inst.total_dibayar > 0 &&
+          ['CICILAN', 'BERJALAN'].includes(inst.normalizedStatus)
         );
-        
-        // Sort by updated_at descending (most recent first)
-        filteredInstallments.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-        
-        // Show only top 5 if not showing all
-        const displayInstallments = showAllInstallments 
-          ? filteredInstallments 
+
+        filteredInstallments.sort((a, b) =>
+          new Date(b.created_at || 0) - new Date(a.created_at || 0)
+        );
+
+        const displayInstallments = showAllInstallments
+          ? filteredInstallments
           : filteredInstallments.slice(0, 5);
-        
-        // Hide toggle button if 5 or fewer items
+
         if (toggleBtn) {
-          toggleBtn.style.display = filteredInstallments.length <= 5 ? 'none' : 'inline';
+          toggleBtn.style.display =
+            filteredInstallments.length <= 5 ? 'none' : 'inline';
         }
-        
+
         if (displayInstallments.length === 0) {
           container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px;">Tidak ada data cicilan</p>';
           return;
         }
-        
+
         displayInstallments.forEach(installment => {
-          const statusColor = installment.status === 'LUNAS' ? 'var(--green)' : 'var(--gold)';
-          const statusText = installment.status === 'LUNAS' ? 'Lunas' : 'Berjalan';
-          
           const card = document.createElement('div');
           card.className = 'installment-card';
+
+          const percentage = Math.min(100, Math.max(0, installment.percentage));
+
           card.innerHTML = `
             <div class="installment-header">
-              <div class="installment-title">${installment.nama_tagihan}</div>
-              <div style="font-weight:600;color:${statusColor};">Rp ${installment.total_jumlah.toLocaleString('id-ID')}</div>
+              <div class="installment-title">${installment.nama_tagihan || 'Tagihan Mahasiswa'}</div>
+              <div style="font-weight:600;color:var(--gold);">
+                Rp ${installment.total_jumlah.toLocaleString('id-ID')}
+              </div>
             </div>
             <div class="installment-progress">
-              <div class="progress-marker" style="left:${installment.percentage}%;" data-animation="wallet">
+              <div class="progress-marker" style="left:${percentage}%;" data-animation="wallet">
                 <div class="progress-tooltip">
                   <div class="progress-tooltip-label">Total Dibayar</div>
                   <div class="progress-tooltip-value">Rp ${installment.total_dibayar.toLocaleString('id-ID')}</div>
-                  <div class="progress-tooltip-label" style="margin-top:8px;">${installment.status === 'lunas' ? 'Status' : 'Sisa Tagihan'}</div>
-                  <div class="progress-tooltip-value">${installment.status === 'lunas' ? 'Lunas' : 'Rp ' + installment.sisa_tagihan.toLocaleString('id-ID')}</div>
+                  <div class="progress-tooltip-label" style="margin-top:8px;">Sisa Tagihan</div>
+                  <div class="progress-tooltip-value">Rp ${installment.sisa_tagihan.toLocaleString('id-ID')}</div>
                 </div>
               </div>
               <div class="progress-bar">
-                <div class="progress-fill" style="width:${installment.percentage}%;"></div>
+                <div class="progress-fill" style="width:${percentage}%;"></div>
               </div>
             </div>
             <div class="installment-details">
               <span>Dibayar: ${installment.cicilan_dibayar}/${installment.cicilan_total} cicilan</span>
-              <strong>${installment.status === 'lunas' ? 'Lunas' : 'Rp ' + installment.total_dibayar.toLocaleString('id-ID')}</strong>
+              <strong>Berjalan - ${percentage}%</strong>
             </div>
           `;
+
           container.appendChild(card);
         });
-        
-        // Reinitialize Lottie animations for new markers
+
         initProgressMarkers();
       }
 
@@ -1810,7 +2133,8 @@
             status: 'lunas'
           }
         ];
-        renderInstallments(demoData);
+        allInstallmentsData = demoData;
+        renderInstallments();
       }
 
       // Load installments on page load
@@ -1908,23 +2232,23 @@
       });
 
       // Payment method selection
+      function syncSelectedPaymentMethod() {
+        const selectedMethod = document.querySelector('.payment-method.selected');
+        selectedPaymentBank = selectedMethod?.dataset.bank || '';
+        selectedAccountId = selectedMethod?.dataset.accountId || null;
+        selectedAccount = selectedMethod?.dataset.account || null;
+        isRegistered = selectedMethod?.dataset.registered === 'true';
+        selectedPaymentMethod = paymentMethodNames[selectedPaymentBank] || '';
+      }
+
       paymentMethods.forEach((method) => {
         method.addEventListener('click', () => {
           paymentMethods.forEach(m => m.classList.remove('selected'));
           method.classList.add('selected');
-          
-          selectedPaymentBank = method.dataset.bank;
-          selectedAccountId = method.dataset.accountId || null;
-          isRegistered = method.dataset.registered === 'true';
-          selectedAccount = method.dataset.account || null;
-          
-          const icon = method.querySelector('.payment-icon');
-          if (icon) {
-            const methodKey = icon.textContent.trim().toUpperCase();
-            selectedPaymentMethod = paymentMethodNames[methodKey] || icon.textContent.trim();
-          }
+          syncSelectedPaymentMethod();
         });
       });
+      syncSelectedPaymentMethod();
 
       // Sync select dropdown with bill selection
       if (billSelect) {
@@ -1996,7 +2320,11 @@
           // Call API to save account
           const response = await fetch('/backend/api/accounts.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-Token': csrfToken,
+            },
             body: JSON.stringify({
               nama_pemilik: name,
               bank: selectedPaymentBank,
@@ -2005,8 +2333,11 @@
           });
           
           const result = await response.json();
-          
-          if (result.success) {
+          if (response.status === 401) {
+            window.location.assign(result.login_url || '/frontend/index.html');
+            return;
+          }
+          if (response.ok && result.success) {
             // Update the payment method UI to show it's now registered
             const selectedMethod = document.querySelector('.payment-method.selected');
             if (selectedMethod) {
@@ -2014,7 +2345,8 @@
               selectedMethod.dataset.accountId = result.data.id.toString();
               selectedMethod.dataset.account = result.data.nomor_rekening;
               const statusEl = selectedMethod.querySelector('.payment-status');
-              statusEl.textContent = `No. Rek: ${result.data.nomor_rekening}`;
+              const label = selectedPaymentBank === 'EWALLET' ? 'No. HP' : 'No. Rek';
+              statusEl.textContent = `${label}: ••••${String(result.data.nomor_rekening).slice(-4)}`;
               statusEl.classList.remove('unregistered');
               statusEl.classList.add('registered');
             }
@@ -2034,7 +2366,7 @@
             document.getElementById('confirmTotal').textContent = formatCurrency(selectedBill.amount);
             confirmModal.classList.add('active');
           } else {
-            alert('Gagal menyimpan rekening: ' + result.message);
+            alert('Gagal menyimpan rekening: ' + (result.message || 'Permintaan gagal.'));
           }
         } catch (error) {
           console.error('Error saving account:', error);
@@ -2164,9 +2496,6 @@
         if (e.target === receiptPreviewModal) receiptPreviewModal.classList.remove('active');
       });
 
-      function formatCurrency(amount) {
-        return 'Rp ' + amount.toLocaleString('id-ID');
-      }
     })();
   </script>
 </body>
