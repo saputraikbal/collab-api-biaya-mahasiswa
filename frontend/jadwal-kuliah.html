@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jadwal Kuliah - Curug Mekar University</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #8a6d3b;
+      --gold-light: #e9dfae;
+      --green: #1c4a3c;
+      --green-dark: #143629;
+      --text: #1f211e;
+      --muted: #6b685f;
+      --line: #e4dcc8;
+      --surface: #fffdf7;
+      --surface-soft: #f7f3e8;
+      --shadow-sm: 0 2px 10px rgba(20, 40, 30, 0.04);
+      --shadow-md: 0 10px 26px rgba(20, 40, 30, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(233, 223, 174, 0.45), transparent 44%),
+        linear-gradient(180deg, #eae2c9 0%, #f4efe2 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* ---------- SIDEBAR ---------- */
+    .sidebar {
+      background: linear-gradient(180deg, #173f32 0%, var(--green-dark) 100%);
+      padding: 24px 0;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      box-shadow: 4px 0 22px rgba(10, 26, 20, 0.12);
+      transition: transform 0.28s ease;
+    }
+    .sidebar-brand {
+      padding: 0 22px 26px;
+      border-bottom: 1px solid rgba(233, 223, 174, 0.16);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .sidebar-brand img {
+      width: 92px;
+      height: auto;
+      display: block;
+      margin: 0 auto 12px;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.25));
+    }
+    .sidebar-brand h2 {
+      font-family: "Cinzel", serif;
+      font-weight: 600;
+      font-size: 15.5px;
+      letter-spacing: 0.05em;
+      color: var(--gold-light);
+      line-height: 1.3;
+    }
+    .sidebar-brand p {
+      font-size: 11.5px;
+      color: rgba(233, 223, 174, 0.72);
+      margin-top: 4px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+    .nav-menu { flex: 1; padding: 0 12px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12.5px 15px;
+      border-radius: 12px;
+      color: rgba(233, 223, 174, 0.86);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.2s, color 0.2s;
+      margin-bottom: 4px;
+    }
+    .nav-item:hover { background: rgba(233, 223, 174, 0.12); color: #fff; }
+    .nav-item.active {
+      background: rgba(233, 223, 174, 0.2);
+      color: #fff;
+      box-shadow: inset 3px 0 0 var(--gold-light);
+    }
+    .nav-item svg, .logout-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .sidebar-footer {
+      padding: 18px 14px 4px;
+      border-top: 1px solid rgba(233, 223, 174, 0.16);
+    }
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      color: rgba(233, 223, 174, 0.8);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    .logout-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 24, 18, 0.45);
+      z-index: 35;
+    }
+    .sidebar-overlay.open { display: block; }
+
+    /* ---------- MAIN ---------- */
+    .main {
+      padding: 30px clamp(18px, 3vw, 40px) 48px;
+      min-width: 0;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .menu-toggle {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--green-dark);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .menu-toggle svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .header h1 {
+      font-family: "Cinzel", serif;
+      font-weight: 600;
+      font-size: clamp(22px, 2.3vw, 28px);
+      color: var(--green-dark);
+      letter-spacing: 0.03em;
+    }
+    .header p { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      padding: 7px 16px 7px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+    }
+    .user-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: var(--green-dark);
+      font-size: 14px;
+    }
+    .user-name { font-weight: 600; font-size: 13.5px; color: var(--text); }
+    .user-npm { font-size: 11.5px; color: var(--muted); }
+
+    /* ---------- SUMMARY STRIP ---------- */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .mini-stat.accent {
+      background: linear-gradient(135deg, #215746 0%, var(--green-dark) 100%);
+      border-color: transparent;
+      color: #fff;
+    }
+    .mini-stat span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .mini-stat.accent span { color: rgba(255, 252, 240, 0.8); }
+    .mini-stat strong {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--green-dark);
+      letter-spacing: -0.02em;
+    }
+    .mini-stat.accent strong { color: #fff; }
+    .mini-stat small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .mini-stat.accent small { color: rgba(255, 252, 240, 0.72); }
+
+    /* ---------- TOOLBAR ---------- */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .day-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+    }
+    .day-tab {
+      border: 0;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font: 500 13px "Inter", sans-serif;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .day-tab:hover { color: var(--green-dark); background: var(--surface-soft); }
+    .day-tab.active {
+      background: var(--green);
+      color: #fffdf4;
+      font-weight: 600;
+    }
+    .view-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 2px;
+    }
+    .view-switch button {
+      border: 0;
+      background: transparent;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font: 500 12.5px "Inter", sans-serif;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .view-switch button.active {
+      background: rgba(138, 109, 59, 0.16);
+      color: var(--green-dark);
+      font-weight: 600;
+    }
+
+    /* ---------- LIST VIEW ---------- */
+    .day-group { margin-bottom: 22px; }
+    .day-group-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "Cinzel", serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--green-dark);
+      margin-bottom: 12px;
+      letter-spacing: 0.03em;
+    }
+    .day-group-title .count {
+      font-family: "Inter", sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(138, 109, 59, 0.14);
+      color: var(--gold);
+    }
+
+    .course-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--green);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: 126px minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s, box-shadow 0.18s;
+    }
+    .course-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .course-card.praktikum { border-left-color: var(--gold); }
+    .course-time strong {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+    .course-time span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .course-code {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .course-name {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .course-meta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .course-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .course-meta svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+    }
+    .course-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 7px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill.teori { background: #e3f0ea; color: #19593c; }
+    .pill.praktikum { background: #faefd8; color: #875b12; }
+    .pill.sks { background: var(--surface-soft); color: var(--green-dark); border: 1px solid var(--line); }
+
+    /* ---------- WEEKLY GRID VIEW ---------- */
+    .weekly-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(190px, 1fr));
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .week-col {
+      background: rgba(255, 253, 247, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      min-height: 260px;
+    }
+    .week-col-head {
+      font-family: "Cinzel", serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--green-dark);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .week-col-head span {
+      font-family: "Inter", sans-serif;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .week-slot {
+      background: var(--surface);
+      border: 1px solid #e8e0cf;
+      border-top: 3px solid var(--green);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .week-slot.praktikum { border-top-color: var(--gold); }
+    .week-slot-time { font-size: 11.5px; font-weight: 700; color: var(--green); margin-bottom: 4px; }
+    .week-slot.praktikum .week-slot-time { color: var(--gold); }
+    .week-slot-title { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.35; margin-bottom: 6px; }
+    .week-slot-room { font-size: 11.5px; color: var(--muted); }
+    .week-empty {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding: 28px 8px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 920px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 260px;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-toggle { display: inline-flex; }
+    }
+    @media (max-width: 680px) {
+      .course-card {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .course-badges {
+        flex-direction: row;
+        align-items: center;
+      }
+      .summary-strip { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 440px) {
+      .summary-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="dashboard">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <img src="assets/curug.png" alt="Logo Curug Mekar University">
+        <h2>CURUG MEKAR<br>UNIVERSITY</h2>
+        <p>Portal Akademik</p>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="/frontend/dashboard.html" class="nav-item">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+        <a href="/frontend/jadwal-kuliah.html" class="nav-item active">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Jadwal Kuliah
+        </a>
+        <a href="/frontend/nilai-akademik.html" class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Nilai Akademik
+        </a>
+        <a href="/frontend/payment-page.html" class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Keuangan
+        </a>
+        <a href="/frontend/profil.html" class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Profil
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/frontend/index.html" class="logout-btn">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="header">
+        <div class="header-left">
+          <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu">
+            <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1>Jadwal Kuliah</h1>
+            <p>Semester 4 · Tahun Ajaran Ganjil 2024/2025 · Kelas Regular A</p>
+          </div>
+        </div>
+
+        <div class="user-profile">
+          <div class="user-avatar" id="userAvatar">AR</div>
+          <div>
+            <div class="user-name" id="userName">Aulia Rahma Putri</div>
+            <div class="user-npm" id="userNpm">2110631170015</div>
+          </div>
+        </div>
+      </header>
+
+      <section class="summary-strip">
+        <div class="mini-stat accent">
+          <span>Total SKS Diambil</span>
+          <strong>21 SKS</strong>
+          <small>Batas maksimal 24 SKS</small>
+        </div>
+        <div class="mini-stat">
+          <span>Jumlah Mata Kuliah</span>
+          <strong>7 Matkul</strong>
+          <small>5 Teori · 2 Praktikum</small>
+        </div>
+        <div class="mini-stat">
+          <span>Hari Kuliah Aktif</span>
+          <strong>5 Hari</strong>
+          <small>Senin sampai Jumat</small>
+        </div>
+        <div class="mini-stat">
+          <span>Ruang Utama</span>
+          <strong>Gedung A &amp; B</strong>
+          <small>Termasuk Lab Komputer</small>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <div class="day-tabs" id="dayTabs" role="tablist" aria-label="Filter hari">
+          <button type="button" class="day-tab active" data-day="Semua">Semua</button>
+          <button type="button" class="day-tab" data-day="Senin">Senin</button>
+          <button type="button" class="day-tab" data-day="Selasa">Selasa</button>
+          <button type="button" class="day-tab" data-day="Rabu">Rabu</button>
+          <button type="button" class="day-tab" data-day="Kamis">Kamis</button>
+          <button type="button" class="day-tab" data-day="Jumat">Jumat</button>
+        </div>
+
+        <div class="view-switch" role="group" aria-label="Mode tampilan">
+          <button type="button" class="active" data-view="list">Daftar</button>
+          <button type="button" data-view="week">Mingguan</button>
+        </div>
+      </div>
+
+      <section id="scheduleContainer"></section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      document.getElementById('menuToggle').addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        overlay.classList.toggle('open');
+      });
+      overlay.addEventListener('click', () => {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('open');
+      });
+
+      // Muat profil asli bila sedang login, tetap tampilkan dummy bila offline/belum login
+      fetch('../backend/api/csrf.php', { credentials: 'same-origin' })
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+          if (data && data.success && data.mahasiswa) {
+            const nama = data.mahasiswa.nama || 'Mahasiswa';
+            document.getElementById('userName').textContent = nama;
+            document.getElementById('userNpm').textContent = data.mahasiswa.npm || '-';
+            document.getElementById('userAvatar').textContent = nama
+              .trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+          }
+        })
+        .catch(() => {});
+
+      const daysOrder = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+      const courses = [
+        { day: 'Senin', time: '08:00 – 10:30', code: 'IF401', name: 'Pemrograman Web Lanjut', sks: 3, type: 'Teori', room: 'Gedung A · Ruang 101', lecturer: 'Dr. Hendra Kusuma, M.Kom.' },
+        { day: 'Senin', time: '13:00 – 15:30', code: 'IF402', name: 'Basis Data Lanjut', sks: 3, type: 'Teori', room: 'Gedung B · Ruang 205', lecturer: 'Rina Marlina, M.T.' },
+        { day: 'Selasa', time: '09:00 – 11:30', code: 'IF403', name: 'Algoritma & Struktur Data', sks: 3, type: 'Teori', room: 'Gedung A · Ruang 103', lecturer: 'Budi Santoso, M.Kom.' },
+        { day: 'Rabu', time: '08:00 – 10:30', code: 'IF404', name: 'Rekayasa Perangkat Lunak', sks: 3, type: 'Teori', room: 'Gedung A · Ruang 204', lecturer: 'Sari Wulandari, M.Cs.' },
+        { day: 'Rabu', time: '13:30 – 16:00', code: 'IF405', name: 'Praktikum Pemrograman Web', sks: 3, type: 'Praktikum', room: 'Lab Komputer 2', lecturer: 'Andi Wijaya, S.Kom., M.T.' },
+        { day: 'Kamis', time: '10:00 – 12:30', code: 'IF406', name: 'Jaringan Komputer', sks: 3, type: 'Teori', room: 'Gedung B · Ruang 302', lecturer: 'Fajar Hidayat, M.Kom.' },
+        { day: 'Jumat', time: '08:30 – 11:00', code: 'IF407', name: 'Praktikum Basis Data', sks: 3, type: 'Praktikum', room: 'Lab Komputer 1', lecturer: 'Rina Marlina, M.T.' }
+      ];
+
+      let selectedDay = 'Semua';
+      let viewMode = 'list';
+      const container = document.getElementById('scheduleContainer');
+      const dayTabs = document.getElementById('dayTabs');
+
+      function renderList() {
+        const activeDays = selectedDay === 'Semua' ? daysOrder : [selectedDay];
+        container.innerHTML = activeDays.map(day => {
+          const list = courses.filter(c => c.day === day);
+          if (!list.length) return '';
+          return `
+            <div class="day-group">
+              <h2 class="day-group-title">${day} <span class="count">${list.length} kelas</span></h2>
+              ${list.map(c => {
+                const isPrak = c.type === 'Praktikum';
+                return `
+                  <article class="course-card ${isPrak ? 'praktikum' : ''}">
+                    <div class="course-time">
+                      <strong>${c.time}</strong>
+                      <span>WIB · Tatap Muka</span>
+                    </div>
+                    <div>
+                      <div class="course-code">${c.code}</div>
+                      <div class="course-name">${c.name}</div>
+                      <div class="course-meta">
+                        <span>
+                          <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                          ${c.room}
+                        </span>
+                        <span>
+                          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+                          ${c.lecturer}
+                        </span>
+                      </div>
+                    </div>
+                    <div class="course-badges">
+                      <span class="pill ${isPrak ? 'praktikum' : 'teori'}">${c.type}</span>
+                      <span class="pill sks">${c.sks} SKS</span>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderWeekly() {
+        container.innerHTML = `
+          <div class="weekly-grid">
+            ${daysOrder.map(day => {
+              const list = courses.filter(c => c.day === day);
+              return `
+                <div class="week-col">
+                  <div class="week-col-head">${day} <span>${list.length} kelas</span></div>
+                  ${list.length ? list.map(c => `
+                    <div class="week-slot ${c.type === 'Praktikum' ? 'praktikum' : ''}">
+                      <div class="week-slot-time">${c.time}</div>
+                      <div class="week-slot-title">${c.name}</div>
+                      <div class="week-slot-room">${c.room}</div>
+                    </div>
+                  `).join('') : '<div class="week-empty">Tidak ada kelas</div>'}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function render() {
+        dayTabs.style.display = viewMode === 'list' ? 'flex' : 'none';
+        if (viewMode === 'list') renderList();
+        else renderWeekly();
+      }
+
+      render();
+
+      document.querySelectorAll('.day-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          selectedDay = tab.dataset.day;
+          render();
+        });
+      });
+
+      document.querySelectorAll('.view-switch button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.view-switch button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          viewMode = btn.dataset.view;
+          render();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

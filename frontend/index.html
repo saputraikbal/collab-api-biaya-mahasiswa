@@ -10,7 +10,47 @@
       href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Inter:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <script>
+      window.__recaptchaScriptState = "idle";
+      window.onRecaptchaLoadCallback = function () {
+        window.__recaptchaScriptState = "loaded";
+        window.dispatchEvent(new Event("recaptcha-ready"));
+      };
+      window.loadRecaptchaFallback = function () {
+        if (window.__recaptchaFallbackTried) {
+          window.__recaptchaScriptState = "error";
+          window.dispatchEvent(new Event("recaptcha-error"));
+          return;
+        }
+        window.__recaptchaFallbackTried = true;
+        const s = document.createElement("script");
+        s.src =
+          "https://www.recaptcha.net/recaptcha/api.js?onload=onRecaptchaLoadCallback&render=explicit";
+        s.async = true;
+        s.defer = true;
+        s.onerror = function () {
+          window.__recaptchaScriptState = "error";
+          window.dispatchEvent(new Event("recaptcha-error"));
+        };
+        document.head.appendChild(s);
+      };
+      window.ensureRecaptchaScript = function () {
+        if (window.__recaptchaScriptState !== "idle") return;
+        window.__recaptchaScriptState = "loading";
+        const s = document.createElement("script");
+        s.src =
+          "https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoadCallback&render=explicit";
+        s.async = true;
+        s.defer = true;
+        s.onerror = function () {
+          window.loadRecaptchaFallback();
+        };
+        document.head.appendChild(s);
+      };
+      window.addEventListener("load", function () {
+        setTimeout(window.ensureRecaptchaScript, 150);
+      });
+    </script>
     <style>
       :root {
         --gold: #8a6d3b;
@@ -194,11 +234,14 @@
       }
 
       .captcha-wrap {
-        display: flex;
+        display: none;
         flex-direction: column;
         align-items: center;
         margin: 4px 0 18px;
         gap: 8px;
+      }
+      .captcha-wrap.is-visible {
+        display: flex;
       }
       .captcha-notice {
         font-size: 13px;
@@ -431,8 +474,7 @@
 
       <!-- Form -->
       <section class="card">
-        <h2>MASUK MAHASISWA</h2>
-        <p class="sub">Selamat Datang di Portal Akademik</p>
+        <p class="sub" style="margin-top:0;font-size:clamp(18px,1.7vw,22px);font-weight:600;color:var(--gold);">Selamat Datang di Portal Akademik</p>
 
         <form
           id="loginForm"
@@ -451,8 +493,8 @@
               type="text"
               name="npm"
               id="npm"
-              placeholder="NPM (Nomor Pokok Mahasiswa)"
-              inputmode="numeric"
+              placeholder="NPM / Username Admin"
+              autocomplete="username"
               required
             />
           </div>
@@ -488,7 +530,7 @@
             </svg>
           </div>
 
-          <div class="captcha-wrap">
+          <div class="captcha-wrap" id="captchaWrap" aria-hidden="true">
             <div id="recaptcha-widget"></div>
             <div id="captchaNotice" class="captcha-notice"></div>
           </div>
@@ -504,8 +546,7 @@
           <button type="submit" class="btn-login" id="btnLogin">LOGIN</button>
         </form>
 
-        <div class="sso-label">GOOGLE SSO</div>
-        <button type="button" class="btn-google">
+        <button type="button" class="btn-google" style="margin-top:22px;">
           <svg viewBox="0 0 48 48" aria-hidden="true">
             <path
               fill="#EA4335"
@@ -527,9 +568,6 @@
           Login dengan Akun Google
         </button>
 
-        <p style="margin-top:16px;text-align:center;font-size:13px;">
-          <a href="admin-installments.html" style="color:#8a6d3b;">Masuk sebagai Admin</a>
-        </p>
         <p class="copy">© 2024 Curug Mekar University. Semua Hak Dilindungi</p>
       </section>
     </main>
@@ -537,13 +575,20 @@
     <script>
       (function () {
         const loginForm = document.getElementById("loginForm");
+        const npmInput = document.getElementById("npm");
+        const captchaWrap = document.getElementById("captchaWrap");
         const recaptchaEl = document.getElementById("recaptcha-widget");
         const captchaNotice = document.getElementById("captchaNotice");
         const feedbackEl = document.getElementById("formFeedback");
         const btnLogin = document.getElementById("btnLogin");
         const togglePassword = document.getElementById("togglePassword");
         const passwordInput = document.getElementById("password");
+        let recaptchaSiteKey = "";
+        let recaptchaConfigLoaded = false;
+        let recaptchaConfigError = "";
         let recaptchaWidgetId = null;
+        let isRenderingCaptcha = false;
+        let captchaRevealTimer = null;
 
         // Toggle password visibility
         if (togglePassword && passwordInput) {
@@ -582,12 +627,28 @@
           captchaNotice.style.display = "block";
         }
 
+        function clearCaptchaNotice() {
+          captchaNotice.textContent = "";
+          captchaNotice.style.display = "none";
+        }
+
+        function areCredentialsFilled() {
+          return npmInput.value.trim().length > 0 && passwordInput.value.length > 0;
+        }
+
         function renderCaptchaWhenReady(siteKey, attempt = 0) {
+          if (recaptchaWidgetId !== null) return;
+          if (typeof window.ensureRecaptchaScript === "function") {
+            window.ensureRecaptchaScript();
+          }
+          isRenderingCaptcha = true;
+
           if (
             window.grecaptcha &&
             typeof window.grecaptcha.render === "function"
           ) {
             try {
+              clearCaptchaNotice();
               recaptchaWidgetId = window.grecaptcha.render(recaptchaEl, {
                 sitekey: siteKey,
               });
@@ -595,17 +656,98 @@
               showCaptchaNotice(
                 "Gagal merender reCAPTCHA. Pastikan Site Key cocok dengan jenis widget dan domain halaman ini diizinkan pada daftar supported domains.",
               );
+            } finally {
+              isRenderingCaptcha = false;
             }
             return;
           }
 
-          if (attempt < 40) {
-            setTimeout(() => renderCaptchaWhenReady(siteKey, attempt + 1), 200);
-          } else {
+          if (window.__recaptchaScriptState === "error") {
+            isRenderingCaptcha = false;
             showCaptchaNotice(
-              "Skrip Google reCAPTCHA gagal dimuat. Periksa koneksi internet.",
+              "Skrip Google reCAPTCHA gagal dimuat. Periksa koneksi internet, atau matikan AdBlock / Tracking Prevention di browser.",
+            );
+            return;
+          }
+
+          if (attempt === 10 && !window.__recaptchaFallbackTried) {
+            window.loadRecaptchaFallback();
+          }
+
+          if (attempt < 28) {
+            setTimeout(() => renderCaptchaWhenReady(siteKey, attempt + 1), 250);
+          } else {
+            isRenderingCaptcha = false;
+            showCaptchaNotice(
+              "Skrip Google reCAPTCHA gagal dimuat. Periksa koneksi internet, atau matikan AdBlock / Tracking Prevention di browser.",
             );
           }
+        }
+
+        window.addEventListener("recaptcha-ready", () => {
+          if (
+            recaptchaSiteKey &&
+            recaptchaWidgetId === null &&
+            areCredentialsFilled() &&
+            captchaWrap.classList.contains("is-visible")
+          ) {
+            renderCaptchaWhenReady(recaptchaSiteKey);
+          }
+        });
+
+        window.addEventListener("recaptcha-error", () => {
+          if (
+            recaptchaWidgetId === null &&
+            captchaWrap.classList.contains("is-visible")
+          ) {
+            isRenderingCaptcha = false;
+            showCaptchaNotice(
+              "Skrip Google reCAPTCHA gagal dimuat. Periksa koneksi internet, atau matikan AdBlock / Tracking Prevention di browser.",
+            );
+          }
+        });
+
+        function hideCaptcha() {
+          clearTimeout(captchaRevealTimer);
+          captchaWrap.classList.remove("is-visible");
+          captchaWrap.setAttribute("aria-hidden", "true");
+          if (window.grecaptcha && recaptchaWidgetId !== null) {
+            try {
+              window.grecaptcha.reset(recaptchaWidgetId);
+            } catch (_) {}
+          }
+        }
+
+        function showCaptchaIfReady() {
+          if (!areCredentialsFilled()) {
+            hideCaptcha();
+            return;
+          }
+          captchaWrap.classList.add("is-visible");
+          captchaWrap.setAttribute("aria-hidden", "false");
+
+          if (recaptchaWidgetId === null && !isRenderingCaptcha) {
+            if (recaptchaSiteKey) {
+              renderCaptchaWhenReady(recaptchaSiteKey);
+            } else if (recaptchaConfigLoaded && recaptchaConfigError) {
+              showCaptchaNotice(recaptchaConfigError);
+            }
+          }
+        }
+
+        function syncCaptchaVisibility(immediate = false) {
+          clearTimeout(captchaRevealTimer);
+          if (!areCredentialsFilled()) {
+            hideCaptcha();
+            return;
+          }
+          if (immediate) {
+            showCaptchaIfReady();
+            return;
+          }
+          captchaWrap.classList.remove("is-visible");
+          captchaWrap.setAttribute("aria-hidden", "true");
+          captchaRevealTimer = setTimeout(showCaptchaIfReady, 900);
         }
 
         fetch("../backend/recaptcha-config.php")
@@ -616,28 +758,99 @@
             return res.json();
           })
           .then((data) => {
+            recaptchaConfigLoaded = true;
             if (!data || !data.site_key) {
-              showCaptchaNotice(
-                "RECAPTCHA_SITE_KEY belum diatur di konfigurasi server.",
-              );
-              return;
+              recaptchaConfigError =
+                "RECAPTCHA_SITE_KEY belum diatur di konfigurasi server.";
+            } else {
+              recaptchaSiteKey = data.site_key;
             }
-            renderCaptchaWhenReady(data.site_key);
+            if (areCredentialsFilled() && captchaWrap.classList.contains("is-visible")) {
+              showCaptchaIfReady();
+            }
           })
           .catch((err) => {
             console.error("Gagal mengambil konfigurasi reCAPTCHA:", err);
-            showCaptchaNotice(
-              "Konfigurasi reCAPTCHA gagal dimuat. Jalankan server PHP dari folder root proyek (contoh: php -S 127.0.0.1:8000), lalu buka /frontend/; jangan buka file HTML langsung atau gunakan Live Server.",
-            );
+            recaptchaConfigLoaded = true;
+            recaptchaConfigError =
+              "Konfigurasi reCAPTCHA gagal dimuat. Jalankan server PHP dari folder root proyek (contoh: php -S 127.0.0.1:8000), lalu buka /frontend/; jangan buka file HTML langsung atau gunakan Live Server.";
+            if (areCredentialsFilled() && captchaWrap.classList.contains("is-visible")) {
+              showCaptchaIfReady();
+            }
           });
+
+        npmInput.addEventListener("input", () => syncCaptchaVisibility(false));
+        passwordInput.addEventListener("input", () => syncCaptchaVisibility(false));
+        npmInput.addEventListener("blur", () => syncCaptchaVisibility(true));
+        passwordInput.addEventListener("blur", () => syncCaptchaVisibility(true));
+        npmInput.addEventListener("change", () => syncCaptchaVisibility(true));
+        passwordInput.addEventListener("change", () => syncCaptchaVisibility(true));
+        setTimeout(() => {
+          if (areCredentialsFilled()) syncCaptchaVisibility(true);
+        }, 400);
+
+        async function attemptStudentLogin(identifier, password, remember, token) {
+          const res = await fetch("../backend/login.php", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              npm: identifier,
+              password,
+              remember,
+              "g-recaptcha-response": token,
+            }),
+          });
+          let result = {};
+          try {
+            result = await res.json();
+          } catch (_) {}
+          return { res, result };
+        }
+
+        async function attemptAdminLogin(identifier, password) {
+          const res = await fetch("../backend/admin/login.php", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: identifier,
+              password,
+            }),
+          });
+          let result = {};
+          try {
+            result = await res.json();
+          } catch (_) {}
+          return { res, result };
+        }
+
+        function resetCaptcha() {
+          if (window.grecaptcha && recaptchaWidgetId !== null) {
+            try {
+              window.grecaptcha.reset(recaptchaWidgetId);
+            } catch (_) {}
+          }
+        }
 
         loginForm.addEventListener("submit", async (e) => {
           e.preventDefault();
           clearFeedback();
 
-          const npm = document.getElementById("npm").value.trim();
-          const password = document.getElementById("password").value;
+          const identifier = npmInput.value.trim();
+          const password = passwordInput.value;
           const remember = document.getElementById("remember").checked;
+
+          if (!identifier || !password) {
+            showFeedback(
+              "Silakan isi NPM / Username Admin dan kata sandi terlebih dahulu.",
+              "error",
+            );
+            syncCaptchaVisibility(true);
+            return;
+          }
+
+          syncCaptchaVisibility(true);
 
           const token =
             window.grecaptcha && recaptchaWidgetId !== null
@@ -656,45 +869,88 @@
           btnLogin.textContent = "MEMPROSES...";
 
           try {
-            const res = await fetch("../backend/login.php", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                npm,
+            const isNumeric = /^\d+$/.test(identifier);
+
+            if (isNumeric) {
+              const studentAttempt = await attemptStudentLogin(
+                identifier,
                 password,
                 remember,
-                "g-recaptcha-response": token,
-              }),
-            });
+                token,
+              );
 
-            const result = await res.json();
+              if (studentAttempt.res.ok && studentAttempt.result.success) {
+                showFeedback(studentAttempt.result.message || "Login berhasil.", "success");
+                setTimeout(() => {
+                  window.location.href = "/frontend/dashboard.html";
+                }, 1000);
+                return;
+              }
 
-            if (!res.ok || !result.success) {
+              if (studentAttempt.res.status === 401) {
+                const adminAttempt = await attemptAdminLogin(identifier, password);
+                if (adminAttempt.res.ok && adminAttempt.result.success) {
+                  showFeedback("Login admin berhasil.", "success");
+                  setTimeout(() => {
+                    window.location.href = "/frontend/admin-dashboard.html";
+                  }, 1000);
+                  return;
+                }
+              }
+
               showFeedback(
-                result.message ||
+                studentAttempt.result.message ||
                   "Login gagal. Silakan periksa kembali data Anda.",
                 "error",
               );
-              if (window.grecaptcha && recaptchaWidgetId !== null) {
-                window.grecaptcha.reset(recaptchaWidgetId);
+              resetCaptcha();
+            } else {
+              const adminAttempt = await attemptAdminLogin(identifier, password);
+              if (adminAttempt.res.ok && adminAttempt.result.success) {
+                showFeedback("Login admin berhasil.", "success");
+                setTimeout(() => {
+                  window.location.href = "/frontend/admin-dashboard.html";
+                }, 1000);
+                return;
               }
-              return;
-            }
 
-            showFeedback(result.message || "Login berhasil.", "success");
-            
-            // Redirect to dashboard after successful login
-            setTimeout(() => {
-              window.location.href = "/frontend/dashboard.html";
-            }, 1000);
+              if (adminAttempt.res.status === 401) {
+                const studentAttempt = await attemptStudentLogin(
+                  identifier,
+                  password,
+                  remember,
+                  token,
+                );
+                if (studentAttempt.res.ok && studentAttempt.result.success) {
+                  showFeedback(studentAttempt.result.message || "Login berhasil.", "success");
+                  setTimeout(() => {
+                    window.location.href = "/frontend/dashboard.html";
+                  }, 1000);
+                  return;
+                }
+                showFeedback(
+                  studentAttempt.result.message ||
+                    adminAttempt.result.message ||
+                    "Username/NPM atau kata sandi salah.",
+                  "error",
+                );
+                resetCaptcha();
+                return;
+              }
+
+              showFeedback(
+                adminAttempt.result.message ||
+                  "Login gagal. Silakan periksa kembali data Anda.",
+                "error",
+              );
+              resetCaptcha();
+            }
           } catch (err) {
             showFeedback(
               "Terjadi kesalahan saat menghubungi server login.",
               "error",
             );
-            if (window.grecaptcha && recaptchaWidgetId !== null) {
-              window.grecaptcha.reset(recaptchaWidgetId);
-            }
+            resetCaptcha();
           } finally {
             btnLogin.disabled = false;
             btnLogin.textContent = "LOGIN";

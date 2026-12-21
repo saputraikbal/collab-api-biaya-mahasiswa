@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nilai Akademik - Curug Mekar University</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #8a6d3b;
+      --gold-light: #e9dfae;
+      --green: #1c4a3c;
+      --green-dark: #143629;
+      --text: #1f211e;
+      --muted: #6b685f;
+      --line: #e4dcc8;
+      --surface: #fffdf7;
+      --surface-soft: #f7f3e8;
+      --shadow-sm: 0 2px 10px rgba(20, 40, 30, 0.04);
+      --shadow-md: 0 10px 26px rgba(20, 40, 30, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(233, 223, 174, 0.45), transparent 44%),
+        linear-gradient(180deg, #eae2c9 0%, #f4efe2 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* ---------- SIDEBAR ---------- */
+    .sidebar {
+      background: linear-gradient(180deg, #173f32 0%, var(--green-dark) 100%);
+      padding: 24px 0;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      box-shadow: 4px 0 22px rgba(10, 26, 20, 0.12);
+      transition: transform 0.28s ease;
+    }
+    .sidebar-brand {
+      padding: 0 22px 26px;
+      border-bottom: 1px solid rgba(233, 223, 174, 0.16);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .sidebar-brand img {
+      width: 92px;
+      height: auto;
+      display: block;
+      margin: 0 auto 12px;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.25));
+    }
+    .sidebar-brand h2 {
+      font-family: "Cinzel", serif;
+      font-weight: 600;
+      font-size: 15.5px;
+      letter-spacing: 0.05em;
+      color: var(--gold-light);
+      line-height: 1.3;
+    }
+    .sidebar-brand p {
+      font-size: 11.5px;
+      color: rgba(233, 223, 174, 0.72);
+      margin-top: 4px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+    .nav-menu { flex: 1; padding: 0 12px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12.5px 15px;
+      border-radius: 12px;
+      color: rgba(233, 223, 174, 0.86);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.2s, color 0.2s;
+      margin-bottom: 4px;
+    }
+    .nav-item:hover { background: rgba(233, 223, 174, 0.12); color: #fff; }
+    .nav-item.active {
+      background: rgba(233, 223, 174, 0.2);
+      color: #fff;
+      box-shadow: inset 3px 0 0 var(--gold-light);
+    }
+    .nav-item svg, .logout-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .sidebar-footer {
+      padding: 18px 14px 4px;
+      border-top: 1px solid rgba(233, 223, 174, 0.16);
+    }
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      color: rgba(233, 223, 174, 0.8);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .logout-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 24, 18, 0.45);
+      z-index: 35;
+    }
+    .sidebar-overlay.open { display: block; }
+
+    /* ---------- MAIN ---------- */
+    .main {
+      padding: 30px clamp(18px, 3vw, 40px) 48px;
+      min-width: 0;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .menu-toggle {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--green-dark);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .menu-toggle svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .header h1 {
+      font-family: "Cinzel", serif;
+      font-weight: 600;
+      font-size: clamp(22px, 2.3vw, 28px);
+      color: var(--green-dark);
+      letter-spacing: 0.03em;
+    }
+    .header p { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      padding: 7px 16px 7px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+    }
+    .user-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: var(--green-dark);
+      font-size: 14px;
+    }
+    .user-name { font-weight: 600; font-size: 13.5px; }
+    .user-npm { font-size: 11.5px; color: var(--muted); }
+
+    /* ---------- STATS ---------- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-card.green {
+      background: linear-gradient(135deg, #215746 0%, var(--green-dark) 100%);
+      border-color: transparent;
+      color: #fff;
+    }
+    .stat-card.gold {
+      background: linear-gradient(135deg, #9a7a42 0%, #7c5f2f 100%);
+      border-color: transparent;
+      color: #fff;
+    }
+    .stat-label { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+    .stat-card.green .stat-label, .stat-card.gold .stat-label { color: rgba(255, 252, 240, 0.84); }
+    .stat-value { font-size: 28px; font-weight: 700; color: var(--green-dark); letter-spacing: -0.02em; }
+    .stat-card.green .stat-value, .stat-card.gold .stat-value { color: #fff; }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 5px; }
+    .stat-card.green .stat-sub, .stat-card.gold .stat-sub { color: rgba(255, 252, 240, 0.76); }
+
+    /* ---------- CARDS ---------- */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-family: "Cinzel", serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--green-dark);
+      letter-spacing: 0.03em;
+    }
+    .card-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .select-smt {
+      height: 40px;
+      padding: 0 34px 0 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a6d3b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") right 10px center no-repeat;
+      appearance: none;
+      font: 500 13px "Inter", sans-serif;
+      color: var(--green-dark);
+      cursor: pointer;
+    }
+    .btn-print {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #255a49 0%, var(--green-dark) 100%);
+      color: #f3ecc8;
+      font: 600 13px "Inter", sans-serif;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.2s;
+    }
+    .btn-print:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn-print svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    /* ---------- TREND CHART ---------- */
+    .trend-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .trend-svg {
+      display: block;
+      width: 100%;
+      min-width: 440px;
+      height: 185px;
+    }
+
+    /* ---------- TABLE ---------- */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    thead th {
+      text-align: left;
+      padding: 12px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    thead th:first-child { border-radius: 10px 0 0 10px; }
+    thead th:last-child { border-radius: 0 10px 10px 0; }
+    th.num, td.num { text-align: center; }
+    tbody td {
+      padding: 14px 12px;
+      border-bottom: 1px solid #eee7d7;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: rgba(233, 223, 174, 0.16); }
+    .code-cell { font-weight: 600; color: var(--gold); font-size: 12.5px; white-space: nowrap; }
+    .course-cell { font-weight: 600; color: var(--text); }
+    .grade-pill {
+      display: inline-flex;
+      min-width: 38px;
+      justify-content: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .grade-a { background: #e1f3ea; color: #19613d; }
+    .grade-b { background: #e6eff8; color: #205482; }
+    .grade-c { background: #fdf1d6; color: #8c5c10; }
+    tfoot td {
+      padding: 14px 12px;
+      font-weight: 700;
+      color: var(--green-dark);
+      background: var(--surface-soft);
+      border-top: 1.5px solid var(--line);
+    }
+
+    @media (max-width: 1100px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 920px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 260px;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-toggle { display: inline-flex; }
+    }
+    @media (max-width: 520px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #fff; }
+      .sidebar, .menu-toggle, .controls { display: none !important; }
+      .dashboard { display: block; }
+      .main { padding: 0; }
+      .card, .stat-card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="dashboard">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <img src="assets/curug.png" alt="Logo Curug Mekar University">
+        <h2>CURUG MEKAR<br>UNIVERSITY</h2>
+        <p>Portal Akademik</p>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="/frontend/dashboard.html" class="nav-item">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+        <a href="/frontend/jadwal-kuliah.html" class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Jadwal Kuliah
+        </a>
+        <a href="/frontend/nilai-akademik.html" class="nav-item active">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Nilai Akademik
+        </a>
+        <a href="/frontend/payment-page.html" class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Keuangan
+        </a>
+        <a href="/frontend/profil.html" class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Profil
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/frontend/index.html" class="logout-btn">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="header">
+        <div class="header-left">
+          <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu">
+            <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1>Nilai Akademik</h1>
+            <p>Kartu Hasil Studi (KHS) &amp; perkembangan indeks prestasi</p>
+          </div>
+        </div>
+
+        <div class="user-profile">
+          <div class="user-avatar" id="userAvatar">AR</div>
+          <div>
+            <div class="user-name" id="userName">Aulia Rahma Putri</div>
+            <div class="user-npm" id="userNpm">2110631170015</div>
+          </div>
+        </div>
+      </header>
+
+      <section class="stats-grid">
+        <div class="stat-card gold">
+          <div class="stat-label">IPK Kumulatif</div>
+          <div class="stat-value">3.76</div>
+          <div class="stat-sub">Skala 4.00</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label" id="ipsLabel">IPS Semester 4</div>
+          <div class="stat-value" id="ipsValue">3.86</div>
+          <div class="stat-sub">Naik +0.11 dari semester lalu</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total SKS Lulus</div>
+          <div class="stat-value">84</div>
+          <div class="stat-sub">Dari 144 SKS kelulusan</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Predikat Sementara</div>
+          <div class="stat-value" style="font-size:22px;padding-top:4px;">Cum Laude</div>
+          <div class="stat-sub">Sangat Memuaskan</div>
+        </div>
+      </section>
+
+      <!-- Perkembangan IPS -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Perkembangan IPS per Semester</h2>
+            <p class="card-sub">Tren indeks prestasi semester 1 hingga semester 4</p>
+          </div>
+        </div>
+        <div class="trend-wrap">
+          <svg class="trend-svg" viewBox="0 0 680 190" role="img" aria-label="Grafik perkembangan IPS">
+            <defs>
+              <linearGradient id="ipsArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1c4a3c" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#1c4a3c" stop-opacity="0.01" />
+              </linearGradient>
+            </defs>
+            <!-- Grid lines -->
+            <line x1="60" y1="28" x2="640" y2="28" stroke="#e7dfd0" stroke-dasharray="4 4"/>
+            <line x1="60" y1="70" x2="640" y2="70" stroke="#e7dfd0" stroke-dasharray="4 4"/>
+            <line x1="60" y1="112" x2="640" y2="112" stroke="#e7dfd0" stroke-dasharray="4 4"/>
+            <line x1="60" y1="154" x2="640" y2="154" stroke="#d8ceb9"/>
+
+            <text x="48" y="32" text-anchor="end" font-size="11" fill="#6b685f">4.00</text>
+            <text x="48" y="74" text-anchor="end" font-size="11" fill="#6b685f">3.75</text>
+            <text x="48" y="116" text-anchor="end" font-size="11" fill="#6b685f">3.50</text>
+            <text x="48" y="158" text-anchor="end" font-size="11" fill="#6b685f">3.25</text>
+
+            <!-- Points: S1=3.62 (92), S2=3.71 (77), S3=3.75 (70), S4=3.86 (51) -->
+            <path d="M130 92 L285 77 L440 70 L595 51 L595 154 L130 154 Z" fill="url(#ipsArea)"/>
+            <polyline points="130,92 285,77 440,70 595,51" fill="none" stroke="#1c4a3c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <g>
+              <circle cx="130" cy="92" r="6" fill="#fffdf7" stroke="#1c4a3c" stroke-width="3"/>
+              <text x="130" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#143629">3.62</text>
+              <text x="130" y="176" text-anchor="middle" font-size="12" fill="#6b685f">Semester 1</text>
+            </g>
+            <g>
+              <circle cx="285" cy="77" r="6" fill="#fffdf7" stroke="#1c4a3c" stroke-width="3"/>
+              <text x="285" y="63" text-anchor="middle" font-size="12" font-weight="700" fill="#143629">3.71</text>
+              <text x="285" y="176" text-anchor="middle" font-size="12" fill="#6b685f">Semester 2</text>
+            </g>
+            <g>
+              <circle cx="440" cy="70" r="6" fill="#fffdf7" stroke="#1c4a3c" stroke-width="3"/>
+              <text x="440" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#143629">3.75</text>
+              <text x="440" y="176" text-anchor="middle" font-size="12" fill="#6b685f">Semester 3</text>
+            </g>
+            <g>
+              <circle cx="595" cy="51" r="7" fill="#8a6d3b" stroke="#fffdf7" stroke-width="3"/>
+              <text x="595" y="36" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8a6d3b">3.86</text>
+              <text x="595" y="176" text-anchor="middle" font-size="12" font-weight="600" fill="#143629">Semester 4</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Tabel KHS -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Kartu Hasil Studi (KHS)</h2>
+            <p class="card-sub" id="khsSubtitle">Daftar nilai mata kuliah Semester 4 (Ganjil 2024/2025)</p>
+          </div>
+          <div class="controls">
+            <select id="semesterSelect" class="select-smt" aria-label="Pilih semester">
+              <option value="4">Semester 4 (Aktif)</option>
+              <option value="3">Semester 3</option>
+              <option value="2">Semester 2</option>
+              <option value="1">Semester 1</option>
+            </select>
+            <button type="button" class="btn-print" onclick="window.print()">
+              <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Cetak KHS
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Mata Kuliah</th>
+                <th class="num">SKS</th>
+                <th class="num">Tugas</th>
+                <th class="num">UTS</th>
+                <th class="num">UAS</th>
+                <th class="num">Akhir</th>
+                <th class="num">Huruf</th>
+                <th class="num">Bobot</th>
+              </tr>
+            </thead>
+            <tbody id="gradesBody"></tbody>
+            <tfoot id="gradesFoot"></tfoot>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      document.getElementById('menuToggle').addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        overlay.classList.toggle('open');
+      });
+      overlay.addEventListener('click', () => {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('open');
+      });
+
+      fetch('../backend/api/csrf.php', { credentials: 'same-origin' })
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+          if (data && data.success && data.mahasiswa) {
+            const nama = data.mahasiswa.nama || 'Mahasiswa';
+            document.getElementById('userName').textContent = nama;
+            document.getElementById('userNpm').textContent = data.mahasiswa.npm || '-';
+            document.getElementById('userAvatar').textContent = nama
+              .trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+          }
+        })
+        .catch(() => {});
+
+      const semesters = {
+        '4': {
+          label: 'Semester 4 (Ganjil 2024/2025)',
+          ips: '3.86',
+          rows: [
+            { code: 'IF401', name: 'Pemrograman Web Lanjut', sks: 3, tugas: 92, uts: 88, uas: 91, akhir: 90, huruf: 'A', bobot: 4.0 },
+            { code: 'IF402', name: 'Basis Data Lanjut', sks: 3, tugas: 89, uts: 85, uas: 86, akhir: 86, huruf: 'A-', bobot: 3.75 },
+            { code: 'IF403', name: 'Algoritma & Struktur Data', sks: 3, tugas: 90, uts: 89, uas: 92, akhir: 90, huruf: 'A', bobot: 4.0 },
+            { code: 'IF404', name: 'Rekayasa Perangkat Lunak', sks: 3, tugas: 88, uts: 84, uas: 89, akhir: 87, huruf: 'A-', bobot: 3.75 },
+            { code: 'IF405', name: 'Praktikum Pemrograman Web', sks: 3, tugas: 95, uts: 92, uas: 94, akhir: 94, huruf: 'A', bobot: 4.0 },
+            { code: 'IF406', name: 'Jaringan Komputer', sks: 3, tugas: 82, uts: 80, uas: 83, akhir: 82, huruf: 'B+', bobot: 3.5 },
+            { code: 'IF407', name: 'Praktikum Basis Data', sks: 3, tugas: 93, uts: 90, uas: 91, akhir: 91, huruf: 'A', bobot: 4.0 }
+          ]
+        },
+        '3': {
+          label: 'Semester 3 (Genap 2023/2024)',
+          ips: '3.75',
+          rows: [
+            { code: 'IF301', name: 'Pemrograman Berorientasi Objek', sks: 3, tugas: 90, uts: 87, uas: 88, akhir: 88, huruf: 'A-', bobot: 3.75 },
+            { code: 'IF302', name: 'Matematika Diskrit', sks: 3, tugas: 84, uts: 81, uas: 83, akhir: 82, huruf: 'B+', bobot: 3.5 },
+            { code: 'IF303', name: 'Sistem Operasi', sks: 3, tugas: 89, uts: 86, uas: 90, akhir: 89, huruf: 'A', bobot: 4.0 },
+            { code: 'IF304', name: 'Interaksi Manusia & Komputer', sks: 3, tugas: 92, uts: 88, uas: 91, akhir: 90, huruf: 'A', bobot: 4.0 },
+            { code: 'IF305', name: 'Statistika & Probabilitas', sks: 3, tugas: 82, uts: 80, uas: 81, akhir: 81, huruf: 'B+', bobot: 3.5 },
+            { code: 'IF306', name: 'Desain Antarmuka UI/UX', sks: 3, tugas: 91, uts: 89, uas: 87, akhir: 88, huruf: 'A-', bobot: 3.75 }
+          ]
+        },
+        '2': {
+          label: 'Semester 2 (Ganjil 2023/2024)',
+          ips: '3.71',
+          rows: [
+            { code: 'IF201', name: 'Dasar Pemrograman II', sks: 3, tugas: 89, uts: 85, uas: 88, akhir: 87, huruf: 'A-', bobot: 3.75 },
+            { code: 'IF202', name: 'Aljabar Linear', sks: 3, tugas: 83, uts: 80, uas: 82, akhir: 82, huruf: 'B+', bobot: 3.5 },
+            { code: 'IF203', name: 'Arsitektur Komputer', sks: 3, tugas: 88, uts: 86, uas: 89, akhir: 88, huruf: 'A-', bobot: 3.75 },
+            { code: 'IF204', name: 'Sistem Informasi Manajemen', sks: 3, tugas: 91, uts: 88, uas: 90, akhir: 90, huruf: 'A', bobot: 4.0 },
+            { code: 'KU201', name: 'Bahasa Inggris Akademik', sks: 2, tugas: 84, uts: 80, uas: 83, akhir: 82, huruf: 'B+', bobot: 3.5 }
+          ]
+        },
+        '1': {
+          label: 'Semester 1 (Genap 2022/2023)',
+          ips: '3.62',
+          rows: [
+            { code: 'IF101', name: 'Pengantar Teknologi Informasi', sks: 3, tugas: 92, uts: 89, uas: 90, akhir: 90, huruf: 'A', bobot: 4.0 },
+            { code: 'IF102', name: 'Dasar Pemrograman I', sks: 3, tugas: 86, uts: 82, uas: 85, akhir: 84, huruf: 'A-', bobot: 3.75 },
+            { code: 'IF103', name: 'Kalkulus Dasar', sks: 3, tugas: 80, uts: 78, uas: 81, akhir: 80, huruf: 'B+', bobot: 3.5 },
+            { code: 'KU101', name: 'Bahasa Indonesia', sks: 2, tugas: 85, uts: 82, uas: 84, akhir: 84, huruf: 'A-', bobot: 3.75 },
+            { code: 'KU102', name: 'Pancasila', sks: 2, tugas: 80, uts: 79, uas: 78, akhir: 79, huruf: 'B', bobot: 3.0 }
+          ]
+        }
+      };
+
+      function gradeClass(letter) {
+        if (letter.startsWith('A')) return 'grade-a';
+        if (letter.startsWith('B')) return 'grade-b';
+        return 'grade-c';
+      }
+
+      const tbody = document.getElementById('gradesBody');
+      const tfoot = document.getElementById('gradesFoot');
+      const subtitle = document.getElementById('khsSubtitle');
+      const ipsLabel = document.getElementById('ipsLabel');
+      const ipsValue = document.getElementById('ipsValue');
+
+      function renderSemester(key) {
+        const data = semesters[key];
+        const totalSks = data.rows.reduce((sum, r) => sum + r.sks, 0);
+        const totalMutu = data.rows.reduce((sum, r) => sum + r.sks * r.bobot, 0);
+
+        subtitle.textContent = 'Daftar nilai mata kuliah ' + data.label;
+        ipsLabel.textContent = 'IPS Semester ' + key;
+        ipsValue.textContent = data.ips;
+
+        tbody.innerHTML = data.rows.map(r => `
+          <tr>
+            <td class="code-cell">${r.code}</td>
+            <td class="course-cell">${r.name}</td>
+            <td class="num">${r.sks}</td>
+            <td class="num">${r.tugas}</td>
+            <td class="num">${r.uts}</td>
+            <td class="num">${r.uas}</td>
+            <td class="num"><strong>${r.akhir}</strong></td>
+            <td class="num"><span class="grade-pill ${gradeClass(r.huruf)}">${r.huruf}</span></td>
+            <td class="num">${r.bobot.toFixed(2)}</td>
+          </tr>
+        `).join('');
+
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="2">Total Semester ${key}</td>
+            <td class="num">${totalSks} SKS</td>
+            <td colspan="4" class="num" style="text-align:right;font-weight:500;color:#6b685f;">Total Mutu: ${totalMutu.toFixed(2)}</td>
+            <td colspan="2" class="num">IPS: ${(totalMutu / totalSks).toFixed(2)}</td>
+          </tr>
+        `;
+      }
+
+      renderSemester('4');
+      document.getElementById('semesterSelect').addEventListener('change', e => {
+        renderSemester(e.target.value);
+      });
+    })();
+  </script>
+</body>
+</html>

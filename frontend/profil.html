@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profil Mahasiswa - Curug Mekar University</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #8a6d3b;
+      --gold-light: #e9dfae;
+      --green: #1c4a3c;
+      --green-dark: #143629;
+      --text: #1f211e;
+      --muted: #6b685f;
+      --line: #e4dcc8;
+      --surface: #fffdf7;
+      --surface-soft: #f7f3e8;
+      --shadow-sm: 0 2px 10px rgba(20, 40, 30, 0.04);
+      --shadow-md: 0 12px 30px rgba(20, 40, 30, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(233, 223, 174, 0.45), transparent 44%),
+        linear-gradient(180deg, #eae2c9 0%, #f4efe2 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* ---------- SIDEBAR ---------- */
+    .sidebar {
+      background: linear-gradient(180deg, #173f32 0%, var(--green-dark) 100%);
+      padding: 24px 0;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      box-shadow: 4px 0 22px rgba(10, 26, 20, 0.12);
+      transition: transform 0.28s ease;
+    }
+    .sidebar-brand {
+      padding: 0 22px 26px;
+      border-bottom: 1px solid rgba(233, 223, 174, 0.16);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .sidebar-brand img {
+      width: 92px;
+      height: auto;
+      display: block;
+      margin: 0 auto 12px;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.25));
+    }
+    .sidebar-brand h2 {
+      font-family: "Cinzel", serif;
+      font-weight: 600;
+      font-size: 15.5px;
+      letter-spacing: 0.05em;
+      color: var(--gold-light);
+      line-height: 1.3;
+    }
+    .sidebar-brand p {
+      font-size: 11.5px;
+      color: rgba(233, 223, 174, 0.72);
+      margin-top: 4px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+    .nav-menu { flex: 1; padding: 0 12px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12.5px 15px;
+      border-radius: 12px;
+      color: rgba(233, 223, 174, 0.86);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.2s, color 0.2s;
+      margin-bottom: 4px;
+    }
+    .nav-item:hover { background: rgba(233, 223, 174, 0.12); color: #fff; }
+    .nav-item.active {
+      background: rgba(233, 223, 174, 0.2);
+      color: #fff;
+      box-shadow: inset 3px 0 0 var(--gold-light);
+    }
+    .nav-item svg, .logout-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .sidebar-footer {
+      padding: 18px 14px 4px;
+      border-top: 1px solid rgba(233, 223, 174, 0.16);
+    }
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      color: rgba(233, 223, 174, 0.8);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .logout-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 24, 18, 0.45);
+      z-index: 35;
+    }
+    .sidebar-overlay.open { display: block; }
+
+    /* ---------- MAIN ---------- */
+    .main {
+      padding: 30px clamp(18px, 3vw, 40px) 48px;
+      min-width: 0;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .menu-toggle {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--green-dark);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .menu-toggle svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .header h1 {
+      font-family: "Cinzel", serif;
+      font-weight: 600;
+      font-size: clamp(22px, 2.3vw, 28px);
+      color: var(--green-dark);
+      letter-spacing: 0.03em;
+    }
+    .header p { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+
+    /* ---------- PROFILE HERO ---------- */
+    .profile-hero {
+      position: relative;
+      background: linear-gradient(135deg, #1b4a3b 0%, var(--green-dark) 100%);
+      border-radius: 22px;
+      padding: 30px 32px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      flex-wrap: wrap;
+    }
+    .profile-hero::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      right: -70px;
+      top: -90px;
+      background: rgba(233, 223, 174, 0.12);
+      pointer-events: none;
+    }
+    .hero-main {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #c6a15c, var(--gold-light));
+      color: var(--green-dark);
+      display: grid;
+      place-items: center;
+      font-family: "Cinzel", serif;
+      font-size: 30px;
+      font-weight: 700;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
+    .hero-name {
+      font-family: "Cinzel", serif;
+      font-size: clamp(20px, 2.2vw, 26px);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #fffdf4;
+    }
+    .hero-sub {
+      font-size: 13.5px;
+      color: rgba(233, 223, 174, 0.88);
+      margin-top: 5px;
+    }
+    .hero-badges {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .hero-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fffdf4;
+    }
+    .hero-badge.active-status {
+      background: rgba(46, 176, 112, 0.28);
+      border-color: rgba(114, 232, 172, 0.45);
+    }
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font: 600 13px "Inter", sans-serif;
+      cursor: pointer;
+      border: 0;
+      transition: transform 0.15s, filter 0.2s, background 0.2s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-gold {
+      background: linear-gradient(180deg, #e9dfae 0%, #d4be79 100%);
+      color: var(--green-dark);
+    }
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+    }
+    .btn-green {
+      background: linear-gradient(180deg, #255a49 0%, var(--green-dark) 100%);
+      color: #f3ecc8;
+    }
+    .btn-soft {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      color: var(--green-dark);
+    }
+
+    /* ---------- CONTENT GRID ---------- */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .stack { display: flex; flex-direction: column; gap: 20px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eee7d7;
+    }
+    .card-title {
+      font-family: "Cinzel", serif;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--green-dark);
+      letter-spacing: 0.03em;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 22px;
+    }
+    .info-item.full { grid-column: 1 / -1; }
+    .info-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .info-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .info-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      font: 400 13.5px "Inter", sans-serif;
+      color: var(--text);
+      outline: none;
+    }
+    .info-input:focus { border-color: var(--gold); }
+
+    .mini-summary {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .summary-box {
+      background: var(--surface-soft);
+      border: 1px solid #ece4d2;
+      border-radius: 14px;
+      padding: 15px;
+      text-align: center;
+    }
+    .summary-box strong {
+      display: block;
+      font-size: 22px;
+      color: var(--green-dark);
+      font-weight: 700;
+    }
+    .summary-box span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .security-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee7d7;
+      font-size: 13.5px;
+    }
+    .security-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .security-row strong { display: block; color: var(--text); }
+    .security-row small { color: var(--muted); font-size: 12px; }
+
+    /* ---------- MODAL ---------- */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 24, 18, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--gold);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+    }
+    .modal h3 {
+      font-family: "Cinzel", serif;
+      font-size: 19px;
+      color: var(--green-dark);
+      margin-bottom: 6px;
+    }
+    .modal p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .form-field { margin-bottom: 14px; }
+    .form-field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--green-dark);
+      margin-bottom: 6px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: var(--green-dark);
+      color: #fffdf4;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 80;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 1050px) {
+      .content-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 920px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 260px;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-toggle { display: inline-flex; }
+    }
+    @media (max-width: 600px) {
+      .info-grid { grid-template-columns: 1fr; }
+      .profile-hero { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="dashboard">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <img src="assets/curug.png" alt="Logo Curug Mekar University">
+        <h2>CURUG MEKAR<br>UNIVERSITY</h2>
+        <p>Portal Akademik</p>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="/frontend/dashboard.html" class="nav-item">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+        <a href="/frontend/jadwal-kuliah.html" class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Jadwal Kuliah
+        </a>
+        <a href="/frontend/nilai-akademik.html" class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Nilai Akademik
+        </a>
+        <a href="/frontend/payment-page.html" class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Keuangan
+        </a>
+        <a href="/frontend/profil.html" class="nav-item active">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Profil
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/frontend/index.html" class="logout-btn">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="header">
+        <div class="header-left">
+          <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu">
+            <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1>Profil Mahasiswa</h1>
+            <p>Data identitas akademik, kontak pribadi, dan keamanan akun</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- Hero Banner -->
+      <section class="profile-hero">
+        <div class="hero-main">
+          <div class="hero-avatar" id="heroAvatar">AR</div>
+          <div>
+            <div class="hero-name" id="heroName">Aulia Rahma Putri</div>
+            <div class="hero-sub" id="heroSub">NPM 2110631170015 · Sistem Informasi</div>
+            <div class="hero-badges">
+              <span class="hero-badge active-status" id="heroStatus">● Mahasiswa Aktif</span>
+              <span class="hero-badge" id="heroAngkatan">Angkatan 2023</span>
+              <span class="hero-badge" id="heroKelas">Regular A</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" class="btn btn-green" id="saveProfileBtnHero" style="display:none;border:1px solid rgba(255,255,255,0.28);">Simpan Perubahan</button>
+          <button type="button" class="btn btn-gold" id="editToggleBtn">Edit Profil</button>
+          <button type="button" class="btn btn-outline-light" id="openPasswordModal">Ubah Kata Sandi</button>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <!-- Left Column -->
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Informasi Akademik</h2>
+            </div>
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">NPM</div>
+                <div class="info-value" id="infoNpm">2110631170015</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Nama Lengkap</div>
+                <div class="info-value editable" data-field="nama" data-db="true" id="infoNama">Aulia Rahma Putri</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Program Studi</div>
+                <div class="info-value editable" data-field="program_studi" data-db="true" data-type="select" data-options="Sistem Informasi|Teknik Informatika|Teknologi Informasi" id="infoProdi">Sistem Informasi</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Angkatan</div>
+                <div class="info-value editable" data-field="angkatan" data-db="true" id="infoAngkatan">2023</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Kelas</div>
+                <div class="info-value editable" data-field="kelas" data-db="true" data-type="select" data-options="Regular A|Regular B" id="infoKelas">Regular A</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Status Mahasiswa</div>
+                <div class="info-value" id="infoStatus">Aktif</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Informasi Pribadi</h2>
+              <button type="button" class="btn btn-green" id="saveProfileBtn" style="display:none;padding:8px 16px;">Simpan Perubahan</button>
+            </div>
+            <div class="info-grid" id="personalInfoGrid">
+              <div class="info-item">
+                <div class="info-label">Tempat, Tanggal Lahir</div>
+                <div class="info-value editable" data-field="ttl">Bandung, 14 Mei 2004</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Jenis Kelamin</div>
+                <div class="info-value editable" data-field="gender" data-type="select" data-options="Perempuan|Laki-laki">Perempuan</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Nomor Telepon</div>
+                <div class="info-value editable" data-field="phone">0812-3456-7890</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Email Pribadi</div>
+                <div class="info-value editable" data-field="email">aulia.rahma14@gmail.com</div>
+              </div>
+              <div class="info-item full">
+                <div class="info-label">Alamat Domisili</div>
+                <div class="info-value editable" data-field="address">Jl. Melati Indah No. 28, Sukasari, Kota Bandung, Jawa Barat 40154</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Ringkasan Akademik</h2>
+            </div>
+            <div class="mini-summary">
+              <div class="summary-box">
+                <strong>3.76</strong>
+                <span>IPK Kumulatif</span>
+              </div>
+              <div class="summary-box">
+                <strong>84</strong>
+                <span>SKS Lulus</span>
+              </div>
+              <div class="summary-box">
+                <strong>21</strong>
+                <span>SKS Semester Ini</span>
+              </div>
+              <div class="summary-box">
+                <strong>96%</strong>
+                <span>Kehadiran</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Kontak Darurat</h2>
+            </div>
+            <div class="info-grid" style="grid-template-columns:1fr;gap:14px;">
+              <div class="info-item">
+                <div class="info-label">Nama Wali / Orang Tua</div>
+                <div class="info-value">H. Rahmat Hidayat (Ayah)</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Nomor Telepon</div>
+                <div class="info-value">0813-9988-2211</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Keamanan Akun</h2>
+            </div>
+            <div class="security-row">
+              <div>
+                <strong>Kata Sandi Portal</strong>
+                <small>Terakhir diperbarui 2 bulan lalu</small>
+              </div>
+              <button type="button" class="btn btn-soft" id="openPasswordModal2" style="padding:7px 13px;">Ubah</button>
+            </div>
+            <div class="security-row">
+              <div>
+                <strong>Verifikasi Login</strong>
+                <small>Dilindungi Google reCAPTCHA</small>
+              </div>
+              <span style="font-size:12px;font-weight:600;color:#1b6541;">Aktif</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Ubah Kata Sandi -->
+  <div class="modal-backdrop" id="passwordModal" role="dialog" aria-modal="true" aria-labelledby="pwdTitle">
+    <div class="modal">
+      <h3 id="pwdTitle">Ubah Kata Sandi</h3>
+      <p>Masukkan kata sandi saat ini dan kata sandi baru (minimal 8 karakter).</p>
+      <div id="passwordFeedback" style="display:none;margin-bottom:14px;padding:10px 12px;border-radius:10px;font-size:12.5px;line-height:1.45;"></div>
+      <form id="passwordForm">
+        <div class="form-field">
+          <label for="oldPwd">Kata Sandi Saat Ini</label>
+          <input class="info-input" type="password" id="oldPwd" autocomplete="current-password" required>
+        </div>
+        <div class="form-field">
+          <label for="newPwd">Kata Sandi Baru</label>
+          <input class="info-input" type="password" id="newPwd" minlength="8" autocomplete="new-password" required>
+        </div>
+        <div class="form-field">
+          <label for="confirmPwd">Konfirmasi Kata Sandi Baru</label>
+          <input class="info-input" type="password" id="confirmPwd" minlength="8" autocomplete="new-password" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-soft" id="closePasswordModal">Batal</button>
+          <button type="submit" class="btn btn-green" id="savePasswordBtn">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (function () {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      document.getElementById('menuToggle').addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        overlay.classList.toggle('open');
+      });
+      overlay.addEventListener('click', () => {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('open');
+      });
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2800);
+      }
+
+      let csrfToken = '';
+      let currentNpm = 'default';
+      let isLoggedIn = false;
+
+      function applyHeroAndBadges(nama, npm, prodi, angkatan, kelas, statusAktif) {
+        const initials = (nama || 'M')
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map(p => p[0])
+          .join('')
+          .toUpperCase();
+        const statusText = statusAktif
+          ? statusAktif.charAt(0).toUpperCase() + statusAktif.slice(1)
+          : 'Aktif';
+
+        document.getElementById('heroAvatar').textContent = initials;
+        document.getElementById('heroName').textContent = nama;
+        document.getElementById('heroSub').textContent = `NPM ${npm} · ${prodi}`;
+        document.getElementById('heroStatus').textContent = `● Mahasiswa ${statusText}`;
+        document.getElementById('heroAngkatan').textContent = angkatan ? `Angkatan ${angkatan}` : 'Angkatan -';
+        document.getElementById('heroKelas').textContent = kelas || 'Kelas -';
+      }
+
+      function loadSavedPersonalProfile(npm) {
+        try {
+          const raw = localStorage.getItem('profil_override_' + npm);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          document.querySelectorAll('.editable:not([data-db="true"])').forEach(el => {
+            const field = el.dataset.field;
+            if (field && saved[field]) {
+              el.textContent = saved[field];
+            }
+          });
+        } catch (_) {}
+      }
+
+      // Sinkronkan profil langsung dari tabel `mahasiswa` jika sesi login aktif
+      fetch('../backend/api/profile.php', { credentials: 'same-origin' })
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+          if (data && data.success && data.mahasiswa) {
+            isLoggedIn = true;
+            csrfToken = data.csrf_token || '';
+            const m = data.mahasiswa;
+            const nama = m.nama || 'Mahasiswa';
+            const prodi = m.program_studi || 'Sistem Informasi';
+            const npm = m.npm || '-';
+            const angkatan = m.angkatan ? String(m.angkatan) : '-';
+            const kelas = m.kelas || 'Regular A';
+            const statusAktif = m.status_aktif || 'aktif';
+            currentNpm = npm;
+
+            document.getElementById('infoNpm').textContent = npm;
+            document.getElementById('infoNama').textContent = nama;
+            document.getElementById('infoProdi').textContent = prodi;
+            document.getElementById('infoAngkatan').textContent = angkatan;
+            document.getElementById('infoKelas').textContent = kelas;
+            document.getElementById('infoStatus').textContent =
+              statusAktif.charAt(0).toUpperCase() + statusAktif.slice(1);
+
+            applyHeroAndBadges(nama, npm, prodi, angkatan, kelas, statusAktif);
+            loadSavedPersonalProfile(currentNpm);
+          } else {
+            loadSavedPersonalProfile(currentNpm);
+          }
+        })
+        .catch(() => {
+          loadSavedPersonalProfile(currentNpm);
+        });
+
+      // Edit profil (Informasi Akademik ke DB `mahasiswa` & Informasi Pribadi ke browser)
+      let isEditing = false;
+      const editBtn = document.getElementById('editToggleBtn');
+      const saveBtn = document.getElementById('saveProfileBtn');
+      const saveBtnHero = document.getElementById('saveProfileBtnHero');
+      const editables = document.querySelectorAll('.editable');
+
+      function setEditMode(on) {
+        isEditing = on;
+        editBtn.textContent = on ? 'Batal Edit' : 'Edit Profil';
+        saveBtn.style.display = on ? 'inline-flex' : 'none';
+        saveBtnHero.style.display = on ? 'inline-flex' : 'none';
+
+        editables.forEach(el => {
+          if (on) {
+            const val = el.textContent.trim();
+            if (el.dataset.type === 'select') {
+              const options = (el.dataset.options || 'Perempuan|Laki-laki').split('|');
+              if (val && !options.some(o => o.toLowerCase() === val.toLowerCase()) && val !== '-') {
+                options.unshift(val);
+              }
+              const select = document.createElement('select');
+              select.className = 'info-input';
+              select.dataset.orig = val;
+              options.forEach(optVal => {
+                const opt = document.createElement('option');
+                opt.value = optVal;
+                opt.textContent = optVal;
+                if (optVal.toLowerCase() === val.toLowerCase()) opt.selected = true;
+                select.appendChild(opt);
+              });
+              el.textContent = '';
+              el.appendChild(select);
+            } else {
+              const input = document.createElement('input');
+              input.type = 'text';
+              input.className = 'info-input';
+              input.value = val === '-' ? '' : val;
+              input.dataset.orig = val;
+              el.textContent = '';
+              el.appendChild(input);
+            }
+          } else {
+            const control = el.querySelector('input, select');
+            if (control) el.textContent = control.dataset.orig;
+          }
+        });
+      }
+
+      async function saveProfileChanges() {
+        const dbPayload = {};
+        const localSaved = {};
+
+        editables.forEach(el => {
+          const control = el.querySelector('input, select');
+          if (!control) return;
+          const newVal = control.value.trim() || control.dataset.orig;
+          if (el.dataset.db === 'true') {
+            dbPayload[el.dataset.field] = newVal === '-' ? '' : newVal;
+          } else if (el.dataset.field) {
+            localSaved[el.dataset.field] = newVal;
+          }
+        });
+
+        saveBtn.disabled = true;
+        saveBtnHero.disabled = true;
+
+        try {
+          if (isLoggedIn && csrfToken) {
+            const res = await fetch('../backend/api/profile.php', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken,
+              },
+              body: JSON.stringify(dbPayload),
+            });
+            const result = await res.json();
+            if (!res.ok || !result.success) {
+              showToast(result.message || 'Gagal memperbarui data akademik.');
+              return;
+            }
+            const m = result.mahasiswa || {};
+            document.getElementById('infoNama').textContent = m.nama || dbPayload.nama;
+            document.getElementById('infoProdi').textContent = m.program_studi || dbPayload.program_studi;
+            document.getElementById('infoAngkatan').textContent = m.angkatan ? String(m.angkatan) : '-';
+            document.getElementById('infoKelas').textContent = m.kelas || '-';
+            applyHeroAndBadges(
+              m.nama || dbPayload.nama,
+              document.getElementById('infoNpm').textContent,
+              m.program_studi || dbPayload.program_studi,
+              m.angkatan ? String(m.angkatan) : '',
+              m.kelas || '',
+              m.status_aktif || 'aktif'
+            );
+          } else {
+            editables.forEach(el => {
+              if (el.dataset.db === 'true') {
+                const control = el.querySelector('input, select');
+                if (control) el.textContent = control.value.trim() || control.dataset.orig;
+              }
+            });
+            applyHeroAndBadges(
+              document.getElementById('infoNama').textContent,
+              document.getElementById('infoNpm').textContent,
+              document.getElementById('infoProdi').textContent,
+              document.getElementById('infoAngkatan').textContent,
+              document.getElementById('infoKelas').textContent,
+              document.getElementById('infoStatus').textContent
+            );
+          }
+
+          editables.forEach(el => {
+            if (el.dataset.db !== 'true') {
+              const control = el.querySelector('input, select');
+              if (control) el.textContent = control.value.trim() || control.dataset.orig;
+            }
+          });
+
+          try {
+            localStorage.setItem('profil_override_' + currentNpm, JSON.stringify(localSaved));
+          } catch (_) {}
+
+          isEditing = false;
+          editBtn.textContent = 'Edit Profil';
+          saveBtn.style.display = 'none';
+          saveBtnHero.style.display = 'none';
+          showToast(
+            isLoggedIn
+              ? 'Profil mahasiswa berhasil disimpan ke database.'
+              : 'Perubahan profil berhasil disimpan.'
+          );
+        } catch (_) {
+          showToast('Terjadi kesalahan saat menyimpan perubahan.');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtnHero.disabled = false;
+        }
+      }
+
+      editBtn.addEventListener('click', () => setEditMode(!isEditing));
+      saveBtn.addEventListener('click', saveProfileChanges);
+      saveBtnHero.addEventListener('click', saveProfileChanges);
+
+      // Modal ubah kata sandi (terhubung ke backend database)
+      const modal = document.getElementById('passwordModal');
+      const passwordFeedback = document.getElementById('passwordFeedback');
+      const savePasswordBtn = document.getElementById('savePasswordBtn');
+
+      function showPasswordFeedback(msg, isError) {
+        passwordFeedback.textContent = msg;
+        passwordFeedback.style.display = 'block';
+        passwordFeedback.style.background = isError ? '#fdeceb' : '#e4f4eb';
+        passwordFeedback.style.color = isError ? '#85241e' : '#185c3a';
+        passwordFeedback.style.border = isError ? '1px solid #f3c1bd' : '1px solid #b8dfc8';
+      }
+
+      function clearPasswordFeedback() {
+        passwordFeedback.textContent = '';
+        passwordFeedback.style.display = 'none';
+      }
+
+      const openModal = () => {
+        clearPasswordFeedback();
+        modal.classList.add('open');
+      };
+      const closeModal = () => {
+        clearPasswordFeedback();
+        modal.classList.remove('open');
+      };
+
+      document.getElementById('openPasswordModal').addEventListener('click', openModal);
+      document.getElementById('openPasswordModal2').addEventListener('click', openModal);
+      document.getElementById('closePasswordModal').addEventListener('click', closeModal);
+      modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+      document.getElementById('passwordForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        clearPasswordFeedback();
+
+        const oldPwd = document.getElementById('oldPwd').value;
+        const newPwd = document.getElementById('newPwd').value;
+        const confirmPwd = document.getElementById('confirmPwd').value;
+
+        if (newPwd.length < 8) {
+          showPasswordFeedback('Kata sandi baru minimal 8 karakter.', true);
+          return;
+        }
+        if (newPwd !== confirmPwd) {
+          showPasswordFeedback('Konfirmasi kata sandi baru tidak cocok.', true);
+          return;
+        }
+
+        if (!csrfToken) {
+          try {
+            const csrfRes = await fetch('../backend/api/csrf.php', { credentials: 'same-origin' });
+            const csrfData = await csrfRes.json();
+            if (csrfRes.ok && csrfData.success) {
+              csrfToken = csrfData.csrf_token || '';
+            } else {
+              showPasswordFeedback('Silakan login terlebih dahulu sebagai mahasiswa untuk mengubah kata sandi.', true);
+              return;
+            }
+          } catch (_) {
+            showPasswordFeedback('Tidak dapat terhubung ke server. Pastikan server PHP sedang berjalan.', true);
+            return;
+          }
+        }
+
+        savePasswordBtn.disabled = true;
+        savePasswordBtn.textContent = 'Menyimpan...';
+
+        try {
+          const res = await fetch('../backend/api/change-password.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-Token': csrfToken,
+            },
+            body: JSON.stringify({
+              current_password: oldPwd,
+              new_password: newPwd,
+              confirm_password: confirmPwd,
+            }),
+          });
+          const result = await res.json();
+
+          if (!res.ok || !result.success) {
+            showPasswordFeedback(result.message || 'Gagal memperbarui kata sandi.', true);
+            return;
+          }
+
+          e.target.reset();
+          closeModal();
+          showToast(result.message || 'Kata sandi berhasil diperbarui.');
+        } catch (_) {
+          showPasswordFeedback('Terjadi kesalahan saat menghubungi server.', true);
+        } finally {
+          savePasswordBtn.disabled = false;
+          savePasswordBtn.textContent = 'Simpan';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

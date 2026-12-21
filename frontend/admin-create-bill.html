@@ -6,15 +6,17 @@
   <title>Buat Tagihan Baru - Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cinzel:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --green: #1c4a3c;
       --green-dark: #143629;
       --gold: #8a6d3b;
+      --gold-soft: #e9dfae;
       --text: #1f1f1f;
-      --muted: #6f6f6f;
-      --card: rgba(255, 253, 246, .94);
+      --muted: #66635b;
+      --line: #ddd7c9;
+      --card: rgba(255, 253, 246, 0.94);
     }
     * { box-sizing: border-box; }
     html, body { min-height: 100%; }
@@ -23,171 +25,350 @@
       min-height: 100vh;
       background: #d9cf9d;
       color: var(--text);
-      font: 15px Inter, sans-serif;
+      font: 14.5px "Inter", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
+
+    /* ---------- LAYOUT ---------- */
     .page {
       position: relative;
       display: grid;
-      grid-template-columns: 1fr minmax(380px, 34vw);
-      align-items: center;
-      gap: 4vw;
+      grid-template-columns: minmax(280px, 0.85fr) minmax(460px, 1.15fr);
+      align-items: start;
+      gap: clamp(28px, 4.5vw, 64px);
       min-height: 100vh;
-      padding: 0 6vw 0 0;
-      background: url("assets/kampus.jpeg") center/cover no-repeat;
+      padding: clamp(28px, 4vw, 52px) clamp(20px, 5vw, 72px);
+      background: url("assets/kampus.jpeg") center/cover no-repeat fixed;
       isolation: isolate;
     }
     .page::before {
-      position: absolute;
+      position: fixed;
       inset: 0;
       z-index: -2;
       content: "";
-      background: linear-gradient(115deg, transparent 45%, rgba(236,226,170,.55) 80%, rgba(214,196,120,.75));
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255, 252, 240, 0.35), transparent 50%),
+        linear-gradient(120deg, rgba(20, 54, 41, 0.2) 0%, rgba(236, 226, 170, 0.52) 55%, rgba(214, 196, 120, 0.82) 100%);
     }
-    .brand { justify-self: center; padding-left: 4vw; text-align: center; transform: translateY(-3%); }
-    .brand img { display: block; width: clamp(160px, 18vw, 220px); height: auto; margin: 0 auto 24px; filter: drop-shadow(0 6px 16px rgba(0,0,0,.25)); }
-    .brand h1 { margin: 0; color: #2a1f0f; font: 600 clamp(32px, 4.5vw, 56px) Cinzel, serif; letter-spacing: .07em; line-height: 1.08; text-shadow: 0 2px 12px rgba(255,255,255,.7); }
-    .brand p { margin-top: 12px; color: #2a1f0f; font-size: clamp(14px, 1.6vw, 20px); font-weight: 500; letter-spacing: .04em; }
+    .page::after {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      content: "";
+      background: rgba(255, 252, 240, 0.08);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+
+    /* ---------- BRAND (KIRI STICKY) ---------- */
+    .brand {
+      position: sticky;
+      top: 48px;
+      justify-self: center;
+      text-align: center;
+      padding: 36px 28px;
+      border-radius: 24px;
+      max-width: 400px;
+      background: rgba(255, 253, 246, 0.34);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 20px 50px rgba(45, 36, 14, 0.14);
+    }
+    .brand img {
+      display: block;
+      width: clamp(130px, 13vw, 175px);
+      height: auto;
+      margin: 0 auto 20px;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.24));
+    }
+    .brand h1 {
+      margin: 0;
+      color: var(--green-dark);
+      font: 600 clamp(24px, 2.7vw, 34px) "Cinzel", serif;
+      letter-spacing: 0.06em;
+      line-height: 1.2;
+      text-shadow: 0 2px 12px rgba(255, 255, 255, 0.65);
+    }
+    .brand p {
+      margin: 12px 0 0;
+      color: #2f2616;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    /* ---------- CARD ---------- */
     .card {
+      width: 100%;
+      max-width: 720px;
+      justify-self: center;
       background: var(--card);
-      border: 1px solid rgba(255,255,255,.6);
-      border-radius: 18px;
-      box-shadow: 0 20px 50px rgba(90,70,20,.18);
-      padding: 32px 40px;
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      border-top: 4px solid var(--gold);
+      border-radius: 22px;
+      box-shadow:
+        0 24px 60px rgba(55, 42, 16, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      padding: clamp(24px, 3vw, 38px) clamp(22px, 3.2vw, 40px);
     }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(28, 74, 60, 0.07);
+      border: 1px solid rgba(28, 74, 60, 0.12);
+      color: var(--green-dark);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 20px;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+    .back-link:hover {
+      background: rgba(28, 74, 60, 0.13);
+      border-color: rgba(28, 74, 60, 0.22);
+      transform: translateX(-2px);
+    }
+
     .card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      padding-bottom: 18px;
       margin-bottom: 24px;
+      border-bottom: 1px solid rgba(138, 109, 59, 0.18);
     }
     .card-title {
+      margin: 0;
       color: var(--green-dark);
-      font: 600 23px Cinzel, serif;
-      letter-spacing: .04em;
+      font: 600 clamp(21px, 2vw, 26px) "Cinzel", serif;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    .form-group {
+    .card-title::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 26px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--gold), var(--green));
+    }
+
+    /* ---------- ALERT MESSAGE ---------- */
+    .message {
+      padding: 13px 16px;
+      border-radius: 12px;
       margin-bottom: 20px;
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.45;
     }
+    .message:empty { display: none; padding: 0; margin: 0; border: 0; }
+    .message.success {
+      background: #e6f5ec;
+      color: #155733;
+      border: 1px solid #b8e2c8;
+    }
+    .message.error {
+      background: #fdeceb;
+      color: #7d221c;
+      border: 1px solid #f4c4c0;
+    }
+
+    /* ---------- FORM GRID (CSS ONLY, STRUKTUR HTML TETAP) ---------- */
+    #createBillForm {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 20px;
+    }
+    #createBillForm .form-group {
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Buat Nama Komponen, Upload Dokumen, dan Tombol Aksi selebar penuh */
+    #createBillForm .form-group:nth-of-type(6),
+    #createBillForm .form-group:nth-of-type(9),
+    #createBillForm .form-actions {
+      grid-column: 1 / -1;
+    }
+
     .form-group label {
       display: block;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       font-weight: 600;
       color: var(--green-dark);
-      font-size: 14px;
+      font-size: 13px;
+      letter-spacing: 0.01em;
     }
     .form-group input,
     .form-group select {
       width: 100%;
-      padding: 12px 16px;
-      border: 1px solid #dcd8cc;
-      border-radius: 10px;
-      font-size: 14px;
-      background: #fff;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      height: 46px;
+      padding: 0 15px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      font: 400 14px "Inter", sans-serif;
+      color: var(--text);
+      background-color: #fff;
+      box-shadow: 0 1px 2px rgba(20, 30, 20, 0.03);
+      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+    }
+    .form-group select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 40px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238a6d3b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+    .form-group input::placeholder {
+      color: #969186;
+    }
+    .form-group input:hover,
+    .form-group select:hover {
+      border-color: #c5bba5;
     }
     .form-group input:focus,
     .form-group select:focus {
       outline: none;
       border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(138, 109, 59, 0.15);
+      background-color: #fffefb;
+      box-shadow: 0 0 0 4px rgba(138, 109, 59, 0.14);
     }
     .form-group .hint {
-      font-size: 12px;
+      font-size: 11.8px;
+      line-height: 1.4;
       color: var(--muted);
       margin-top: 6px;
     }
-    .form-actions {
-      display: flex;
-      gap: 12px;
-      margin-top: 32px;
-    }
-    .button {
-      padding: 12px 24px;
-      border: none;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
-    }
-    .button:hover {
-      transform: translateY(-1px);
-    }
-    .button-primary {
-      background: var(--green);
-      color: white;
-    }
-    .button-primary:hover {
-      background: var(--green-dark);
-    }
-    .button-secondary {
-      background: #666;
-      color: white;
-    }
-    .button-secondary:hover {
-      background: #555;
-    }
-    .message {
-      padding: 14px 18px;
-      border-radius: 10px;
-      margin-bottom: 20px;
-      font-size: 14px;
-    }
-    .message.success {
-      background: #d4edda;
-      color: #155724;
-      border: 1px solid #c3e6cb;
-    }
-    .message.error {
-      background: #f8d7da;
-      color: #721c24;
-      border: 1px solid #f5c6cb;
-    }
+
+    /* ---------- FILE UPLOAD ---------- */
     .file-upload {
-      border: 2px dashed #dcd8cc;
-      padding: 24px;
+      position: relative;
+      border: 2px dashed #cfc6b2;
+      padding: 26px 20px;
       text-align: center;
-      border-radius: 10px;
+      border-radius: 14px;
       cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
-      background: #fff;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      background: linear-gradient(180deg, #fffefb 0%, #f8f5ec 100%);
+    }
+    .file-upload::before {
+      content: "";
+      display: block;
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 10px;
+      border-radius: 12px;
+      background:
+        rgba(28, 74, 60, 0.08)
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%231c4a3c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='17 8 12 3 7 8'/%3E%3Cline x1='12' y1='3' x2='12' y2='15'/%3E%3C/svg%3E")
+        center/22px no-repeat;
     }
     .file-upload:hover {
       border-color: var(--gold);
-      background: rgba(138, 109, 59, 0.05);
+      background: linear-gradient(180deg, #fffdf5 0%, #f4ecd7 100%);
+      box-shadow: 0 6px 18px rgba(138, 109, 59, 0.12);
     }
     .file-upload input[type="file"] {
       display: none;
     }
     .file-upload p {
       margin: 0;
-      color: var(--muted);
+      color: var(--green-dark);
       font-size: 13px;
+      font-weight: 500;
+      word-break: break-word;
     }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 13px;
-      margin-bottom: 16px;
+
+    /* ---------- BUTTONS ---------- */
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(138, 109, 59, 0.16);
     }
-    .back-link:hover {
-      color: var(--green);
+    .button {
+      height: 48px;
+      padding: 0 28px;
+      border: none;
+      border-radius: 12px;
+      font: 600 14px "Inter", sans-serif;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, filter 0.2s, background 0.2s;
     }
-    @media (max-width: 900px) {
+    .button:hover {
+      transform: translateY(-1px);
+    }
+    .button:active {
+      transform: translateY(0);
+    }
+    .button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+      transform: none;
+    }
+    .button-primary {
+      flex: 1;
+      background: linear-gradient(180deg, #255a49 0%, var(--green-dark) 100%);
+      color: #f3ecc8;
+      box-shadow: 0 8px 18px rgba(20, 54, 41, 0.26);
+    }
+    .button-primary:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 12px 24px rgba(20, 54, 41, 0.32);
+    }
+    .button-secondary {
+      background: #efeae0;
+      color: #3d3a33;
+      border: 1px solid #d8d1c1;
+    }
+    .button-secondary:hover {
+      background: #e5dfd1;
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 960px) {
       .page {
         grid-template-columns: 1fr;
-        padding: 20px;
+        padding: 24px 18px 40px;
         gap: 20px;
       }
       .brand {
-        padding-left: 0;
-        transform: none;
+        position: static;
+        max-width: 100%;
+        padding: 22px 20px;
       }
+      .brand img {
+        width: 100px;
+        margin-bottom: 12px;
+      }
+    }
+    @media (max-width: 600px) {
       .card {
-        padding: 24px;
+        padding: 22px 18px;
+      }
+      #createBillForm {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .form-actions {
+        flex-direction: column;
+      }
+      .button {
+        width: 100%;
       }
     }
   </style>
@@ -195,7 +376,7 @@
 <body>
   <div class="page">
     <div class="brand">
-      <img src="assets/logo.png" alt="Logo Kampus">
+      <img src="assets/curug.png" alt="Logo Kampus">
       <h1>Sistem Biaya Mahasiswa</h1>
       <p>Manajemen Tagihan & Pembayaran</p>
     </div>

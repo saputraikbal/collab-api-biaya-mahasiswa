@@ -32,42 +32,67 @@ if ($secretKey === '') {
     exit;
 }
 
-$verifyUrl = 'https://www.google.com/recaptcha/api/siteverify';
+$verifyUrls = [
+    'https://www.google.com/recaptcha/api/siteverify',
+    'https://www.recaptcha.net/recaptcha/api/siteverify',
+];
 $postFields = http_build_query([
     'secret'   => $secretKey,
     'response' => $recaptchaToken,
     'remoteip' => $_SERVER['REMOTE_ADDR'] ?? '',
 ]);
 
-$verifyResponse = null;
+$verifyResponse = false;
+$curlError = '';
 
 if (function_exists('curl_init')) {
-    $ch = curl_init($verifyUrl);
-    curl_setopt_array($ch, [
-        CURLOPT_POST           => true,
-        CURLOPT_POSTFIELDS     => $postFields,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 10,
-    ]);
-    $verifyResponse = curl_exec($ch);
-    curl_close($ch);
+    foreach ($verifyUrls as $verifyUrl) {
+        $ch = curl_init($verifyUrl);
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => $postFields,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 4,
+            CURLOPT_TIMEOUT        => 6,
+            CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4,
+        ]);
+        $verifyResponse = curl_exec($ch);
+        $curlError = curl_error($ch);
+        curl_close($ch);
+
+        if (is_string($verifyResponse) && $verifyResponse !== '') {
+            break;
+        }
+    }
 } else {
     $context = stream_context_create([
         'http' => [
             'method'  => 'POST',
             'header'  => "Content-type: application/x-www-form-urlencoded\r\n",
             'content' => $postFields,
-            'timeout' => 10,
+            'timeout' => 6,
         ],
     ]);
-    $verifyResponse = @file_get_contents($verifyUrl, false, $context);
+    $verifyResponse = @file_get_contents($verifyUrls[0], false, $context);
+    if (!is_string($verifyResponse) || $verifyResponse === '') {
+        $verifyResponse = @file_get_contents($verifyUrls[1], false, $context);
+    }
 }
 
 $verifyData = is_string($verifyResponse) ? json_decode($verifyResponse, true) : null;
 
-if (!is_array($verifyData) || empty($verifyData['success'])) {
+if (!is_array($verifyData)) {
+    if ($curlError !== '') {
+        error_log('reCAPTCHA siteverify error: ' . $curlError);
+    }
+    http_response_code(502);
+    echo json_encode(['success' => false, 'message' => 'Gagal menghubungi server verifikasi reCAPTCHA. Periksa koneksi internet server.']);
+    exit;
+}
+
+if (empty($verifyData['success'])) {
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'Verifikasi reCAPTCHA gagal. Silakan coba lagi.']);
+    echo json_encode(['success' => false, 'message' => 'Verifikasi reCAPTCHA gagal atau kedaluwarsa. Silakan centang ulang reCAPTCHA.']);
     exit;
 }
 
