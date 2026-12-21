@@ -45,13 +45,14 @@ try {
     if ($method === 'POST') {
         $input = json_decode(file_get_contents('php://input'), true);
         
-        $tagihan_id = $input['tagihan_id'] ?? null;
+        $komponen_biaya_id = $input['tagihan_id'] ?? null;
         $metode_pembayaran = $input['metode_pembayaran'] ?? null;
         $jumlah = $input['jumlah'] ?? null;
         $rekening_id = $input['rekening_id'] ?? null;
+        $cicilan_id = $input['cicilan_id'] ?? null;
         
         // Validasi
-        if (!$tagihan_id || !$metode_pembayaran || !$jumlah) {
+        if (!$komponen_biaya_id || !$metode_pembayaran || !$jumlah) {
             echo json_encode(['success' => false, 'message' => 'Data pembayaran tidak lengkap']);
             exit;
         }
@@ -84,7 +85,7 @@ try {
         
         $item_details = [
             [
-                'id' => $tagihan_id,
+                'id' => $komponen_biaya_id,
                 'price' => (int)$jumlah,
                 'quantity' => 1,
                 'name' => $metode_pembayaran
@@ -105,12 +106,13 @@ try {
         // Simpan transaksi ke database
         $stmt = $pdo->prepare("
             INSERT INTO transaksi 
-            (mahasiswa_id, tagihan_id, order_id, metode_pembayaran, jumlah, rekening_id, status, payment_url, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, NOW())
+            (mahasiswa_id, komponen_biaya_id, cicilan_id, order_id, metode_pembayaran, jumlah, rekening_id, status, payment_url, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, NOW())
         ");
         $stmt->execute([
             $mahasiswa_id,
-            $tagihan_id,
+            $komponen_biaya_id,
+            $cicilan_id,
             $order_id,
             $metode_pembayaran,
             $jumlah,
@@ -152,13 +154,15 @@ try {
             
             $new_status = $status_map[$status->transaction_status] ?? 'pending';
             
-            // Ambil mahasiswa_id dari transaksi untuk update
-            $stmt = $pdo->prepare("SELECT mahasiswa_id, tagihan_id FROM transaksi WHERE order_id = ?");
+            // Ambil mahasiswa_id dan komponen_biaya_id dari transaksi untuk update
+            $stmt = $pdo->prepare("SELECT mahasiswa_id, komponen_biaya_id, cicilan_id FROM transaksi WHERE order_id = ?");
             $stmt->execute([$order_id]);
             $transaksi = $stmt->fetch(PDO::FETCH_ASSOC);
             
             if ($transaksi) {
                 $mahasiswa_id = $transaksi['mahasiswa_id'];
+                $komponen_biaya_id = $transaksi['komponen_biaya_id'];
+                $cicilan_id = $transaksi['cicilan_id'];
                 
                 $stmt = $pdo->prepare("
                     UPDATE transaksi 
@@ -177,30 +181,35 @@ try {
                     $order_id
                 ]);
                 
-                // Jika pembayaran sukses, update tagihan dan cicilan
+                // Jika pembayaran sukses, update komponen_biaya dan cicilan
                 if ($new_status === 'success') {
                     // Ambil jumlah pembayaran dari transaksi
                     $stmt = $pdo->prepare("SELECT jumlah FROM transaksi WHERE order_id = ?");
                     $stmt->execute([$order_id]);
                     $transaksi_jumlah = $stmt->fetchColumn();
                     
-                    // Update status tagihan dan tambahkan ke sudah_dibayar
+                    // Update status komponen_biaya dan tambahkan ke sudah_dibayar
                     $stmt = $pdo->prepare("
-                        UPDATE biaya_mahasiswa 
-                        SET status_pembayaran = 'LUNAS',
-                            sudah_dibayar = sudah_dibayar + ?,
+                        UPDATE komponen_biaya 
+                        SET sudah_dibayar = sudah_dibayar + ?,
+                            status_pembayaran = CASE 
+                                WHEN sudah_dibayar + ? >= nominal THEN 'LUNAS'
+                                ELSE 'CICILAN'
+                            END,
                             updated_at = NOW()
                         WHERE id = ? AND mahasiswa_id = ?
                     ");
-                    $stmt->execute([$transaksi_jumlah, $transaksi['tagihan_id'], $mahasiswa_id]);
+                    $stmt->execute([$transaksi_jumlah, $transaksi_jumlah, $komponen_biaya_id, $mahasiswa_id]);
                     
-                    // Update cicilan jika ada
-                    $stmt = $pdo->prepare("
-                        UPDATE cicilan 
-                        SET status = 'lunas', updated_at = NOW()
-                        WHERE tagihan_id = ? AND mahasiswa_id = ?
-                    ");
-                    $stmt->execute([$transaksi['tagihan_id'], $mahasiswa_id]);
+                    // Update cicilan jika pembayaran untuk cicilan
+                    if ($cicilan_id) {
+                        $stmt = $pdo->prepare("
+                            UPDATE cicilan 
+                            SET status_pembayaran = 'LUNAS', updated_at = NOW()
+                            WHERE id = ? AND mahasiswa_id = ?
+                        ");
+                        $stmt->execute([$cicilan_id, $mahasiswa_id]);
+                    }
                 }
             }
             

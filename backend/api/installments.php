@@ -30,65 +30,67 @@ if (!isset($_SESSION['mahasiswa']['id'])) {
 $mahasiswa_id = $_SESSION['mahasiswa']['id'];
 
 try {
-    // Ambil semua biaya_mahasiswa mahasiswa
+    // Ambil semua komponen biaya yang statusnya CICILAN
     $stmt = $pdo->prepare("
         SELECT 
-            b.id as tagihan_id,
-            b.mahasiswa_id,
-            b.semester,
-            b.tahun_ajaran,
-            b.total_biaya,
-            b.sudah_dibayar,
-            b.sisa_biaya,
-            b.status_pembayaran,
-            b.created_at,
-            COALESCE(SUM(t.jumlah), 0) as total_dibayar_transaksi
-        FROM biaya_mahasiswa b
-        LEFT JOIN transaksi t ON b.id = t.tagihan_id AND t.status = 'success'
-        WHERE b.mahasiswa_id = ?
-        GROUP BY b.id
-        ORDER BY 
-            CASE b.status_pembayaran
-                WHEN 'BELUM_BAYAR' THEN 1
-                WHEN 'CICILAN' THEN 2
-                WHEN 'LUNAS' THEN 3
-                ELSE 4
-            END,
-            b.created_at DESC
+            kb.id,
+            kb.nama_komponen,
+            kb.semester,
+            kb.tahun_ajaran,
+            kb.nominal as total_nominal,
+            kb.sudah_dibayar,
+            kb.sisa_biaya,
+            kb.status_pembayaran
+        FROM komponen_biaya kb
+        WHERE kb.mahasiswa_id = ? AND kb.status_pembayaran = 'CICILAN'
+        ORDER BY kb.semester DESC, kb.tahun_ajaran DESC, kb.nama_komponen ASC
     ");
     $stmt->execute([$mahasiswa_id]);
-    $biayas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $komponens = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
     // Format data untuk frontend
     $formatted_installments = [];
     
-    foreach ($biayas as $biaya) {
-        $total_dibayar = (int)$biaya['sudah_dibayar'];
-        $total_jumlah = (int)$biaya['total_biaya'];
+    foreach ($komponens as $kb) {
+        // Cek apakah ada cicilan yang disetujui untuk komponen ini
+        $stmtCicilan = $pdo->prepare("
+            SELECT COUNT(*) as total,
+                   SUM(CASE WHEN status_pembayaran = 'LUNAS' THEN 1 ELSE 0 END) as dibayar
+            FROM cicilan
+            WHERE komponen_biaya_id = ? AND status_pengajuan = 'DISETUJUI'
+        ");
+        $stmtCicilan->execute([$kb['id']]);
+        $cicilanStats = $stmtCicilan->fetch(PDO::FETCH_ASSOC);
         
-        // Hitung persentase progress
-        $percentage = $total_jumlah > 0 ? round(($total_dibayar / $total_jumlah) * 100, 0) : 0;
+        $total_cicilan = (int)$cicilanStats['total'];
+        $cicilan_dibayar = (int)$cicilanStats['dibayar'];
         
-        // Hitung sisa tagihan
-        $sisa_tagihan = (int)$biaya['sisa_biaya'];
+        // Jika tidak ada cicilan di tabel cicilan, anggap 1 cicilan
+        if ($total_cicilan === 0) {
+            $total_cicilan = 1;
+            $cicilan_dibayar = $kb['sudah_dibayar'] > 0 ? 0 : 0;
+        }
         
-        // Nama tagihan dari semester dan tahun ajaran
-        $nama_tagihan = "Semester {$biaya['semester']} - {$biaya['tahun_ajaran']}";
+        // Hitung persentase progress berdasarkan nominal yang sudah dibayar
+        $percentage = $kb['total_nominal'] > 0 ? round(($kb['sudah_dibayar'] / $kb['total_nominal']) * 100, 0) : 0;
+        
+        // Nama tagihan dari komponen, semester, dan tahun ajaran
+        $nama_tagihan = "{$kb['nama_komponen']} (Semester {$kb['semester']} - {$kb['tahun_ajaran']})";
         
         $formatted_installments[] = [
-            'id' => $biaya['tagihan_id'],
-            'tagihan_id' => $biaya['tagihan_id'],
+            'id' => $kb['id'],
+            'tagihan_id' => $kb['id'],
             'nama_tagihan' => $nama_tagihan,
-            'total_jumlah' => $total_jumlah,
-            'jumlah_cicilan' => 1, // Default 1 for now
-            'cicilan_ke' => 1,
-            'total_dibayar' => $total_dibayar,
-            'sisa_tagihan' => $sisa_tagihan,
-            'cicilan_dibayar' => $percentage >= 100 ? 1 : 0,
-            'cicilan_total' => 1,
+            'total_jumlah' => (float)$kb['total_nominal'],
+            'jumlah_cicilan' => $total_cicilan,
+            'cicilan_ke' => $cicilan_dibayar + 1,
+            'total_dibayar' => (float)$kb['sudah_dibayar'],
+            'sisa_tagihan' => (float)$kb['sisa_biaya'],
+            'cicilan_dibayar' => $cicilan_dibayar,
+            'cicilan_total' => $total_cicilan,
             'percentage' => $percentage,
-            'status' => $biaya['status_pembayaran'],
-            'created_at' => $biaya['created_at']
+            'status' => $kb['status_pembayaran'],
+            'created_at' => null
         ];
     }
     

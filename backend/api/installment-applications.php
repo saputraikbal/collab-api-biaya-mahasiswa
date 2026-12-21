@@ -16,70 +16,69 @@ try {
     $pdo = apiDatabase();
 
     if ($method === 'GET') {
-        $stmt = $pdo->prepare(
-            'SELECT a.id, a.tagihan_id, a.alasan, a.jumlah_cicilan_diminta, a.status,
-                    a.jumlah_cicilan_disetujui, a.tanggal_cicilan_pertama,
-                    a.alasan_penolakan, a.created_at, a.reviewed_at,
-                    b.semester, b.tahun_ajaran, b.total_biaya, b.sisa_biaya
-             FROM pengajuan_cicilan a
-             JOIN biaya_mahasiswa b ON b.id = a.tagihan_id
-             WHERE a.mahasiswa_id = :mahasiswa_id
-             ORDER BY a.created_at DESC'
-        );
-        $stmt->execute(['mahasiswa_id' => $student['id']]);
-        $applications = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        $schedules = [];
-        if ($applications) {
-            $scheduleStmt = $pdo->prepare(
-                'SELECT j.pengajuan_id, j.cicilan_ke, j.nominal, j.jatuh_tempo, j.status
-                 FROM jadwal_cicilan j
-                 JOIN pengajuan_cicilan a ON a.id = j.pengajuan_id
-                 WHERE a.mahasiswa_id = :mahasiswa_id
-                 ORDER BY j.pengajuan_id, j.cicilan_ke'
-            );
-            $scheduleStmt->execute(['mahasiswa_id' => $student['id']]);
-            foreach ($scheduleStmt->fetchAll(PDO::FETCH_ASSOC) as $schedule) {
-                $schedules[$schedule['pengajuan_id']][] = [
-                    'cicilan_ke' => (int)$schedule['cicilan_ke'],
-                    'nominal' => (float)$schedule['nominal'],
-                    'jatuh_tempo' => $schedule['jatuh_tempo'],
-                    'status' => $schedule['status'],
-                ];
-            }
+        // Get semester filter parameter
+        $semesterFilter = isset($_GET['semester']) ? (int)$_GET['semester'] : null;
+        
+        // Build query with optional semester filter
+        $whereClause = "c.mahasiswa_id = :mahasiswa_id";
+        $params = ['mahasiswa_id' => $student['id']];
+        
+        if ($semesterFilter !== null) {
+            $whereClause .= " AND kb.semester = :semester";
+            $params['semester'] = $semesterFilter;
         }
+        
+        // Ambil cicilan dari tabel cicilan baru
+        $stmt = $pdo->prepare(
+            "SELECT c.id, c.komponen_biaya_id, c.status_pengajuan, c.nomor_cicilan,
+                    c.nominal, c.jatuh_tempo, c.status_pembayaran, c.alasan,
+                    c.alasan_penolakan, c.created_at, c.admin_reviewed_at,
+                    kb.semester, kb.tahun_ajaran, kb.nama_komponen, kb.sisa_biaya
+             FROM cicilan c
+             JOIN komponen_biaya kb ON kb.id = c.komponen_biaya_id
+             WHERE $whereClause
+             ORDER BY c.created_at DESC"
+        );
+        $stmt->execute($params);
+        $applications = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $eligibleStmt = $pdo->prepare(
-            "SELECT b.id, b.semester, b.tahun_ajaran, b.sisa_biaya
-             FROM biaya_mahasiswa b
-             WHERE b.mahasiswa_id = :mahasiswa_id
-               AND b.sisa_biaya > 0
+            "SELECT kb.id, kb.semester, kb.tahun_ajaran, kb.nama_komponen, kb.sisa_biaya
+             FROM komponen_biaya kb
+             WHERE kb.mahasiswa_id = :mahasiswa_id
+               AND kb.sisa_biaya > 0
+               AND kb.status_pembayaran = 'BELUM_BAYAR'
                AND NOT EXISTS (
-                   SELECT 1 FROM pengajuan_cicilan a
-                   WHERE a.tagihan_id = b.id
-                     AND a.status IN ('MENUNGGU', 'DISETUJUI')
+                   SELECT 1 FROM cicilan c
+                   WHERE c.komponen_biaya_id = kb.id
+                     AND c.status_pengajuan IN ('MENUNGGU', 'DISETUJUI')
                )
-             ORDER BY b.jatuh_tempo IS NULL, b.jatuh_tempo, b.semester"
+             ORDER BY kb.jatuh_tempo IS NULL, kb.jatuh_tempo, kb.semester"
         );
         $eligibleStmt->execute(['mahasiswa_id' => $student['id']]);
         $eligibleBills = array_map(static function (array $bill): array {
             return [
                 'id' => (int)$bill['id'],
-                'nama_tagihan' => apiBillName($bill),
+                'semester' => (int)$bill['semester'],
+                'nama_komponen' => $bill['nama_komponen'],
+                'nama_tagihan' => $bill['nama_komponen'] . ' (Semester ' . $bill['semester'] . ' - ' . $bill['tahun_ajaran'] . ')',
                 'sisa_tagihan' => (float)$bill['sisa_biaya'],
             ];
         }, $eligibleStmt->fetchAll(PDO::FETCH_ASSOC));
 
+        // Static semesters 1-8 for filter dropdown
+        $availableSemesters = [1, 2, 3, 4, 5, 6, 7, 8];
+
         foreach ($applications as &$application) {
             $application['id'] = (int)$application['id'];
-            $application['tagihan_id'] = (int)$application['tagihan_id'];
-            $application['nama_tagihan'] = apiBillName($application);
+            $application['komponen_biaya_id'] = (int)$application['komponen_biaya_id'];
+            $application['nama_tagihan'] = $application['nama_komponen'] . ' (Semester ' . $application['semester'] . ' - ' . $application['tahun_ajaran'] . ')';
             $application['sisa_tagihan'] = (float)$application['sisa_biaya'];
-            $application['jumlah_cicilan_diminta'] = (int)$application['jumlah_cicilan_diminta'];
-            $application['jumlah_cicilan_disetujui'] = $application['jumlah_cicilan_disetujui'] === null
-                ? null
-                : (int)$application['jumlah_cicilan_disetujui'];
-            $application['jadwal'] = $schedules[$application['id']] ?? [];
-            unset($application['semester'], $application['tahun_ajaran'], $application['total_biaya'], $application['sisa_biaya']);
+            $application['jumlah_cicilan_diminta'] = (int)$application['nomor_cicilan'];
+            $application['jumlah_cicilan_disetujui'] = $application['status_pengajuan'] === 'DISETUJUI' ? (int)$application['nomor_cicilan'] : null;
+            $application['status'] = $application['status_pengajuan'];
+            $application['jadwal'] = []; // Empty array for new structure
+            unset($application['semester'], $application['tahun_ajaran'], $application['nama_komponen'], $application['sisa_biaya'], $application['status_pengajuan']);
         }
         unset($application);
 
@@ -87,28 +86,38 @@ try {
             'success' => true,
             'data' => $applications,
             'eligible_bills' => $eligibleBills,
+            'available_semesters' => $availableSemesters,
         ]);
     }
 
     $payload = apiReadJson();
-    $billId = filter_var($payload['tagihan_id'] ?? null, FILTER_VALIDATE_INT);
+    $komponenBillId = filter_var($payload['tagihan_id'] ?? null, FILTER_VALIDATE_INT);
     $requestedCount = filter_var($payload['jumlah_cicilan'] ?? null, FILTER_VALIDATE_INT);
     $reason = trim((string)($payload['alasan'] ?? ''));
-    if (!$billId || $billId < 1 || !$requestedCount || $requestedCount < 2 || $requestedCount > 12 ||
-        strlen($reason) < 10 || strlen($reason) > 500) {
+    $firstDueDate = trim((string)($payload['tanggal_cicilan_pertama'] ?? ''));
+    
+    if (!$komponenBillId || $komponenBillId < 1 || !$requestedCount || $requestedCount < 2 || $requestedCount > 12 || empty($firstDueDate)) {
         apiRespond(422, [
             'success' => false,
-            'message' => 'Pilih tagihan, jumlah cicilan 2–12, dan alasan 10–500 karakter.',
+            'message' => 'Pilih tagihan, jumlah cicilan 2–12, dan tanggal jatuh tempo pertama.',
+        ]);
+    }
+    
+    // Validate date format
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $firstDueDate)) {
+        apiRespond(422, [
+            'success' => false,
+            'message' => 'Format tanggal jatuh tempo tidak valid.',
         ]);
     }
 
     $pdo->beginTransaction();
     $billStmt = $pdo->prepare(
-        'SELECT id, sisa_biaya FROM biaya_mahasiswa
-         WHERE id = :tagihan_id AND mahasiswa_id = :mahasiswa_id
+        'SELECT id, sisa_biaya FROM komponen_biaya
+         WHERE id = :komponen_biaya_id AND mahasiswa_id = :mahasiswa_id
          FOR UPDATE'
     );
-    $billStmt->execute(['tagihan_id' => $billId, 'mahasiswa_id' => $student['id']]);
+    $billStmt->execute(['komponen_biaya_id' => $komponenBillId, 'mahasiswa_id' => $student['id']]);
     $bill = $billStmt->fetch(PDO::FETCH_ASSOC);
     if (!$bill || (float)$bill['sisa_biaya'] <= 0) {
         $pdo->rollBack();
@@ -116,27 +125,49 @@ try {
     }
 
     $activeStmt = $pdo->prepare(
-        "SELECT id FROM pengajuan_cicilan
-         WHERE tagihan_id = :tagihan_id AND status IN ('MENUNGGU', 'DISETUJUI')
+        "SELECT id FROM cicilan
+         WHERE komponen_biaya_id = :komponen_biaya_id AND status_pengajuan IN ('MENUNGGU', 'DISETUJUI')
          LIMIT 1"
     );
-    $activeStmt->execute(['tagihan_id' => $billId]);
+    $activeStmt->execute(['komponen_biaya_id' => $komponenBillId]);
     if ($activeStmt->fetchColumn()) {
         $pdo->rollBack();
         apiRespond(409, ['success' => false, 'message' => 'Tagihan ini sudah memiliki pengajuan cicilan yang aktif.']);
     }
 
-    $insert = $pdo->prepare(
-        "INSERT INTO pengajuan_cicilan
-            (mahasiswa_id, tagihan_id, alasan, jumlah_cicilan_diminta)
-         VALUES (:mahasiswa_id, :tagihan_id, :alasan, :jumlah_cicilan)"
+    // Calculate installment amount
+    $installmentAmount = (float)$bill['sisa_biaya'] / $requestedCount;
+
+    // Insert cicilan records for each installment
+    for ($i = 1; $i <= $requestedCount; $i++) {
+        $dueDate = date('Y-m-d', strtotime($firstDueDate . ' +' . ($i - 1) . ' months'));
+        $insert = $pdo->prepare(
+            "INSERT INTO cicilan
+                (komponen_biaya_id, mahasiswa_id, status_pengajuan, nomor_cicilan, nominal, jatuh_tempo, status_pembayaran)
+             VALUES (:komponen_biaya_id, :mahasiswa_id, :status_pengajuan, :nomor_cicilan, :nominal, :jatuh_tempo, :status_pembayaran)"
+        );
+        $insert->execute([
+            'komponen_biaya_id' => $komponenBillId,
+            'mahasiswa_id' => $student['id'],
+            'status_pengajuan' => 'MENUNGGU',
+            'nomor_cicilan' => $i,
+            'nominal' => $installmentAmount,
+            'jatuh_tempo' => $dueDate,
+            'status_pembayaran' => 'BELUM_DIBAYAR',
+        ]);
+    }
+    
+    // Update komponen_biaya status to CICILAN
+    $updateStatus = $pdo->prepare(
+        "UPDATE komponen_biaya
+         SET status_pembayaran = 'CICILAN'
+         WHERE id = :komponen_biaya_id AND mahasiswa_id = :mahasiswa_id"
     );
-    $insert->execute([
-        'mahasiswa_id' => $student['id'],
-        'tagihan_id' => $billId,
-        'alasan' => $reason,
-        'jumlah_cicilan' => $requestedCount,
+    $updateStatus->execute([
+        'komponen_biaya_id' => $komponenBillId,
+        'mahasiswa_id' => $student['id']
     ]);
+    
     $applicationId = (int)$pdo->lastInsertId();
     $pdo->commit();
 

@@ -28,46 +28,66 @@ if (!isset($_SESSION['mahasiswa']['id'])) {
 }
 
 $mahasiswa_id = $_SESSION['mahasiswa']['id'];
+$showAll = isset($_GET['show_all']) && $_GET['show_all'] === 'true';
+$semesterFilter = isset($_GET['semester']) ? (int)$_GET['semester'] : null;
 
 try {
-    // Ambil semua tagihan mahasiswa yang belum lunas
+    // Build query with optional semester filter
+    $whereClause = "kb.mahasiswa_id = ?";
+    $params = [$mahasiswa_id];
+    
+    if ($semesterFilter !== null) {
+        $whereClause .= " AND kb.semester = ?";
+        $params[] = $semesterFilter;
+    }
+    
+    // Ambil semua komponen biaya mahasiswa yang belum lunas
     $stmt = $pdo->prepare("
         SELECT 
-            b.id,
-            b.mahasiswa_id,
-            b.semester,
-            b.tahun_ajaran,
-            b.total_biaya,
-            b.sudah_dibayar,
-            b.sisa_biaya,
-            b.status_pembayaran,
-            b.jatuh_tempo,
-            b.created_at
-        FROM biaya_mahasiswa b
-        WHERE b.mahasiswa_id = ?
-        ORDER BY b.created_at DESC
+            kb.id,
+            kb.mahasiswa_id,
+            kb.semester,
+            kb.tahun_ajaran,
+            kb.kode_komponen,
+            kb.nama_komponen,
+            kb.nominal,
+            kb.sudah_dibayar,
+            kb.sisa_biaya,
+            kb.status_pembayaran,
+            kb.jatuh_tempo,
+            kb.created_at
+        FROM komponen_biaya kb
+        WHERE $whereClause
+        ORDER BY kb.semester DESC, kb.tahun_ajaran DESC, kb.kode_komponen ASC
     ");
-    $stmt->execute([$mahasiswa_id]);
+    $stmt->execute($params);
     $tagihans = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
+    // Static semesters 1-8 for filter dropdown
+    $availableSemesters = [1, 2, 3, 4, 5, 6, 7, 8];
     
     // Format data untuk frontend
     $formatted_tagihans = [];
     
     foreach ($tagihans as $tagihan) {
-        $nama_tagihan = "Semester {$tagihan['semester']} - {$tagihan['tahun_ajaran']}";
+        $nama_tagihan = "{$tagihan['nama_komponen']} (Semester {$tagihan['semester']} - {$tagihan['tahun_ajaran']})";
         $sisa_biaya = (int)$tagihan['sisa_biaya'];
         $status_pembayaran = $tagihan['status_pembayaran'];
         
-        // Hanya tampilkan tagihan yang belum lunas (sisa_biaya > 0)
-        // dan status CICILAN atau BELUM_BAYAR
+        // Filter: hanya tampilkan CICILAN secara default, atau semua jika show_all=true
         if ($sisa_biaya > 0 && in_array($status_pembayaran, ['CICILAN', 'BELUM_BAYAR'])) {
+            if (!$showAll && $status_pembayaran !== 'CICILAN') {
+                continue; // Skip BELUM_BAYAR jika show_all=false
+            }
             $formatted_tagihans[] = [
                 'id' => $tagihan['id'],
                 'name' => $nama_tagihan,
                 'amount' => $sisa_biaya,
                 'semester' => $tagihan['semester'],
                 'tahun_ajaran' => $tagihan['tahun_ajaran'],
-                'total_biaya' => (int)$tagihan['total_biaya'],
+                'kode_komponen' => $tagihan['kode_komponen'],
+                'nama_komponen' => $tagihan['nama_komponen'],
+                'nominal' => (int)$tagihan['nominal'],
                 'sudah_dibayar' => (int)$tagihan['sudah_dibayar'],
                 'sisa_biaya' => $sisa_biaya,
                 'status_pembayaran' => $status_pembayaran,
@@ -76,7 +96,11 @@ try {
         }
     }
     
-    echo json_encode(['success' => true, 'data' => $formatted_tagihans]);
+    echo json_encode([
+        'success' => true, 
+        'data' => $formatted_tagihans,
+        'available_semesters' => $availableSemesters
+    ]);
 } catch (PDOException $e) {
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);

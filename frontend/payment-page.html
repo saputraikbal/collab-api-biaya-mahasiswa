@@ -894,6 +894,28 @@
   .form-input:focus{
     border-color:var(--gold);
   }
+  .radio-option{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    padding:12px 20px;
+    background:rgba(255,255,255,0.85);
+    border:1px solid #dcd8cc;
+    border-radius:10px;
+    transition:all 0.2s;
+  }
+  .radio-option:hover{
+    border-color:var(--gold);
+    background:rgba(255,255,255,0.95);
+  }
+  .radio-option input:checked + span{
+    color:var(--gold);
+    font-weight:600;
+  }
+  .radio-option input:checked ~ *{
+    border-color:var(--gold);
+  }
   .form-textarea{
     width:100%;
     min-height:92px;
@@ -1132,7 +1154,12 @@
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">Tagihan Aktif</h3>
-            <a href="#" class="card-link">Lihat Semua</a>
+            <div style="display:flex;gap:12px;align-items:center;">
+              <select id="semesterFilter" class="form-input" style="padding:6px 10px;font-size:13px;min-width:120px;">
+                <option value="">Semua Semester</option>
+              </select>
+              <a href="#" class="card-link" id="toggleBills">Lihat Semua</a>
+            </div>
           </div>
 
           <div class="bills-container">
@@ -1158,6 +1185,12 @@
           </div>
           <form id="installmentApplicationForm">
             <div class="form-group">
+              <label class="form-label" for="applicationSemester">Semester</label>
+              <select class="form-select" id="applicationSemester">
+                <option value="">Semua Semester</option>
+              </select>
+            </div>
+            <div class="form-group">
               <label class="form-label" for="applicationBill">Tagihan</label>
               <select class="form-select" id="applicationBill" required>
                 <option value="">Memuat tagihan...</option>
@@ -1165,13 +1198,27 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="requestedInstallments">Jumlah cicilan yang diminta (2–12)</label>
-              <input class="form-input" id="requestedInstallments" type="number" min="2" max="12" value="4" required>
+              <label class="form-label">Jumlah cicilan yang diminta</label>
+              <div style="display:flex;gap:16px;flex-wrap:wrap;">
+                <label class="radio-option">
+                  <input type="radio" name="requestedInstallments" value="2" required>
+                  <span>2 Bulan</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="requestedInstallments" value="4" checked>
+                  <span>4 Bulan</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="requestedInstallments" value="6">
+                  <span>6 Bulan</span>
+                </label>
+              </div>
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="applicationReason">Alasan pengajuan</label>
-              <textarea class="form-textarea" id="applicationReason" minlength="10" maxlength="500" required></textarea>
+              <label class="form-label" for="firstDueDate">Tanggal jatuh tempo pertama</label>
+              <input class="form-input" id="firstDueDate" type="date" required>
+              <p style="font-size:12px;color:#6f6f6f;margin-top:6px;">Pilih tanggal pembayaran cicilan pertama (cicilan berikutnya akan jatuh tempo pada tanggal yang sama setiap bulan)</p>
             </div>
 
             <p class="application-status" id="applicationMessage" role="status" aria-live="polite"></p>
@@ -1501,16 +1548,26 @@
 
       // Bill data (will be loaded from API)
       let bills = [];
+      let showAllBills = false;
+      let selectedSemester = '';
+      let availableSemesters = [];
 
       // Load bills from API on page load
       async function loadBills() {
         try {
-          const response = await fetch('/backend/api/tagihan.php');
+          const params = new URLSearchParams();
+          if (showAllBills) params.append('show_all', 'true');
+          if (selectedSemester) params.append('semester', selectedSemester);
+          
+          const showAllParam = params.toString() ? '?' + params.toString() : '';
+          const response = await fetch('/backend/api/tagihan.php' + showAllParam);
           const result = await response.json();
           
           if (result.success && result.data && result.data.length > 0) {
             bills = result.data;
+            availableSemesters = result.available_semesters || [];
             renderBills();
+            populateSemesterFilter();
           } else {
             // Show message if no bills
             const billContainer = document.querySelector('.bills-container');
@@ -1526,6 +1583,42 @@
           }
         }
       }
+
+      // Populate semester filter dropdown
+      function populateSemesterFilter() {
+        const semesterFilter = document.getElementById('semesterFilter');
+        if (!semesterFilter) return;
+        
+        // Save current selection
+        const currentValue = semesterFilter.value;
+        
+        semesterFilter.innerHTML = '<option value="">Semua Semester</option>';
+        availableSemesters.forEach(sem => {
+          const option = document.createElement('option');
+          option.value = sem;
+          option.textContent = `Semester ${sem}`;
+          semesterFilter.appendChild(option);
+        });
+        
+        // Restore selection if still valid
+        if (availableSemesters.includes(parseInt(currentValue))) {
+          semesterFilter.value = currentValue;
+        }
+      }
+
+      // Toggle show all bills
+      document.getElementById('toggleBills').addEventListener('click', (e) => {
+        e.preventDefault();
+        showAllBills = !showAllBills;
+        document.getElementById('toggleBills').textContent = showAllBills ? 'Tampilkan Cicilan Saja' : 'Lihat Semua';
+        loadBills();
+      });
+
+      // Semester filter change event
+      document.getElementById('semesterFilter').addEventListener('change', (e) => {
+        selectedSemester = e.target.value;
+        loadBills();
+      });
 
       function renderBills() {
         const billContainer = document.querySelector('.bills-container');
@@ -1575,9 +1668,6 @@
             billItem.classList.add('selected');
             selectedBill = bill;
             if (billSelect) billSelect.value = bill.id;
-            
-            // Open bill details modal
-            openBillDetailsModal(bill.semester, bill.tahun_ajaran);
           });
           
           billContainer.appendChild(billItem);
@@ -1652,9 +1742,11 @@
 
       const applicationForm = document.getElementById('installmentApplicationForm');
       const applicationBillSelect = document.getElementById('applicationBill');
+      const applicationSemesterSelect = document.getElementById('applicationSemester');
       const applicationMessage = document.getElementById('applicationMessage');
       const studentApplicationList = document.getElementById('studentApplicationList');
       const submitApplicationButton = document.getElementById('submitInstallmentApplication');
+      let allEligibleBills = [];
 
       function renderStudentApplications(applications) {
         studentApplicationList.replaceChildren();
@@ -1681,7 +1773,7 @@
             rejection.textContent = `Alasan ditolak: ${application.alasan_penolakan}`;
             item.append(rejection);
           }
-          if (application.jadwal.length) {
+          if (application.jadwal && application.jadwal.length) {
             const schedule = document.createElement('ul');
             application.jadwal.forEach(row => {
               const entry = document.createElement('li');
@@ -1722,19 +1814,16 @@
             throw new Error(result.message || 'Status pengajuan cicilan gagal dimuat.');
           }
 
-          applicationBillSelect.replaceChildren();
-          const placeholder = document.createElement('option');
-          placeholder.value = '';
-          placeholder.textContent = result.eligible_bills.length
-            ? 'Pilih tagihan'
-            : 'Tidak ada tagihan yang dapat diajukan';
-          applicationBillSelect.append(placeholder);
-          result.eligible_bills.forEach(bill => {
-            const option = document.createElement('option');
-            option.value = String(bill.id);
-            option.textContent = `${bill.nama_tagihan} — sisa ${formatCurrency(bill.sisa_tagihan)}`;
-            applicationBillSelect.append(option);
-          });
+          // Store all eligible bills
+          allEligibleBills = result.eligible_bills;
+          
+          // Populate semester filter with static semesters from API
+          const availableSemesters = result.available_semesters || [1, 2, 3, 4, 5, 6, 7, 8];
+          populateApplicationSemesterFilter(availableSemesters);
+          
+          // Populate bill select based on current semester filter
+          populateApplicationBillSelect();
+          
           applicationBillSelect.disabled = result.eligible_bills.length === 0;
           renderStudentApplications(result.data);
           installmentApplicationsLoaded = true;
@@ -1749,6 +1838,57 @@
           submitApplicationButton.disabled = true;
         }
       }
+
+      function populateApplicationSemesterFilter(semesters) {
+        if (!applicationSemesterSelect) return;
+        
+        const currentValue = applicationSemesterSelect.value;
+        
+        applicationSemesterSelect.innerHTML = '<option value="">Semua Semester</option>';
+        semesters.forEach(sem => {
+          const option = document.createElement('option');
+          option.value = sem;
+          option.textContent = `Semester ${sem}`;
+          applicationSemesterSelect.appendChild(option);
+        });
+        
+        // Restore selection if still valid
+        if (semesters.includes(parseInt(currentValue))) {
+          applicationSemesterSelect.value = currentValue;
+        }
+      }
+
+      function populateApplicationBillSelect() {
+        applicationBillSelect.replaceChildren();
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        
+        // Filter bills by selected semester
+        const selectedSemester = applicationSemesterSelect.value;
+        const filteredBills = selectedSemester 
+          ? allEligibleBills.filter(b => b.semester === parseInt(selectedSemester))
+          : allEligibleBills;
+        
+        placeholder.textContent = filteredBills.length
+          ? 'Pilih tagihan'
+          : 'Tidak ada tagihan yang dapat diajukan';
+        applicationBillSelect.append(placeholder);
+        
+        filteredBills.forEach(bill => {
+          const option = document.createElement('option');
+          option.value = String(bill.id);
+          option.textContent = `${bill.nama_komponen} — sisa ${formatCurrency(bill.sisa_tagihan)}`;
+          applicationBillSelect.append(option);
+        });
+        
+        applicationBillSelect.disabled = filteredBills.length === 0;
+        submitApplicationButton.disabled = filteredBills.length === 0 || applicationBillSelect.value === '';
+      }
+
+      // Semester filter change event for application form
+      applicationSemesterSelect.addEventListener('change', () => {
+        populateApplicationBillSelect();
+      });
 
       applicationForm.addEventListener('submit', async event => {
         event.preventDefault();
@@ -1769,8 +1909,8 @@
             },
             body: JSON.stringify({
               tagihan_id: Number(applicationBillSelect.value),
-              jumlah_cicilan: Number(document.getElementById('requestedInstallments').value),
-              alasan: document.getElementById('applicationReason').value.trim(),
+              jumlah_cicilan: Number(document.querySelector('input[name="requestedInstallments"]:checked').value),
+              tanggal_cicilan_pertama: document.getElementById('firstDueDate').value,
             }),
           });
           const result = await response.json();
@@ -1912,7 +2052,7 @@
         container.innerHTML = '';
 
         historyData.forEach(item => {
-          const date = item.tanggal ? new Date(item.tanggal) : null;
+          const date = item.created_at ? new Date(item.created_at) : null;
           const formattedDate = date && !isNaN(date.getTime())
             ? date.toLocaleDateString('id-ID', {
                 day: 'numeric',
@@ -1921,7 +2061,7 @@
               })
             : '-';
 
-          const amount = Number(item.jumlah) || 0;
+          const amount = Number(item.sudah_dibayar) || 0;
 
           const historyItem = document.createElement('div');
           historyItem.className = 'history-item';
@@ -1930,7 +2070,7 @@
               <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             </div>
             <div class="history-info">
-              <div class="history-title">${item.tagihan || 'Pembayaran'}</div>
+              <div class="history-title">${item.nama_tagihan || 'Pembayaran'}</div>
               <div class="history-date">${formattedDate}</div>
             </div>
             <div class="history-amount">Rp ${amount.toLocaleString('id-ID')}</div>
