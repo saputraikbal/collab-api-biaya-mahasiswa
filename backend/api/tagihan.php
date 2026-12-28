@@ -79,20 +79,80 @@ try {
             if (!$showAll && $status_pembayaran !== 'CICILAN') {
                 continue; // Skip BELUM_BAYAR jika show_all=false
             }
-            $formatted_tagihans[] = [
-                'id' => $tagihan['id'],
-                'name' => $nama_tagihan,
-                'amount' => $sisa_biaya,
-                'semester' => $tagihan['semester'],
-                'tahun_ajaran' => $tagihan['tahun_ajaran'],
-                'kode_komponen' => $tagihan['kode_komponen'],
-                'nama_komponen' => $tagihan['nama_komponen'],
-                'nominal' => (int)$tagihan['nominal'],
-                'sudah_dibayar' => (int)$tagihan['sudah_dibayar'],
-                'sisa_biaya' => $sisa_biaya,
-                'status_pembayaran' => $status_pembayaran,
-                'jatuh_tempo' => $tagihan['jatuh_tempo']
-            ];
+            
+            // Jika status CICILAN, ambil info cicilan untuk progress bar
+            if ($status_pembayaran === 'CICILAN') {
+                $cicilanStmt = $pdo->prepare("
+                    SELECT 
+                        id,
+                        nomor_cicilan,
+                        nominal,
+                        status_pembayaran
+                    FROM cicilan
+                    WHERE komponen_biaya_id = ? AND status_pengajuan = 'DISETUJUI'
+                    ORDER BY nomor_cicilan ASC
+                ");
+                $cicilanStmt->execute([$tagihan['id']]);
+                $cicilans = $cicilanStmt->fetchAll(PDO::FETCH_ASSOC);
+                
+                $total_cicilan = count($cicilans);
+                $cicilan_lunas = 0;
+                $cicilan_belum_bayar = 0;
+                $cicilan_ids_belum_bayar = [];
+                
+                foreach ($cicilans as $cicilan) {
+                    if ($cicilan['status_pembayaran'] === 'LUNAS') {
+                        $cicilan_lunas++;
+                    } else {
+                        $cicilan_belum_bayar++;
+                        $cicilan_ids_belum_bayar[] = $cicilan['id'];
+                    }
+                }
+                
+                // Tampilkan 1 baris dengan info cicilan
+                $formatted_tagihans[] = [
+                    'id' => $tagihan['id'],
+                    'komponen_biaya_id' => null,
+                    'name' => $nama_tagihan,
+                    'amount' => $sisa_biaya,
+                    'semester' => $tagihan['semester'],
+                    'tahun_ajaran' => $tagihan['tahun_ajaran'],
+                    'kode_komponen' => $tagihan['kode_komponen'],
+                    'nama_komponen' => $tagihan['nama_komponen'],
+                    'nominal' => (int)$tagihan['nominal'],
+                    'sudah_dibayar' => (int)$tagihan['sudah_dibayar'],
+                    'sisa_biaya' => $sisa_biaya,
+                    'status_pembayaran' => $status_pembayaran,
+                    'jatuh_tempo' => $tagihan['jatuh_tempo'],
+                    'is_cicilan' => true,
+                    'total_cicilan' => $total_cicilan,
+                    'cicilan_lunas' => $cicilan_lunas,
+                    'cicilan_belum_bayar' => $cicilan_belum_bayar,
+                    'cicilan_ids_belum_bayar' => $cicilan_ids_belum_bayar
+                ];
+            } else {
+                // Untuk BELUM_BAYAR, tampilkan sebagai biasa
+                $formatted_tagihans[] = [
+                    'id' => $tagihan['id'],
+                    'komponen_biaya_id' => null,
+                    'name' => $nama_tagihan,
+                    'amount' => $sisa_biaya,
+                    'semester' => $tagihan['semester'],
+                    'tahun_ajaran' => $tagihan['tahun_ajaran'],
+                    'kode_komponen' => $tagihan['kode_komponen'],
+                    'nama_komponen' => $tagihan['nama_komponen'],
+                    'nominal' => (int)$tagihan['nominal'],
+                    'sudah_dibayar' => (int)$tagihan['sudah_dibayar'],
+                    'sisa_biaya' => $sisa_biaya,
+                    'status_pembayaran' => $status_pembayaran,
+                    'jatuh_tempo' => $tagihan['jatuh_tempo'],
+                    'is_cicilan' => false,
+                    'total_cicilan' => 0,
+                    'cicilan_lunas' => 0,
+                    'cicilan_belum_bayar' => 0,
+                    'cicilan_ids_belum_bayar' => []
+                ];
+            }
         }
     }
     
