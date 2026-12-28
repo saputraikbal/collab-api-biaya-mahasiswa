@@ -46,15 +46,88 @@ try {
         $input = json_decode(file_get_contents('php://input'), true);
         
         $komponen_biaya_id = $input['tagihan_id'] ?? null;
+        $cicilan_id = $input['cicilan_id'] ?? null;
         $metode_pembayaran = $input['metode_pembayaran'] ?? null;
         $jumlah = $input['jumlah'] ?? null;
         $rekening_id = $input['rekening_id'] ?? null;
-        $cicilan_id = $input['cicilan_id'] ?? null;
         
-        // Validasi
-        if (!$komponen_biaya_id || !$metode_pembayaran || !$jumlah) {
+        // Validasi - either cicilan_id or komponen_biaya_id must be provided
+        if (!$cicilan_id && !$komponen_biaya_id) {
+            echo json_encode(['success' => false, 'message' => 'Tagihan atau cicilan harus dipilih']);
+            exit;
+        }
+        
+        if (!$metode_pembayaran || !$jumlah) {
             echo json_encode(['success' => false, 'message' => 'Data pembayaran tidak lengkap']);
             exit;
+        }
+        
+        // If cicilan_id is provided, get komponen_biaya_id from cicilan table
+        if ($cicilan_id) {
+            $stmt = $pdo->prepare("SELECT komponen_biaya_id, nominal FROM cicilan WHERE id = ? AND status_pengajuan = 'DISETUJUI' AND status_pembayaran = 'BELUM_DIBAYAR'");
+            $stmt->execute([$cicilan_id]);
+            $cicilan = $stmt->fetch(PDO::FETCH_ASSOC);
+            
+            if (!$cicilan) {
+                echo json_encode(['success' => false, 'message' => 'Cicilan tidak ditemukan atau sudah dibayar']);
+                exit;
+            }
+            
+            $komponen_biaya_id = $cicilan['komponen_biaya_id'];
+            
+            // Get the first unpaid installment for minimum validation
+            $stmt = $pdo->prepare("
+                SELECT nominal 
+                FROM cicilan 
+                WHERE komponen_biaya_id = ? AND status_pengajuan = 'DISETUJUI' AND status_pembayaran = 'BELUM_DIBAYAR'
+                ORDER BY nomor_cicilan ASC
+                LIMIT 1
+            ");
+            $stmt->execute([$komponen_biaya_id]);
+            $first_cicilan = $stmt->fetch(PDO::FETCH_ASSOC);
+            
+            if (!$first_cicilan) {
+                echo json_encode(['success' => false, 'message' => 'Tidak ada cicilan yang belum dibayar']);
+                exit;
+            }
+            
+            // Validate amount is at least the first unpaid installment
+            if ((int)$jumlah < (int)$first_cicilan['nominal']) {
+                echo json_encode(['success' => false, 'message' => 'Jumlah pembayaran minimal Rp ' . number_format($first_cicilan['nominal'], 0, ',', '.')]);
+                exit;
+            }
+            
+            // Validate amount doesn't exceed sisa_biaya
+            $stmt = $pdo->prepare("SELECT sisa_biaya FROM komponen_biaya WHERE id = ? AND mahasiswa_id = ?");
+            $stmt->execute([$komponen_biaya_id, $mahasiswa_id]);
+            $komponen = $stmt->fetch(PDO::FETCH_ASSOC);
+            
+            if (!$komponen) {
+                echo json_encode(['success' => false, 'message' => 'Tagihan tidak ditemukan']);
+                exit;
+            }
+            
+            if ((int)$jumlah > (int)$komponen['sisa_biaya']) {
+                echo json_encode(['success' => false, 'message' => 'Jumlah pembayaran melebihi sisa tagihan (Rp ' . number_format($komponen['sisa_biaya'], 0, ',', '.') . ')']);
+                exit;
+            }
+            
+        } else {
+            // For regular payment, validate komponen_biaya exists
+            $stmt = $pdo->prepare("SELECT id, sisa_biaya FROM komponen_biaya WHERE id = ? AND mahasiswa_id = ? AND sisa_biaya > 0");
+            $stmt->execute([$komponen_biaya_id, $mahasiswa_id]);
+            $komponen = $stmt->fetch(PDO::FETCH_ASSOC);
+            
+            if (!$komponen) {
+                echo json_encode(['success' => false, 'message' => 'Tagihan tidak ditemukan atau sudah lunas']);
+                exit;
+            }
+            
+            // Validate amount doesn't exceed sisa_biaya
+            if ((int)$jumlah > (int)$komponen['sisa_biaya']) {
+                echo json_encode(['success' => false, 'message' => 'Jumlah pembayaran melebihi sisa tagihan (Rp ' . number_format($komponen['sisa_biaya'], 0, ',', '.') . ')']);
+                exit;
+            }
         }
         
         // Ambil data mahasiswa untuk Midtrans
@@ -203,12 +276,30 @@ try {
                     
                     // Update cicilan jika pembayaran untuk cicilan
                     if ($cicilan_id) {
+                        // Get all unpaid installments for this component
                         $stmt = $pdo->prepare("
-                            UPDATE cicilan 
-                            SET status_pembayaran = 'LUNAS', updated_at = NOW()
-                            WHERE id = ? AND mahasiswa_id = ?
+                            SELECT id, nominal 
+                            FROM cicilan 
+                            WHERE komponen_biaya_id = ? AND status_pengajuan = 'DISETUJUI' AND status_pembayaran = 'BELUM_DIBAYAR'
+                            ORDER BY nomor_cicilan ASC
                         ");
-                        $stmt->execute([$cicilan_id, $mahasiswa_id]);
+                        $stmt->execute([$komponen_biaya_id]);
+                        $unpaid_cicilans = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                        
+                        // Mark cicilans as paid based on payment amount
+                        $remaining_amount = (int)$transaksi_jumlah;
+                        
+                        foreach ($unpaid_cicilans as $c) {
+                            if ($remaining_amount >= (int)$c['nominal']) {
+                                $stmt = $pdo->prepare("
+                                    UPDATE cicilan 
+                                    SET status_pembayaran = 'LUNAS', updated_at = NOW()
+                                    WHERE id = ? AND mahasiswa_id = ?
+                                ");
+                                $stmt->execute([$c['id'], $mahasiswa_id]);
+                                $remaining_amount -= (int)$c['nominal'];
+                            }
+                        }
                     }
                 }
             }

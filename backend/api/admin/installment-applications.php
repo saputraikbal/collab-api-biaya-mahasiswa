@@ -41,9 +41,8 @@ try {
                     'id' => $c['id'], // Use first cicilan id as application id
                     'komponen_biaya_id' => $c['komponen_biaya_id'],
                     'mahasiswa_id' => $c['mahasiswa_id'],
-                    'status' => $c['status_pengajuan'],
-                    'jumlah_cicilan_diminta' => 0,
-                    'jumlah_cicilan_disetujui' => 0,
+                    'status_pengajuan' => $c['status_pengajuan'],
+                    'jumlah_cicilan' => 0,
                     'tanggal_cicilan_pertama' => null,
                     'alasan' => $c['alasan'],
                     'alasan_penolakan' => $c['alasan_penolakan'],
@@ -66,10 +65,7 @@ try {
                 'jatuh_tempo' => $c['jatuh_tempo'],
                 'status_pembayaran' => $c['status_pembayaran']
             ];
-            $grouped[$key]['jumlah_cicilan_diminta'] = count($grouped[$key]['cicilans']);
-            if ($c['status_pengajuan'] === 'DISETUJUI') {
-                $grouped[$key]['jumlah_cicilan_disetujui'] = count($grouped[$key]['cicilans']);
-            }
+            $grouped[$key]['jumlah_cicilan'] = count($grouped[$key]['cicilans']);
             if ($grouped[$key]['tanggal_cicilan_pertama'] === null || $c['jatuh_tempo'] < $grouped[$key]['tanggal_cicilan_pertama']) {
                 $grouped[$key]['tanggal_cicilan_pertama'] = $c['jatuh_tempo'];
             }
@@ -261,7 +257,7 @@ try {
             apiRespond(404, ['success' => false, 'message' => 'Pengajuan tidak ditemukan.']);
         }
 
-        // Update status if provided
+        // Update status_pengajuan if provided
         if ($newStatus) {
             $updateStatus = $pdo->prepare(
                 "UPDATE cicilan

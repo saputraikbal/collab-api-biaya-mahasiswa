@@ -74,11 +74,10 @@ try {
             $application['komponen_biaya_id'] = (int)$application['komponen_biaya_id'];
             $application['nama_tagihan'] = $application['nama_komponen'] . ' (Semester ' . $application['semester'] . ' - ' . $application['tahun_ajaran'] . ')';
             $application['sisa_tagihan'] = (float)$application['sisa_biaya'];
-            $application['jumlah_cicilan_diminta'] = (int)$application['nomor_cicilan'];
-            $application['jumlah_cicilan_disetujui'] = $application['status_pengajuan'] === 'DISETUJUI' ? (int)$application['nomor_cicilan'] : null;
-            $application['status'] = $application['status_pengajuan'];
+            $application['jumlah_cicilan'] = (int)$application['nomor_cicilan'];
+            $application['status_pengajuan'] = $application['status_pengajuan'];
             $application['jadwal'] = []; // Empty array for new structure
-            unset($application['semester'], $application['tahun_ajaran'], $application['nama_komponen'], $application['sisa_biaya'], $application['status_pengajuan']);
+            unset($application['semester'], $application['tahun_ajaran'], $application['nama_komponen'], $application['sisa_biaya'], $application['nomor_cicilan']);
         }
         unset($application);
 
@@ -91,12 +90,12 @@ try {
     }
 
     $payload = apiReadJson();
-    $komponenBillId = filter_var($payload['tagihan_id'] ?? null, FILTER_VALIDATE_INT);
+    $komponenBiayaId = filter_var($payload['komponen_biaya_id'] ?? null, FILTER_VALIDATE_INT);
     $requestedCount = filter_var($payload['jumlah_cicilan'] ?? null, FILTER_VALIDATE_INT);
     $reason = trim((string)($payload['alasan'] ?? ''));
     $firstDueDate = trim((string)($payload['tanggal_cicilan_pertama'] ?? ''));
     
-    if (!$komponenBillId || $komponenBillId < 1 || !$requestedCount || $requestedCount < 2 || $requestedCount > 12 || empty($firstDueDate)) {
+    if (!$komponenBiayaId || $komponenBiayaId < 1 || !$requestedCount || $requestedCount < 2 || $requestedCount > 12 || empty($firstDueDate)) {
         apiRespond(422, [
             'success' => false,
             'message' => 'Pilih tagihan, jumlah cicilan 2–12, dan tanggal jatuh tempo pertama.',
@@ -117,7 +116,7 @@ try {
          WHERE id = :komponen_biaya_id AND mahasiswa_id = :mahasiswa_id
          FOR UPDATE'
     );
-    $billStmt->execute(['komponen_biaya_id' => $komponenBillId, 'mahasiswa_id' => $student['id']]);
+    $billStmt->execute(['komponen_biaya_id' => $komponenBiayaId, 'mahasiswa_id' => $student['id']]);
     $bill = $billStmt->fetch(PDO::FETCH_ASSOC);
     if (!$bill || (float)$bill['sisa_biaya'] <= 0) {
         $pdo->rollBack();
@@ -129,7 +128,7 @@ try {
          WHERE komponen_biaya_id = :komponen_biaya_id AND status_pengajuan IN ('MENUNGGU', 'DISETUJUI')
          LIMIT 1"
     );
-    $activeStmt->execute(['komponen_biaya_id' => $komponenBillId]);
+    $activeStmt->execute(['komponen_biaya_id' => $komponenBiayaId]);
     if ($activeStmt->fetchColumn()) {
         $pdo->rollBack();
         apiRespond(409, ['success' => false, 'message' => 'Tagihan ini sudah memiliki pengajuan cicilan yang aktif.']);
@@ -147,7 +146,7 @@ try {
              VALUES (:komponen_biaya_id, :mahasiswa_id, :status_pengajuan, :nomor_cicilan, :nominal, :jatuh_tempo, :status_pembayaran)"
         );
         $insert->execute([
-            'komponen_biaya_id' => $komponenBillId,
+            'komponen_biaya_id' => $komponenBiayaId,
             'mahasiswa_id' => $student['id'],
             'status_pengajuan' => 'MENUNGGU',
             'nomor_cicilan' => $i,
@@ -164,7 +163,7 @@ try {
          WHERE id = :komponen_biaya_id AND mahasiswa_id = :mahasiswa_id"
     );
     $updateStatus->execute([
-        'komponen_biaya_id' => $komponenBillId,
+        'komponen_biaya_id' => $komponenBiayaId,
         'mahasiswa_id' => $student['id']
     ]);
     

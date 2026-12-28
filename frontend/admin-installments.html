@@ -493,7 +493,7 @@
       }
 
       async function editApplication(application, button) {
-        const newCount = prompt('Jumlah cicilan baru (2-12):', application.jumlah_cicilan_diminta);
+        const newCount = prompt('Jumlah cicilan baru (2-12):', application.jumlah_cicilan);
         if (newCount === null) return;
         
         const count = parseInt(newCount);
@@ -595,7 +595,7 @@
         const installmentInfo = document.createElement('div');
         installmentInfo.className = 'detail';
         installmentInfo.style.cssText = 'grid-column:1/-1;font-weight:600;';
-        installmentInfo.textContent = `Jumlah Angsuran: ${application.jumlah_cicilan_diminta} x ${money(application.sisa_tagihan / application.jumlah_cicilan_diminta)}`;
+        installmentInfo.textContent = `Jumlah Angsuran: ${application.jumlah_cicilan} x ${money(application.sisa_tagihan / application.jumlah_cicilan)}`;
         details.append(installmentInfo);
         
         detailsSection.append(details);

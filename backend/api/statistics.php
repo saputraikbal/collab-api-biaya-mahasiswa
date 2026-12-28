@@ -30,26 +30,21 @@ if (!isset($_SESSION['mahasiswa']['id'])) {
 $mahasiswa_id = $_SESSION['mahasiswa']['id'];
 
 try {
-    // Hitung total cicilan aktif untuk mahasiswa yang sedang login
+    // Hitung total cicilan aktif (jumlah komponen biaya dengan status CICILAN)
     $stmt = $pdo->prepare("
         SELECT COUNT(*) as cicilan_aktif
-        FROM biaya_mahasiswa
-        WHERE mahasiswa_id = ? AND status_pembayaran = 'CICILAN' AND sudah_dibayar > 0
+        FROM komponen_biaya
+        WHERE mahasiswa_id = ? AND status_pembayaran = 'CICILAN'
     ");
     $stmt->execute([$mahasiswa_id]);
     $cicilanAktif = $stmt->fetch(PDO::FETCH_ASSOC);
     
     // Hitung total tagihan untuk mahasiswa yang sedang login
-    // Total tagihan = sisa_biaya (untuk CICILAN) + total_biaya (untuk BELUM_BAYAR)
+    // Total tagihan = sisa_biaya (untuk CICILAN) + sisa_biaya (untuk BELUM_BAYAR)
     $stmt = $pdo->prepare("
-        SELECT 
-            SUM(CASE 
-                WHEN status_pembayaran = 'CICILAN' THEN sisa_biaya
-                WHEN status_pembayaran = 'BELUM_BAYAR' THEN total_biaya
-                ELSE 0
-            END) as total_tagihan
-        FROM biaya_mahasiswa
-        WHERE mahasiswa_id = ?
+        SELECT SUM(sisa_biaya) as total_tagihan
+        FROM komponen_biaya
+        WHERE mahasiswa_id = ? AND sisa_biaya > 0
     ");
     $stmt->execute([$mahasiswa_id]);
     $totalTagihan = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -57,7 +52,7 @@ try {
     // Hitung total sudah dibayar untuk mahasiswa yang sedang login
     $stmt = $pdo->prepare("
         SELECT SUM(sudah_dibayar) as total_dibayar
-        FROM biaya_mahasiswa
+        FROM komponen_biaya
         WHERE mahasiswa_id = ?
     ");
     $stmt->execute([$mahasiswa_id]);

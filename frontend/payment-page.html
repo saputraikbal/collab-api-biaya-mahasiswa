@@ -412,6 +412,27 @@
     background:rgba(231,76,60,0.15);
     color:#e74c3c;
   }
+  .bill-status.cicilan{
+    background:rgba(52,152,219,0.15);
+    color:#3498db;
+  }
+
+  /* Cicilan Progress Bar */
+  .cicilan-progress{
+    margin-top:8px;
+    position:relative;
+  }
+  .cicilan-progress-bar{
+    height:4px;
+    background:linear-gradient(90deg,var(--green),#2ecc71);
+    border-radius:2px;
+    margin-bottom:4px;
+    transition:width 0.3s ease;
+  }
+  .cicilan-progress-text{
+    font-size:10px;
+    color:var(--muted);
+  }
 
   /* ---------- CICILAN ---------- */
   .installment-card{
@@ -766,6 +787,21 @@
     font-weight:600;
     color:var(--text);
   }
+  .modal-input{
+    font-size:14px;
+    font-weight:600;
+    color:var(--text);
+    padding:6px 10px;
+    border:1px solid #dcd8cc;
+    border-radius:6px;
+    width:150px;
+    text-align:right;
+  }
+  .modal-input:focus{
+    outline:none;
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(138,109,59,0.15);
+  }
   .modal-total{
     margin-top:16px;
     padding-top:16px;
@@ -945,6 +981,25 @@
   }
   .student-application ul{
     margin:8px 0 0 18px;
+  }
+  #studentApplicationList{
+    max-height:200px;
+    overflow-y:auto;
+    padding-right:8px;
+  }
+  #studentApplicationList::-webkit-scrollbar{
+    width:6px;
+  }
+  #studentApplicationList::-webkit-scrollbar-track{
+    background:rgba(0,0,0,0.05);
+    border-radius:3px;
+  }
+  #studentApplicationList::-webkit-scrollbar-thumb{
+    background:rgba(138,109,59,0.3);
+    border-radius:3px;
+  }
+  #studentApplicationList::-webkit-scrollbar-thumb:hover{
+    background:rgba(138,109,59,0.5);
   }
   .form-select{
     width:100%;
@@ -1353,6 +1408,10 @@
           <span class="modal-label">Biaya Admin</span>
           <span class="modal-value">Rp 0</span>
         </div>
+        <div class="modal-row">
+          <span class="modal-label">Nominal Pembayaran</span>
+          <input type="number" id="paymentAmountInput" class="modal-input" min="1" step="0.01">
+        </div>
         <div class="modal-total">
           <span class="modal-total-label">Total Pembayaran</span>
           <span class="modal-total-value" id="confirmTotal">-</span>
@@ -1649,7 +1708,10 @@
           }
           
           // Status label based on status_pembayaran
-          const statusLabel = bill.status_pembayaran === 'CICILAN' ? 'Cicilan' : 'Belum Bayar';
+          let statusLabel = bill.status_pembayaran === 'CICILAN' ? 'Cicilan' : 'Belum Bayar';
+          if (bill.status_pembayaran === 'CICILAN' && bill.total_cicilan > 0) {
+            statusLabel = `Cicilan ${bill.total_cicilan}x`;
+          }
           const statusClass = bill.status_pembayaran === 'CICILAN' ? 'cicilan' : 'unpaid';
           
           billItem.innerHTML = `
@@ -1908,7 +1970,7 @@
               'X-CSRF-Token': csrfToken,
             },
             body: JSON.stringify({
-              tagihan_id: Number(applicationBillSelect.value),
+              komponen_biaya_id: Number(applicationBillSelect.value),
               jumlah_cicilan: Number(document.querySelector('input[name="requestedInstallments"]:checked').value),
               tanggal_cicilan_pertama: document.getElementById('firstDueDate').value,
             }),
@@ -2012,9 +2074,18 @@
           const result = await response.json();
           
           if (result.success && result.data) {
-            document.getElementById('cicilanAktif').textContent = result.data.cicilan_aktif;
-            document.getElementById('totalTagihan').textContent = 'Rp ' + result.data.total_tagihan.toLocaleString('id-ID');
-            document.getElementById('totalDibayar').textContent = 'Rp ' + result.data.total_dibayar.toLocaleString('id-ID');
+            const cicilanAktifEl = document.getElementById('cicilanAktif');
+            const totalTagihanEl = document.getElementById('totalTagihan');
+            const totalDibayarEl = document.getElementById('totalDibayar');
+            
+            // Animate cicilan aktif
+            animateValue(cicilanAktifEl, 0, result.data.cicilan_aktif, 1000, false);
+            
+            // Animate total tagihan
+            animateValue(totalTagihanEl, 0, result.data.total_tagihan, 1000, true);
+            
+            // Animate total dibayar
+            animateValue(totalDibayarEl, 0, result.data.total_dibayar, 1000, true);
           }
         } catch (error) {
           console.error('Failed to load statistics:', error);
@@ -2430,9 +2501,16 @@
           // Proceed to confirmation
           document.getElementById('confirmBillName').textContent = selectedBill.name;
           document.getElementById('confirmPaymentMethod').textContent = selectedPaymentMethod;
+          document.getElementById('paymentAmountInput').value = selectedBill.amount;
           document.getElementById('confirmTotal').textContent = formatCurrency(selectedBill.amount);
           confirmModal.classList.add('active');
         }
+      });
+
+      // Update total when payment amount changes
+      document.getElementById('paymentAmountInput').addEventListener('input', (e) => {
+        const amount = parseFloat(e.target.value) || 0;
+        document.getElementById('confirmTotal').textContent = formatCurrency(amount);
       });
 
       // Cancel connect account
@@ -2503,6 +2581,7 @@
             // Proceed to confirmation
             document.getElementById('confirmBillName').textContent = selectedBill.name;
             document.getElementById('confirmPaymentMethod').textContent = selectedPaymentMethod;
+            document.getElementById('paymentAmountInput').value = selectedBill.amount;
             document.getElementById('confirmTotal').textContent = formatCurrency(selectedBill.amount);
             confirmModal.classList.add('active');
           } else {
@@ -2529,18 +2608,38 @@
         confirmPaymentBtn.innerHTML = '<span class="spinner"></span> Memproses...';
 
         try {
+          // Get payment amount from input
+          const paymentAmount = parseFloat(document.getElementById('paymentAmountInput').value) || 0;
+          
+          if (paymentAmount <= 0) {
+            alert('Nominal pembayaran harus lebih dari 0');
+            confirmPaymentBtn.disabled = false;
+            confirmPaymentBtn.textContent = 'Konfirmasi';
+            return;
+          }
+          
+          // Prepare payment payload
+          const payload = {
+            metode_pembayaran: selectedPaymentMethod,
+            jumlah: paymentAmount,
+            rekening_id: selectedAccountId || null
+          };
+          
+          // Send cicilan_id if it's an installment payment, otherwise send tagihan_id
+          if (selectedBill.is_cicilan) {
+            payload.cicilan_id = selectedBill.id;
+            payload.tagihan_id = selectedBill.komponen_biaya_id;
+          } else {
+            payload.tagihan_id = selectedBill.id;
+          }
+          
           // Call payment API to create Midtrans transaction
           const response = await fetch('/backend/api/payment.php', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json'
             },
-            body: JSON.stringify({
-              tagihan_id: selectedBill.id || 1, // Use actual tagihan_id if available
-              metode_pembayaran: selectedPaymentMethod,
-              jumlah: selectedBill.amount,
-              rekening_id: selectedAccountId || null
-            })
+            body: JSON.stringify(payload)
           });
 
           const result = await response.json();

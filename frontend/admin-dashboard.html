@@ -511,6 +511,12 @@
       background: linear-gradient(180deg, #2b6b57 0%, var(--green-dark) 100%);
       transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s;
       position: relative;
+      height: 0;
+      animation: growUp 1s ease-out forwards;
+    }
+    @keyframes growUp {
+      from { height: 0; }
+      to { height: var(--target-height); }
     }
     .bar-col.highlight .bar-fill {
       background: linear-gradient(180deg, #c39d5b 0%, var(--gold) 100%);
@@ -846,6 +852,16 @@
       background: #1f7a4f;
       box-shadow: 0 0 0 4px rgba(31, 122, 79, 0.14);
     }
+
+    /* Donut Chart Animation */
+    .donut-segment {
+      animation: donutSpin 1.5s ease-out forwards;
+    }
+    @keyframes donutSpin {
+      to {
+        stroke-dashoffset: var(--target-offset);
+      }
+    }
     .timeline-time {
       display: block;
       font-size: 11px;
@@ -955,7 +971,7 @@
             <span class="stat-trend">+6,2%</span>
           </div>
           <div class="stat-label">Total Mahasiswa Aktif</div>
-          <div class="stat-value">1.248</div>
+          <div class="stat-value" data-target="1248">0</div>
           <div class="stat-sub">3 Program Studi aktif</div>
         </article>
 
@@ -967,7 +983,7 @@
             <span class="stat-trend">84% tercapai</span>
           </div>
           <div class="stat-label">Penerimaan Semester Ini</div>
-          <div class="stat-value">Rp 4,82 M</div>
+          <div class="stat-value" data-target="4820" data-prefix="Rp " data-suffix=" M">0</div>
           <div class="stat-sub">Target semester: Rp 5,73 M</div>
         </article>
 
@@ -979,7 +995,7 @@
             <span class="stat-trend warn">196 mhs</span>
           </div>
           <div class="stat-label">Sisa Tagihan Berjalan</div>
-          <div class="stat-value">Rp 912 Jt</div>
+          <div class="stat-value" data-target="912" data-prefix="Rp " data-suffix=" Jt">0</div>
           <div class="stat-sub">Jatuh tempo terdekat: 15 Jan</div>
         </article>
 
@@ -991,7 +1007,7 @@
             <span class="stat-trend" id="pendingTrend">Perlu review</span>
           </div>
           <div class="stat-label">Pengajuan Cicilan Pending</div>
-          <div class="stat-value" id="pendingCount">-</div>
+          <div class="stat-value" id="pendingCount" data-target="0">0</div>
           <div class="stat-sub" id="pendingSub">Memuat data pengajuan...</div>
         </article>
       </section>
@@ -1042,20 +1058,20 @@
                 <circle cx="90" cy="90" r="68" fill="none" stroke="#eee7d7" stroke-width="20" />
                 <!-- Circumference = 2 * pi * 68 = 427.26 -->
                 <!-- Lunas 68% = 290.5 -->
-                <circle cx="90" cy="90" r="68" fill="none" stroke="#1c4a3c" stroke-width="20"
-                  stroke-dasharray="290.5 427.26" stroke-dashoffset="0"
+                <circle class="donut-segment" cx="90" cy="90" r="68" fill="none" stroke="#1c4a3c" stroke-width="20"
+                  stroke-dasharray="290.5 427.26" stroke-dashoffset="427.26"
                   transform="rotate(-90 90 90)" stroke-linecap="butt" />
                 <!-- Cicilan 18% = 76.9 -->
-                <circle cx="90" cy="90" r="68" fill="none" stroke="#b28e4f" stroke-width="20"
-                  stroke-dasharray="76.9 427.26" stroke-dashoffset="-290.5"
+                <circle class="donut-segment" cx="90" cy="90" r="68" fill="none" stroke="#b28e4f" stroke-width="20"
+                  stroke-dasharray="76.9 427.26" stroke-dashoffset="427.26"
                   transform="rotate(-90 90 90)" stroke-linecap="butt" />
                 <!-- Belum Bayar 14% = 59.8 -->
-                <circle cx="90" cy="90" r="68" fill="none" stroke="#c76b5a" stroke-width="20"
-                  stroke-dasharray="59.8 427.26" stroke-dashoffset="-367.4"
+                <circle class="donut-segment" cx="90" cy="90" r="68" fill="none" stroke="#c76b5a" stroke-width="20"
+                  stroke-dasharray="59.8 427.26" stroke-dashoffset="427.26"
                   transform="rotate(-90 90 90)" stroke-linecap="butt" />
               </svg>
               <div class="donut-center">
-                <strong>68%</strong>
+                <strong id="donutPercent" data-target="68">0%</strong>
                 <span>Sudah Lunas</span>
               </div>
             </div>
@@ -1227,6 +1243,54 @@
   </div>
 
   <script>
+    // Counting Animation Function
+    function animateValue(element, start, end, duration, prefix = '', suffix = '') {
+      let startTimestamp = null;
+      const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+        const value = Math.floor(start + (end - start) * easeOutQuart);
+        element.textContent = prefix + value.toLocaleString('id-ID') + suffix;
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        } else {
+          element.textContent = prefix + end.toLocaleString('id-ID') + suffix;
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+
+    // Initialize Counting Animations on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      const statValues = document.querySelectorAll('.stat-value[data-target]');
+      statValues.forEach(el => {
+        const target = parseInt(el.getAttribute('data-target'));
+        const prefix = el.getAttribute('data-prefix') || '';
+        const suffix = el.getAttribute('data-suffix') || '';
+        animateValue(el, 0, target, 1500, prefix, suffix);
+      });
+
+      // Animate donut chart segments
+      const donutSegments = document.querySelectorAll('.donut-segment');
+      const offsets = ['0', '-290.5', '-367.4']; // Lunas (starts at 0), Cicilan (starts after Lunas), Belum Bayar (starts after Lunas+Cicilan)
+      donutSegments.forEach((segment, index) => {
+        // Set initial offset to full circumference (hidden)
+        segment.style.strokeDashoffset = '427.26';
+        // Animate to target offset after a small delay
+        setTimeout(() => {
+          segment.style.setProperty('--target-offset', offsets[index]);
+        }, index * 200); // Stagger animation
+      });
+
+      // Animate donut center percentage
+      const donutPercent = document.getElementById('donutPercent');
+      if (donutPercent) {
+        const target = parseInt(donutPercent.getAttribute('data-target'));
+        animateValue(donutPercent, 0, target, 1500, '', '%');
+      }
+    });
+
     (function () {
       // Mobile sidebar
       const sidebar = document.getElementById('sidebar');
@@ -1299,6 +1363,9 @@
 
           pendingBadge.textContent = waitingApps.length;
           pendingCount.textContent = waitingApps.length;
+          pendingCount.setAttribute('data-target', waitingApps.length);
+          // Animate the pending count
+          animateValue(pendingCount, 0, waitingApps.length, 1000);
           pendingTrend.textContent = waitingApps.length > 0 ? 'Perlu review' : 'Semua selesai';
           pendingSub.textContent = `${approvedCount} disetujui · ${rejectedCount} ditolak`;
 
@@ -1328,6 +1395,7 @@
         .catch(() => {
           pendingBadge.textContent = '0';
           pendingCount.textContent = '0';
+          pendingCount.setAttribute('data-target', 0);
           pendingTrend.textContent = 'Belum terhubung';
           pendingSub.textContent = 'Login sebagai admin untuk melihat data pengajuan';
           pendingRequestsList.innerHTML = `
@@ -1384,14 +1452,14 @@
         document.getElementById('metricAvg').textContent = set.avg;
         document.getElementById('metricPeak').textContent = set.peak;
 
-        chartWrap.innerHTML = set.items.map(item => {
+        chartWrap.innerHTML = set.items.map((item, index) => {
           const pct = Math.max(12, Math.round((item.value / maxVal) * 100));
           const display = item.value >= 1000
             ? `Rp ${(item.value / 1000).toFixed(2).replace('.', ',')} M`
             : `Rp ${item.value} Jt`;
           return `
             <div class="bar-col ${item.highlight ? 'highlight' : ''}">
-              <div class="bar-fill" style="height:${pct}%">
+              <div class="bar-fill" style="--target-height: ${pct}%">
                 <div class="bar-tooltip">${item.label}: ${display}</div>
               </div>
               <span class="bar-label">${item.label}</span>
